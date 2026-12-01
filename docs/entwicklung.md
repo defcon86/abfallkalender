@@ -95,3 +95,5 @@ Das Testverzeichnis `/tmp/series_probe_test` im Container anschließend entferne
 
 
 Der Nutzer hat den ersten GUI-Upload der synthetischen Serie bestätigt. Danach waren in der Testinstanz eine Datei und zwei Sensoren registriert; die Biotonne zeigte am 1. Dezember 2026 den 2. Dezember und einen verbleibenden Tag. Ein weiterer isolierter Test erprobte den Options-Flow mit einer zweiten künstlichen Abfallart und die dynamische Erzeugung zweier zusätzlicher Sensoren. Dieser Options-Flow wurde noch nicht über die reale GUI geprüft; dafür liegt `experiments/series_probe/fixtures/serie_papier.ics` bereit.
+
+Der Options-Flow des Serienprototyps wurde anschließend vom Nutzer über die GUI mit der synthetischen Papiertonnen-Datei geprüft. Es waren zwei Dateien und vier Sensoren vorhanden; beide Abfallarten zeigten für den 1. Dezember 2026 den 2. Dezember und einen Tag Abstand. Ein daraufhin durchgeführter Neustart der Testinstanz erhielt beide Dateien und zeichnete alle vier Sensorwerte erneut auf. Ein tatsächlich abgewarteter lokaler Tageswechsel ist weiterhin offen.
