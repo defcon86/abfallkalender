@@ -52,7 +52,7 @@ class SeriesTest(IsolatedAsyncioTestCase):
             candidate = FIXTURE.read_bytes()
             today = date(2026,12,1)
             await hass.async_add_executor_job(save_candidate, hass, initial.storage_id, candidate, today)
-            entry = SimpleNamespace(data={'storage_id': initial.storage_id}, entry_id='test', title='Test', async_on_unload=Mock(), add_update_listener=Mock())
+            entry = SimpleNamespace(data={'storage_id': initial.storage_id}, entry_id='test', title='Test', options={}, async_on_unload=Mock(), add_update_listener=Mock())
             store = CalendarStore(storage_path(hass, initial.storage_id), dt_util.get_time_zone(hass.config.time_zone))
             coordinator = SeriesCoordinator(hass, entry, store)
             entry.runtime_data = coordinator
@@ -61,7 +61,7 @@ class SeriesTest(IsolatedAsyncioTestCase):
                 now.return_value.date.return_value = today
                 await coordinator.async_refresh()
                 await async_setup_entry(hass, entry, lambda items: entities.extend(items))
-                self.assertEqual(len(entities), 3)
+                self.assertEqual(len(entities), 4)
                 second = Path(tmp) / 'second.ics'
                 second.write_bytes(candidate.replace(b'synthetic-bio-series', b'synthetic-paper-series').replace(b'Biotonne', b'Papiertonne'))
                 @contextmanager
@@ -71,13 +71,14 @@ class SeriesTest(IsolatedAsyncioTestCase):
                 options.async_show_form = Mock(side_effect=lambda **kw: kw)
                 options.async_create_entry = Mock(side_effect=lambda **kw: kw)
                 with patch.object(SeriesOptionsFlow, 'config_entry', new_callable=PropertyMock, return_value=entry), patch('custom_components.abfallkalender.config_flow.process_uploaded_file', upload):
-                    self.assertEqual((await options.async_step_init({'file': 'file'}))['description_placeholders']['count'], '2')
+                    options.storage_id = initial.storage_id
+                    self.assertEqual((await options.async_step_user({'file': 'file'}))['description_placeholders']['count'], '2')
                     self.assertIn('revision', (await options.async_step_preview({}))['data'])
                 await coordinator.async_refresh()
                 self.assertEqual(len(list(storage_path(hass, initial.storage_id).glob('*.ics'))), 2)
-                self.assertEqual(len(entities), 5)
-                self.assertEqual(entities[3].native_value, date(2026,12,2))
-                self.assertEqual(entities[4].native_value, 1)
+                self.assertEqual(len(entities), 6)
+                self.assertEqual(entities[4].native_value, date(2026,12,2))
+                self.assertEqual(entities[5].native_value, 1)
             await hass.async_stop(force=True)
 
     async def test_timed_recurrence_upload_and_sensor(self):
@@ -96,7 +97,7 @@ class SeriesTest(IsolatedAsyncioTestCase):
                 self.assertEqual(form['description_placeholders']['count'], '3')
                 self.assertEqual((await flow.async_step_preview({}))['data']['storage_id'], flow.storage_id)
             folder = storage_path(hass, flow.storage_id)
-            entry = SimpleNamespace(data={'storage_id': flow.storage_id}, entry_id='test', title='Test', async_on_unload=Mock(), add_update_listener=Mock())
+            entry = SimpleNamespace(data={'storage_id': flow.storage_id}, entry_id='test', title='Test', options={}, async_on_unload=Mock(), add_update_listener=Mock())
             coordinator = SeriesCoordinator(hass, entry, CalendarStore(folder, dt_util.get_time_zone(hass.config.time_zone)))
             entry.runtime_data = coordinator
             entities = []
@@ -104,7 +105,7 @@ class SeriesTest(IsolatedAsyncioTestCase):
                 now.return_value.date.return_value = today
                 await coordinator.async_refresh()
                 await async_setup_entry(hass, entry, lambda items: entities.extend(items))
-                self.assertEqual(len(entities), 3)
+                self.assertEqual(len(entities), 4)
                 self.assertEqual(entities[0].native_value, date(2027,3,21))
                 self.assertEqual(entities[1].native_value, 110)
             await hass.async_stop(force=True)
@@ -129,14 +130,14 @@ class SeriesTest(IsolatedAsyncioTestCase):
                 self.assertEqual(result['data']['storage_id'], flow.storage_id)
                 folder = storage_path(hass, flow.storage_id)
                 self.assertEqual(len(list(folder.glob('*.ics'))),1)
-                entry = SimpleNamespace(data={'storage_id': flow.storage_id}, entry_id='test', title='Test', async_on_unload=Mock(), add_update_listener=Mock())
+                entry = SimpleNamespace(data={'storage_id': flow.storage_id}, entry_id='test', title='Test', options={}, async_on_unload=Mock(), add_update_listener=Mock())
                 store = CalendarStore(folder, dt_util.get_time_zone(hass.config.time_zone))
                 coordinator = SeriesCoordinator(hass, entry, store)
                 entry.runtime_data = coordinator
                 await coordinator.async_refresh()
                 entities = []
                 await async_setup_entry(hass, entry, lambda items: entities.extend(items))
-                self.assertEqual(len(entities), 3)
+                self.assertEqual(len(entities), 4)
                 self.assertEqual(entities[0].device_info['name'], 'Biotonne')
                 self.assertEqual(entities[0].device_info, entities[1].device_info)
                 self.assertEqual(entities[0].native_value, date(2026,12,2))

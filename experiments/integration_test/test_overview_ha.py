@@ -16,7 +16,7 @@ class OverviewTests(TestCase):
         self.today = date(2027, 1, 1)
         self.tomorrow = date(2027, 1, 2)
         self.coordinator = SimpleNamespace(last_update_success=True, data=None)
-        self.entry = SimpleNamespace(entry_id='test', title='Abfallkalender')
+        self.entry = SimpleNamespace(entry_id='test', title='Abfallkalender', options={})
         self.next = NextCalendarPickup(self.coordinator, self.entry)
         self.today_sensor = PickupDaySensor(self.coordinator, self.entry, 0)
         self.tomorrow_sensor = PickupDaySensor(self.coordinator, self.entry, 1)

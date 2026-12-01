@@ -28,7 +28,16 @@ Die Testversion gruppiert Termine automatisch nach ihrem Titel. Führende und ab
 2. Wähle beim gewünschten Eintrag **Konfigurieren**.
 3. Wähle **ICS-Datei hinzufügen**, dann eine weitere `.ics`-Datei aus und bestätige die Vorschau.
 
-Die neue Datei wird **hinzugefügt**; vorhandene Dateien bleiben erhalten. So können beispielsweise Jahresdateien für 2026 und 2027 nebeneinander liegen. Die aktuelle Testversion bietet noch keine Oberfläche, um eine einzelne Datei auszutauschen oder zu entfernen. Widersprechen sich Dateien bei derselben Kalender-UID, wird der Import abgelehnt und der bisherige Stand bleibt erhalten. Das Löschen des gesamten Integrationseintrags entfernt dessen gespeicherte Dateien; eine spätere Neueinrichtung kann andere Entitäts-IDs erzeugen.
+Die neue Datei wird **hinzugefügt**; vorhandene Dateien bleiben erhalten. So können beispielsweise Jahresdateien für 2026 und 2027 nebeneinander liegen. Widersprechen sich Dateien bei derselben Kalender-UID, wird der Import abgelehnt und der bisherige Stand bleibt erhalten. Das Löschen des gesamten Integrationseintrags entfernt dessen gespeicherte Dateien; eine spätere Neueinrichtung kann andere Entitäts-IDs erzeugen.
+
+## Gespeicherte Datei ersetzen oder entfernen
+
+1. Öffne **Einstellungen → Geräte & Dienste → Abfallkalender → Konfigurieren**.
+2. Wähle **ICS-Datei ersetzen** oder **ICS-Datei entfernen**. Die Dateiauswahl zeigt eine Kurzkennung sowie den ersten und letzten gefundenen Termin und die Anzahl der Termine im aktuellen 730-Tage-Zeitfenster. Fehlen dort Termine, steht ein entsprechender Hinweis. Die ursprünglichen Dateinamen wurden bisher nicht gespeichert und können deshalb nicht angezeigt werden.
+3. Beim Ersetzen: Wähle die bisherige Datei und anschließend die neue `.ics`-Datei. Kontrolliere die Vorschau und bestätige erst dann den Austausch. Ungültige Dateien oder widersprüchliche UID-Definitionen werden abgelehnt; die alte Datei bleibt dabei erhalten.
+4. Beim Entfernen: Wähle die Datei und bestätige die angezeigte Auswahl. Bis zur Bestätigung bleibt die Datei erhalten. Die übrigen Dateien und Grafikzuordnungen bleiben bestehen. Die letzte Datei eines Eintrags kann nicht einzeln entfernt werden; sie lässt sich ersetzen oder zusammen mit dem gesamten Integrationseintrag löschen.
+
+Wenn zwischen Auswahl und Bestätigung eine Datei verändert oder bereits gelöscht wurde, wird der Vorgang abgelehnt. Öffne die Dateiauswahl dann erneut. Die Integration berechnet die Übersicht nach erfolgreicher Änderung neu. Entitäten für Titel, die danach nicht mehr vorkommen, können bestehen bleiben und `unknown` anzeigen; Grafikzuordnungen bleiben für denselben normalisierten Titel erhalten.
 
 ## Tonnengrafik zuordnen
 
@@ -186,7 +195,7 @@ Ersetze `sensor.abfallkalender_nachste_abholung_gesamt` **an beiden Stellen** du
 - **`unknown` statt `Aus`:** Die Testversion trifft keine negative Aussage, wenn der Kalenderzeitraum erschöpft oder eine Zuordnung unklar ist. Für `Aus` muss ein späterer bekannter Termin im selben Kalenderjahr vorliegen. Liegt der früheste zukünftige Termin erst im Folgejahr, bleibt auch die Gesamtübersicht `unknown`. Prüfe, ob die passende Jahresdatei importiert wurde, und sieh in das Attribut `hinweis`.
 - **`unavailable`:** Die gespeicherten Daten konnten nicht zuverlässig geladen werden, eine Aktualisierung ist fehlgeschlagen oder der Schnappschuss ist veraltet. Prüfe den Integrationsstatus und die Home-Assistant-Protokolle; teile dabei keine Adressen oder privaten Kalenderinhalte.
 - **Ungültige oder nicht unterstützte Datei:** Die Vorschau prüft die ICS-Daten. Die Testversion begrenzt die Dateigröße auf 2 MiB und lehnt unter anderem zeitgebundene Serienausnahmen sowie `RANGE=THISANDFUTURE` ab. Mehr Details und weitere Grenzen stehen unter [Wiederholungen](wiederholungen.md).
-- **Konflikt beim Hinzufügen:** Unterschiedliche Definitionen derselben UID in mehreren Dateien werden vorsorglich abgelehnt. Die bestehende Datei bleibt erhalten; ein Austausch einzelner Dateien ist noch nicht implementiert.
+- **Konflikt beim Hinzufügen:** Unterschiedliche Definitionen derselben UID in mehreren Dateien werden vorsorglich abgelehnt. Die bestehende Datei bleibt erhalten. Bei einer aktualisierten Jahresdatei verwende **ICS-Datei ersetzen**, statt sie zusätzlich zu importieren.
 - **Ein Titel fehlt:** Sensoren entstehen erst für Titel, die im aktuellen 730-Tage-Fenster vorkommen. Kontrolliere die Datei und ihren Zeitraum. Ein nicht erkannter Titel beweist nicht, dass außerhalb des Fensters keine Termine existieren.
 - **Anzeige aktualisiert sich nicht:** Die Berechnung wird nach Import und zum lokalen Tageswechsel aktualisiert. Prüfe die Home-Assistant-Zeitzone, den Integrationsstatus und die verwendeten Entitäts-IDs. Ein tatsächlich abgewarteter Tageswechsel ist für diese Testversion noch nicht vollständig geprüft.
 

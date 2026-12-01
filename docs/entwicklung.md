@@ -56,7 +56,7 @@ Die echten Dateien unter `ics-files/` enthalten Adressangaben und sind keine ano
 
 ## Erste Testversion „Abfallkalender“
 
-Der Quellcode unter `custom_components/abfallkalender/` basiert auf dem Serienprototyp und ist auf der Testinstanz installiert und eingerichtet. Ein isolierter Test prüfte Upload, Serien, Konflikte, dynamische Sensoren und die Gerätezuordnung mit synthetischen Dateien; die Einrichtung und das Hinzufügen einer zweiten Originaldatei über die GUI waren erfolgreich. Die Testversion gruppiert Termine innerhalb eines rollierenden 730-Tage-Fensters automatisch nach normalisiertem Titel und erstellt pro erkanntem Titel ein Gerät mit Datums- und Tageszähler. Weitere ICS-Dateien werden über den Options-Flow hinzugefügt; ein Austausch einzelner Dateien und frei bearbeitbare Regeln sind noch nicht möglich. Zeitgebundene Serienausnahmen sowie `THISANDFUTURE` werden abgelehnt. Ein tatsächlicher Tageswechsel und Backup/Restore dieser Testversion bleiben zu prüfen.
+Der Quellcode unter `custom_components/abfallkalender/` basiert auf dem Serienprototyp und ist auf der Testinstanz installiert und eingerichtet. Ein isolierter Test prüfte Upload, Serien, Konflikte, dynamische Sensoren und die Gerätezuordnung mit synthetischen Dateien; die Einrichtung und das Hinzufügen einer zweiten Originaldatei über die GUI waren erfolgreich. Die Testversion gruppiert Termine innerhalb eines rollierenden 730-Tage-Fensters automatisch nach normalisiertem Titel und erstellt pro erkanntem Titel ein Gerät mit Datums- und Tageszähler. Weitere ICS-Dateien werden über den Options-Flow hinzugefügt. Einzelne Dateien können ersetzt oder entfernt werden; frei bearbeitbare Regeln sind noch nicht möglich. Zeitgebundene Serienausnahmen sowie `THISANDFUTURE` werden abgelehnt. Ein tatsächlicher Tageswechsel und Backup/Restore dieser Testversion bleiben zu prüfen.
 
 Der folgende Test verwendet temporäre Kopien und synthetische Dateien in der Pythonumgebung der Testinstanz; die echten Konfigurationsdateien bleiben unberührt:
 
@@ -67,9 +67,12 @@ docker cp experiments/series_probe/fixtures/serie.ics abfallkalender-ha:/tmp/abf
 docker cp experiments/series_probe/fixtures/zeitserie.ics abfallkalender-ha:/tmp/abfall_integration_test/zeitserie.ics
 docker exec -i abfallkalender-ha sh -c 'cd /tmp/abfall_integration_test && PYTHONPATH=/tmp/abfall_integration_test python3 -' < experiments/integration_test/test_ha_integration.py
 docker exec -i abfallkalender-ha sh -c 'cd /tmp/abfall_integration_test && PYTHONPATH=/tmp/abfall_integration_test python3 -' < experiments/integration_test/test_overview_ha.py
+docker exec -i abfallkalender-ha sh -c 'cd /tmp/abfall_integration_test && PYTHONPATH=/tmp/abfall_integration_test python3 -' < experiments/integration_test/test_file_management_ha.py
 ```
 
-Die Kopie unter `/tmp/abfall_integration_test` anschließend entfernen. Eine Fehlermeldung zu absichtlich beschädigten Kalenderdaten ist Teil des Tests.
+Die acht Dateiverwaltungstests prüfen mit synthetischen Dateien insbesondere atomaren Austausch, Konflikte, Abbruch vor Bestätigung, parallele Änderungen, Entfernen, Schutz der letzten Datei und die Neuberechnung. Die Kopie unter `/tmp/abfall_integration_test` anschließend entfernen. Eine Fehlermeldung zu absichtlich beschädigten Kalenderdaten ist Teil des Tests.
+
+Für eine abschließende GUI-Prüfung liegen zwei synthetische Dateien unter `experiments/integration_test/fixtures/`: `dateiverwaltung-alt.ics` enthält einen Termin am 08.09.2027, `dateiverwaltung-neu.ics` denselben Termin am 15.09.2027. Die erste Datei hinzufügen, anhand des Datums auswählen und durch die zweite ersetzen; anschließend die Testdatei anhand des neuen Datums entfernen. Die produktiven Jahresdateien nicht auswählen. Die Grafikauswahl vorhandener Titel soll erhalten bleiben.
 
 ## Kalenderweite Übersicht
 

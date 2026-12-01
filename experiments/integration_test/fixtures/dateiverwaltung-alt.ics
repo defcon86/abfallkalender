@@ -1,0 +1,9 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Abfallkalender//Synthetischer Dateitest//DE
+BEGIN:VEVENT
+UID:dateiverwaltung-test-2027@example.invalid
+DTSTART;VALUE=DATE:20270908
+SUMMARY:Biotonne
+END:VEVENT
+END:VCALENDAR

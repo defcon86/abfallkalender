@@ -13,7 +13,20 @@ Der aktuelle Funktionsumfang:
 - Zehn auswählbare Tonnengrafiken für erkannte Titel sowie eine Dashboard-Karte für die nächste Abholung, auch bei mehreren Tonnen am selben Tag. Datum, Grafik, Name und Titel sind dort einstellbar.
 - Bei unklarer Datenlage `unknown`, bei Fehlern oder veralteten Daten `unavailable`, statt eine Abholung zu raten.
 
-Der Import ist eine lokale Momentaufnahme; Änderungen beim Entsorger erfordern einen erneuten Import. Einzelne gespeicherte Dateien können noch nicht per Oberfläche ausgetauscht oder entfernt werden. Die freie Zuordnung mehrerer Kalendertitel zu einer Müllart ist noch nicht implementiert. Die unterstützten Serien und Grenzen sind unter [Wiederholungen](docs/wiederholungen.md) beschrieben.
+Der Import ist eine lokale Momentaufnahme; Änderungen beim Entsorger erfordern einen erneuten Import. Einzelne gespeicherte Dateien können über die Oberfläche nach Prüfung ersetzt oder entfernt werden; die letzte Datei eines Eintrags bleibt erhalten. Die freie Zuordnung mehrerer Kalendertitel zu einer Müllart ist noch nicht implementiert. Die unterstützten Serien und Grenzen sind unter [Wiederholungen](docs/wiederholungen.md) beschrieben.
+
+## Testversion manuell installieren
+
+1. Lade das Repository herunter und kopiere den vollständigen Ordner `custom_components/abfallkalender` nach `/config/custom_components/abfallkalender` in deiner Home-Assistant-Installation. Lege `custom_components` bei Bedarf an.
+2. Starte Home Assistant neu.
+3. Öffne **Einstellungen → Geräte & Dienste → Integration hinzufügen**, suche nach **Abfallkalender** und wähle eine ICS-Datei aus. Bestätige die Vorschau, um sie zu importieren.
+4. Ordne bei Bedarf unter **Abfallkalender → Konfigurieren → Tonnengrafik zuordnen** den erkannten Kalendertiteln ihre Grafiken zu.
+
+Für die vorgefertigte Dashboard-Karte muss einmalig die Ressource `/abfallkalender/abfallkalender-card.js` als **JavaScript-Modul** registriert werden. Anschließend lässt sich die Karte über den Dashboard-Editor hinzufügen. Die einzelnen Schritte stehen unter [Abfallkalender-Karte mit grafischem Editor](docs/bedienungsanleitung.md#abfallkalender-karte-mit-grafischem-editor).
+
+Dieser manuelle Weg dient zum Testen; ein veröffentlichtes Release, automatische Updates und eine bestätigte Mindestversion stehen noch aus. Die Testversion wurde mit Home Assistant Container 2026.11.3 erprobt.
+
+## Weitere Dokumentation
 
 - [Bedienungsanleitung: Einrichtung, Tonnengrafiken und Dashboard](docs/bedienungsanleitung.md)
 - [Projektplan und nächste Schritte](docs/projektplan.md)
