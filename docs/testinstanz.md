@@ -8,7 +8,7 @@ Die Testinstanz nutzt Docker-Bridge-Netzwerk, keine privilegierten Geräte und k
 
 ## Installierte Testkomponenten
 
-Im Konfigurationsverzeichnis liegen die drei experimentellen Custom Components `abfall_upload_probe`, `abfall_storage_probe` und `abfall_series_probe` sowie die frühe Testversion `abfallkalender`. Zum Prüfzeitpunkt ist nur ein `abfallkalender`-Eintrag aktiv. Er enthält zwei ICS-Dateien und hat 13 Entitäten: zehn Sensoren für fünf Titel sowie drei kalenderweite Übersichten. Am 1. Dezember 2026 zeigt die Gesamtübersicht die Biotonne am 2. Dezember; „Abholung heute“ steht auf `Aus` und „Abholung morgen“ auf `Ein`. Die Testversion ist nicht produktiv freigegeben; Details stehen in der [Bedienungsanleitung](bedienungsanleitung.md), unter [Entwicklung](entwicklung.md), [Wiederholungen](wiederholungen.md) und im [Testprotokoll](upload-spike.md).
+Im Konfigurationsverzeichnis liegen die drei experimentellen Custom Components `abfall_upload_probe`, `abfall_storage_probe` und `abfall_series_probe` sowie die frühe Testversion `abfallkalender`. Am 1. Dezember wurden ein Abfallkalender-Eintrag, 14 registrierte Entitäten und die registrierte Dashboard-Ressource festgestellt. Dazu gehören die titelbezogenen Sensoren sowie vier kalenderweite Entitäten: nächste Abholung, Anzeige mit „Heute“/„Morgen“/Datum, Abholung heute und Abholung morgen. Der tatsächliche Zustand der Sensoren ändert sich mit dem Kalender und dem Datum. Die Testversion ist nicht produktiv freigegeben; Details stehen in der [Bedienungsanleitung](bedienungsanleitung.md), unter [Entwicklung](entwicklung.md), [Wiederholungen](wiederholungen.md) und im [Testprotokoll](upload-spike.md).
 
 ## Betrieb
 

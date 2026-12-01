@@ -2,22 +2,25 @@
 
 <img src="ak_logo.png" alt="Logo Abfallkalender" width="240">
 
-Dieses Projekt entwickelt eine lokale Home-Assistant-Custom-Integration für Abholtermine aus iCalendar-Dateien (`.ics`). Geplant sind eine Zuordnung zu Müllarten sowie Sensoren für den nächsten Abholtag und die verbleibenden Tage.
+Eine lokale Home-Assistant-Custom-Integration für Abholtermine aus iCalendar-Dateien (`.ics`). Sie gruppiert erkannte Kalendertitel automatisch und zeigt kommende Abholungen als Sensoren und auf Wunsch in einer eigenen Dashboard-Karte an.
 
-**Status: frühe Entwicklung.** Ein eigenständiger Parser- und Zuordnungskern sowie mehrere experimentelle Home-Assistant-Integrationen sind vorhanden. Eine frühe Testversion „Abfallkalender“ unter `custom_components/abfallkalender/` ist in der Testinstanz installiert und über die GUI eingerichtet. Import und Sensoren wurden auch in der Testversion über die Oberfläche erprobt; begrenzte Serienfälle zusätzlich mit separaten Prototypen. Eine fertige, produktiv installierbare Integration, eine Mindestversion und ein Veröffentlichungsweg stehen noch aus; insbesondere sind die Regel-GUI und der sichere Austausch einzelner Jahresdateien nicht fertig.
+**Status: frühe Testversion.** Die Integration ist auf der Testinstanz mit Home Assistant Container 2026.11.3 eingerichtet. Ein allgemein veröffentlichtes Release, ein bestätigter Installationsweg über den Marketplace und eine unterstützte Mindestversion stehen noch aus. Eine manuelle Testinstallation ist in der [Bedienungsanleitung](docs/bedienungsanleitung.md) beschrieben.
 
-Die Testversion bietet pro erkanntem Titel ein Gerät mit Abholdatum und Tageszähler. Zusätzlich gibt es pro Kalender eine Gesamtübersicht: nächste Abholung sowie binäre Sensoren für heute und morgen. Ihre Attribute enthalten die betroffenen Müllarten. Bei unklarer oder fehlender Kalenderabdeckung zeigen sie `unknown` oder `unavailable`.
+Der aktuelle Funktionsumfang:
 
-Für erkannte Kalendertitel können Tonnengrafiken in den Integrationsoptionen zugeordnet und auf geeigneten Dashboard-Karten als Entitätsbild angezeigt werden.
+- ICS-Dateien lokal per Oberfläche hinzufügen; bestehende Jahresdateien bleiben erhalten. Abgebrochene, ungültige oder widersprüchliche Uploads ersetzen keine vorhandenen Dateien.
+- Je erkanntem Titel ein Gerät mit nächstem Abholdatum und Tageszähler; je Kalender eine Gesamtübersicht, Heute-/Morgen-Sensoren und ein Textsensor mit „Heute“, „Morgen“ oder Datum.
+- Zehn auswählbare Tonnengrafiken für erkannte Titel sowie eine Dashboard-Karte für die nächste Abholung, auch bei mehreren Tonnen am selben Tag. Datum, Grafik, Name und Titel sind dort einstellbar.
+- Bei unklarer Datenlage `unknown`, bei Fehlern oder veralteten Daten `unavailable`, statt eine Abholung zu raten.
 
-Der Import ist eine lokale Momentaufnahme. Änderungen beim Entsorger erfordern einen erneuten Import; eine automatische Netzwerkaktualisierung gehört nicht zum MVP.
+Der Import ist eine lokale Momentaufnahme; Änderungen beim Entsorger erfordern einen erneuten Import. Einzelne gespeicherte Dateien können noch nicht per Oberfläche ausgetauscht oder entfernt werden. Die freie Zuordnung mehrerer Kalendertitel zu einer Müllart ist noch nicht implementiert. Die unterstützten Serien und Grenzen sind unter [Wiederholungen](docs/wiederholungen.md) beschrieben.
 
-- [Bedienungsanleitung: Einrichtung und Dashboard](docs/bedienungsanleitung.md)
-- [Projektplan, Entwicklungsstand und offene Prüfpunkte](docs/projektplan.md)
+- [Bedienungsanleitung: Einrichtung, Tonnengrafiken und Dashboard](docs/bedienungsanleitung.md)
+- [Projektplan und nächste Schritte](docs/projektplan.md)
+- [Veröffentlichungswege und Voraussetzungen](docs/veroeffentlichung.md)
 - [Entwicklung und Tests](docs/entwicklung.md)
 - [Testinstanz homeassistant.example.invalid](docs/testinstanz.md)
 - [Upload, Speicher und Backup: Testprotokoll](docs/upload-spike.md)
-- [Wiederholungen: Prüfungen und Grenzen](docs/wiederholungen.md)
 - [GitLab-Issues](https://gitlab.com/dc2c/abfallkalender/-/issues)
 
-Die bereits im Repository liegenden ICS-Dateien unter `ics-files/` enthalten Adressangaben und sind keine anonymisierten Testdaten. Für neue Tests und öffentliche Beispiele synthetische Daten verwenden; Zugangsdaten gehören nicht ins Repository. Eine Projektlizenz ist noch nicht festgelegt.
+**Vor einer Veröffentlichung:** Die Dateien unter `ics-files/` enthalten Adressangaben und sind auch in der Git-Historie vorhanden. Ein öffentliches Repository oder ein Mirror muss aus einem überprüften, bereinigten Stand ohne diese Daten und Historie entstehen. Eine Projektlizenz ist noch nicht festgelegt.

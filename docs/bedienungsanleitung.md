@@ -64,6 +64,16 @@ Auch der Anzeigesensor enthält die betroffenen `abfallarten` und das ISO-Datum 
 
 Der Anzeigesensor stellt außerdem ein Kalendersymbol als Entitätsbild bereit: gelb für heute oder morgen, grau für spätere Termine. Um es in einer normalen Home-Assistant-Kachel zu sehen, füge die Entität **Nächste Abholung Anzeige** hinzu und aktiviere im Karteneditor **Entitätsbild anzeigen**. Bei unbekannter Datenlage wird kein gelbes Bild angezeigt.
 
+Alternativ im Code-Editor der Kachel (Entitäts-ID gegebenenfalls ersetzen):
+
+```yaml
+type: tile
+entity: sensor.abfallkalender_nachste_abholung_anzeige
+show_entity_picture: true
+```
+
+Ohne `show_entity_picture: true` zeigt die Kachel das normale Home-Assistant-Symbol. Andere Ansichten können das Entitätsbild ebenfalls anders behandeln.
+
 Die **Entitäts-ID** kann von den Beispielen unten abweichen, etwa bei mehreren Kalendern oder wenn eine Entität umbenannt wurde. Du findest sie unter **Einstellungen → Geräte & Dienste → Abfallkalender → Geräte/Entitäten** oder unter **Entwicklerwerkzeuge → Zustände**. Durch Antippen einer Entität lassen sich auch ihre Attribute anzeigen.
 
 ## Darstellung im Dashboard
