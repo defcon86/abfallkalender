@@ -6,11 +6,11 @@ from pathlib import Path
 import tempfile
 from types import SimpleNamespace
 from unittest import IsolatedAsyncioTestCase, main
-from unittest.mock import Mock, patch
+from unittest.mock import Mock, PropertyMock, patch
 
 from homeassistant.core import HomeAssistant
 from custom_components.abfall_series_probe import SeriesCoordinator, storage_path
-from custom_components.abfall_series_probe.config_flow import SeriesFlow, save_candidate
+from custom_components.abfall_series_probe.config_flow import SeriesFlow, SeriesOptionsFlow, save_candidate
 from custom_components.abfall_series_probe.core.calendar import CalendarError
 from custom_components.abfall_series_probe.core.storage import CalendarStore
 from custom_components.abfall_series_probe.sensor import async_setup_entry
@@ -43,6 +43,41 @@ class SeriesTest(IsolatedAsyncioTestCase):
             with self.assertRaises(CalendarError):
                 await hass.async_add_executor_job(save_candidate, hass, flow.storage_id, b'invalid', date(2026,12,1))
             self.assertFalse(storage_path(hass, flow.storage_id).exists())
+            await hass.async_stop(force=True)
+
+    async def test_options_add_new_title_and_dynamic_sensor_creation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            hass = HomeAssistant(tmp)
+            initial = SeriesFlow(); initial.hass = hass
+            candidate = FIXTURE.read_bytes()
+            today = date(2026,12,1)
+            await hass.async_add_executor_job(save_candidate, hass, initial.storage_id, candidate, today)
+            entry = SimpleNamespace(data={'storage_id': initial.storage_id}, entry_id='test', title='Test', async_on_unload=Mock(), add_update_listener=Mock())
+            store = CalendarStore(storage_path(hass, initial.storage_id), dt_util.get_time_zone(hass.config.time_zone))
+            coordinator = SeriesCoordinator(hass, entry, store)
+            entry.runtime_data = coordinator
+            entities = []
+            with patch('homeassistant.util.dt.now') as now:
+                now.return_value.date.return_value = today
+                await coordinator.async_refresh()
+                await async_setup_entry(hass, entry, lambda items: entities.extend(items))
+                self.assertEqual(len(entities), 2)
+                second = Path(tmp) / 'second.ics'
+                second.write_bytes(candidate.replace(b'synthetic-bio-series', b'synthetic-paper-series').replace(b'Biotonne', b'Papiertonne'))
+                @contextmanager
+                def upload(_hass, _id):
+                    yield second
+                options = SeriesOptionsFlow(); options.hass = hass
+                options.async_show_form = Mock(side_effect=lambda **kw: kw)
+                options.async_create_entry = Mock(side_effect=lambda **kw: kw)
+                with patch.object(SeriesOptionsFlow, 'config_entry', new_callable=PropertyMock, return_value=entry), patch('custom_components.abfall_series_probe.config_flow.process_uploaded_file', upload):
+                    self.assertEqual((await options.async_step_init({'file': 'file'}))['description_placeholders']['count'], '2')
+                    self.assertIn('revision', (await options.async_step_preview({}))['data'])
+                await coordinator.async_refresh()
+                self.assertEqual(len(list(storage_path(hass, initial.storage_id).glob('*.ics'))), 2)
+                self.assertEqual(len(entities), 4)
+                self.assertEqual(entities[2].native_value, date(2026,12,2))
+                self.assertEqual(entities[3].native_value, 1)
             await hass.async_stop(force=True)
 
     async def test_confirmation_refresh_and_sensors(self):

@@ -92,3 +92,6 @@ docker exec -i abfallkalender-ha sh -c 'PYTHONPATH=/tmp/series_probe_test python
 ```
 
 Das Testverzeichnis `/tmp/series_probe_test` im Container anschließend entfernen. Der Fehler bei der absichtlich beschädigten Datei ist Teil des Tests.
+
+
+Der Nutzer hat den ersten GUI-Upload der synthetischen Serie bestätigt. Danach waren in der Testinstanz eine Datei und zwei Sensoren registriert; die Biotonne zeigte am 1. Dezember 2026 den 2. Dezember und einen verbleibenden Tag. Ein weiterer isolierter Test erprobte den Options-Flow mit einer zweiten künstlichen Abfallart und die dynamische Erzeugung zweier zusätzlicher Sensoren. Dieser Options-Flow wurde noch nicht über die reale GUI geprüft; dafür liegt `experiments/series_probe/fixtures/serie_papier.ics` bereit.
