@@ -13,3 +13,7 @@ Das Projekt befindet sich in der Planung. Es gibt noch keinen Integrationscode, 
 Parser und Zuordnung isoliert testen, insbesondere Wiederholungen, Ausnahmen, Zeitzonen, Tageswechsel, Konflikte und beschädigte Eingaben. Integrationstests sollen Config- und Options-Flow, stabile IDs, Fehlerzustände und den Lebenszyklus einschließlich Abbruch, Neustart und Entfernen prüfen. Zusätzlich Upload, Neuimport und Wiederherstellung aus Backup auf unterstützten HA-Installationen manuell prüfen. CI und konkrete Befehle mit dem ersten ausführbaren Code ergänzen.
 
 Testdaten müssen künstlich oder zuverlässig anonymisiert und zur Weitergabe geeignet sein. Keine Zugangs- oder personenbezogenen Daten in Repository, Testausgaben und Issues übernehmen. Probleme sollten eine anonymisierte Reproduktion, die HA-Version und das erwartete sowie beobachtete Verhalten enthalten.
+
+## Vorliegende Jahresdateien
+
+Die Auswertung und die daraus folgenden Aufgaben stehen im [Projektplan](projektplan.md#erkenntnisse-aus-den-bereitgestellten-kalendern-1-dezember-2026). Die echten Dateien unter `ics-files/` enthalten Adressen und sind keine anonymisierten Fixtures. Für automatisierte, weitergebbare Tests zuerst synthetische Beispiele erstellen; Kalenderinhalte nicht in Testlogs ausgeben.

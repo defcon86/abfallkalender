@@ -77,3 +77,22 @@ Mehrere Kalendereinträge bzw. Haushalte sollen unabhängig nebeneinander funkti
 - [Home Assistant: Config Flows](https://developers.home-assistant.io/docs/config_entries_config_flow_handler/)
 - [Home Assistant: Kalender und Automationen](https://www.home-assistant.io/integrations/calendar/)
 - [RFC 5545: iCalendar](https://www.rfc-editor.org/rfc/rfc5545)
+
+## Erkenntnisse aus den bereitgestellten Kalendern (1. Dezember 2026)
+
+Die Dateien unter `ics-files/` wurden anhand ihrer Struktur und Ereignisse untersucht. Sie sind reale, ortsbezogene Beispieldaten und enthalten Adressen; sie dürfen nicht als anonymisiert gelten. Keine Inhalte daraus ungeprüft in Logs, Diagnoseexporte, Screenshots oder öffentliche Beispiele übernehmen. Synthetische Fixtures ohne Adressen und echte URLs erstellen. Die bereitgestellten Dateien bleiben als Arbeitsgrundlage im Repository; die beabsichtigte Sichtbarkeit des Projekts und die Eignung zur Weitergabe vor einer Veröffentlichung prüfen.
+
+| Datei | Ereignisse | Zeitraum | Erkannte Titel nach Trimmen |
+| --- | ---: | --- | --- |
+| `Kalender-2026.ics` | 8 | 02.12.–30.12.2026 | Biotonne 3, Papiertonne 1, Restmuell 2, Gelbe Tonne 2 |
+| `Kalender-2027.ics` | 94 | 02.01.–31.12.2027 | Biotonne 26, Papiertonne 14, Restmuell 26, Problemstoffe 2, Gelbe Tonne 26 |
+
+Beide Dateien enthalten ausschließlich ganztägige Einzelereignisse mit exklusivem Folgetag als `DTEND`; ihre Ereignisse sind nicht chronologisch sortiert. Alle Titel haben ein nachgestelltes Leerzeichen, alle Ereignisse sind als `CONFIRMED` markiert und die UIDs sind innerhalb der jeweiligen Datei eindeutig. Es gibt keine mehrfach belegten Abholtage innerhalb einer Datei. `Europe/Berlin` ist als `VTIMEZONE` mit jährlichen Sommer-/Winterzeitregeln beschrieben; diese `RRULE`s gehören zur Zeitzone, nicht zu Abholterminen. Es gibt in den Ereignissen keine RRULE, RDATE, EXDATE oder RECURRENCE-ID. Beide Dateien enthalten Ort, Beschreibung und URL; 2027 variieren Ort und Beschreibung. Dateiweite Refresh-Hinweise sind vorhanden, begründen aber keine automatische URL-Abfrage. Diese zwei Exporte belegen weder das Verhalten anderer Gemeinden noch die Stabilität von UIDs über neue Exporte hinweg.
+
+### Daraus abgeleitete nächste Schritte
+
+1. **Jahreswechsel und Importmodell klären:** 2026 und 2027 liegen in getrennten Dateien, und die zusätzliche Kategorie `Problemstoffe` erscheint erst 2027. Ein reiner Ersatzimport kann kommende Termine aus der vorherigen Datei verlieren. Vor Implementierung entscheiden und im GUI-Prototyp nachweisen, ob mehrere Dateien pro Eintrag gleichzeitig unterstützt werden oder wie ein sicherer Übergang zwischen Jahresdateien erfolgt. Dabei doppelte/überlappende Exporte, entfernte Termine, Datenherkunft und das Ersetzen einer einzelnen Datei eindeutig regeln. Bestehende Regeln und IDs müssen erhalten bleiben; neue unzugeordnete Titel müssen sichtbar werden.
+2. **Fixtures und Regressionen:** Anonymisierte synthetische Dateien mit denselben relevanten Eigenschaften erstellen: unsortierte Termine, Titel mit Leerzeichen, fünf Fraktionen einschließlich einer erst im Folgejahr auftretenden, ganztägige Termine, `VTIMEZONE`-RRULE und unterschiedliche Orte/Beschreibungen. Erwartete Werte pro Fraktion und Jahreswechsel schriftlich festlegen; die obigen echten Dateien nur lokal bzw. entsprechend ihrer Freigabe als zusätzliche Testdaten verwenden.
+3. **Parser und Vorschau:** Sicherstellen, dass nur `VEVENT` als Abholung interpretiert wird, Zeitzonenregeln nicht als Abholserie zählen und `DTEND` bei Ganztagsterminen exklusiv bleibt. Titel normalisieren, Termine datumsbasiert sortieren und neue sowie unzugeordnete Titel in der Vorschau zeigen. Sonderabfälle nicht automatisch einer anderen Fraktion zuordnen.
+4. **Datenschutz und Metadaten:** Ort, Beschreibung, URL und UID zunächst nicht in Sensorattribute, Logs oder Diagnoseexporte übernehmen; der Titel ist nur für die Zuordnung und gegebenenfalls das dokumentierte Sensorattribut nötig. Eine spätere Anzeige von Ort oder Hinweisen muss bewusst konfigurierbar und datensparsam sein.
+5. **Weiterhin fehlende Testfälle:** Synthetische Serien, Ausnahmen, verschobene/abgesagte Instanzen, zeitbehaftete Ereignisse, Mehrfachbelegungen und Überlappungen ergänzen. Die Beispieldateien allein können diese Abnahmekriterien nicht verifizieren.
