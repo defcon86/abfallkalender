@@ -30,3 +30,5 @@ python -m pytest -q
 ```
 
 Die vorläufig verwendete Parserbibliothek ist `icalendar` 7.3.2; Kompatibilität mit einer konkreten Home-Assistant-Version und endgültige Abhängigkeitswahl sind noch offen. Der Kern unterstützt zurzeit ausschließlich Einzelereignisse. Wiederholungen und Ausnahmen werden ausdrücklich abgelehnt, ebenso fehlende oder doppelte UIDs; es erfolgt keine Zusammenführung von Jahresdateien. Er ist noch keine vollständige ICS-Validierung und nicht für den produktiven Import freigegeben. Upload-Spike und die weiteren Abnahmekriterien stehen aus.
+
+Die Ergebnisse der ersten Quellcodeprüfung des Uploads in Home Assistant 2026.11.3 stehen in der [Upload-Vorprüfung](upload-spike.md). Der praktische Test in einem eigenen Flow steht noch aus.
