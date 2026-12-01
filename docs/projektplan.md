@@ -118,3 +118,5 @@ Die gespeicherten Testkalender wurden nach Neustart erfolgreich eingelesen (102 
 Die Aktualisierung des Diagnosesensors nach einem weiteren Import ist laut Nutzertest bestätigt: Der Zähler stieg auf 13. Entfernen eines Eintrags und Backup/Wiederherstellung sind weiterhin offen.
 
 Das Entfernen eines Speicherprototyp-Eintrags wurde getestet: Sein Verzeichnis wurde entfernt, der andere Eintrag und seine zwei ICS-Dateien blieben erhalten. Backup und Wiederherstellung sind noch nicht geprüft.
+
+Eine isolierte TAR-Sicherung und Wiederherstellung der beiden Kalenderdateien lieferte dieselben 102 Termine. Das ist noch kein Test der Home-Assistant-Backup-/Restore-Funktion einschließlich Config Entries und Entitäten. Die Löschfunktion wurde zusätzlich isoliert mit zwei synthetischen Einträgen geprüft.
