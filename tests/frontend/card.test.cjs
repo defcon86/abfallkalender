@@ -84,10 +84,35 @@ test('editor persists visibility choices without losing entity', () => {
   const editor = new Editor();
   editor.setConfig({ entity: 'sensor.next' });
   editor.hass = { states: {} };
-  const checkbox = flatten(editor).find((e) => e.type === 'checkbox');
+  const checkbox = flatten(editor).filter((e) => e.type === 'checkbox')[1];
   assert.equal(checkbox.checked, true);
   checkbox.checked = false;
   checkbox.listeners.change();
   assert.equal(editor.event.detail.config.show_date, false);
+  assert.equal(editor.event.detail.config.entity, 'sensor.next');
+});
+
+test('card title is configurable and can be hidden', () => {
+  const card = makeCard({ state: '2026-12-03', attributes: { abholungen: [] } });
+  assert.ok(flatten(card).some((e) => e.textContent === 'Nächste Abholung'));
+  card.setConfig({ entity: 'sensor.next', title: 'Unsere Tonnen' });
+  assert.ok(flatten(card).some((e) => e.textContent === 'Unsere Tonnen'));
+  card.setConfig({ entity: 'sensor.next', title: 'Unsere Tonnen', show_title: false });
+  assert.ok(!flatten(card).some((e) => e.className === 'title'));
+});
+
+test('editor changes title and visibility independently', () => {
+  const editor = new Editor();
+  editor.setConfig({ entity: 'sensor.next' });
+  editor.hass = { states: {} };
+  const input = flatten(editor).find((e) => e.type === 'text');
+  input.value = 'Abfallübersicht';
+  input.listeners.input();
+  assert.equal(editor.event.detail.config.title, 'Abfallübersicht');
+  const checkbox = flatten(editor).find((e) => e.type === 'checkbox');
+  checkbox.checked = false;
+  checkbox.listeners.change();
+  assert.equal(editor.event.detail.config.show_title, false);
+  assert.equal(editor.event.detail.config.title, 'Abfallübersicht');
   assert.equal(editor.event.detail.config.entity, 'sensor.next');
 });

@@ -78,10 +78,12 @@ class AbfallkalenderCard extends HTMLElement {
     `;
     const body = document.createElement('div');
     body.className = 'body';
-    const title = document.createElement('div');
-    title.className = 'title';
-    title.textContent = this._config.title || 'Nächste Abholung';
-    body.append(title);
+    if (this._config.show_title !== false) {
+      const title = document.createElement('div');
+      title.className = 'title';
+      title.textContent = this._config.title || 'Nächste Abholung';
+      body.append(title);
+    }
     const state = this._hass.states[this._config.entity];
     if (!state || ['unknown', 'unavailable'].includes(state.state)) {
       const message = document.createElement('div');
@@ -137,6 +139,7 @@ class AbfallkalenderCardEditor extends HTMLElement {
     if (this._picker) {
       this._picker.hass = this._hass;
       this._picker.value = this._config.entity || '';
+      if (this._titleInput.value !== (this._config.title || '')) this._titleInput.value = this._config.title || '';
       for (const [key, input] of Object.entries(this._switches)) input.checked = this._config[key] !== false;
       return;
     }
@@ -154,8 +157,22 @@ class AbfallkalenderCardEditor extends HTMLElement {
     });
     this._picker = picker;
     this.append(label, picker);
+    const titleLabel = document.createElement('label');
+    titleLabel.style.display = 'block';
+    titleLabel.textContent = 'Kartentitel';
+    const titleInput = document.createElement('input');
+    titleInput.type = 'text';
+    titleInput.placeholder = 'Nächste Abholung';
+    titleInput.value = this._config.title || '';
+    titleInput.addEventListener('input', () => {
+      this._config = { ...this._config, title: titleInput.value };
+      this.dispatchEvent(new CustomEvent('config-changed', { detail: { config: this._config }, bubbles: true, composed: true }));
+    });
+    this._titleInput = titleInput;
+    titleLabel.append(titleInput);
+    this.append(titleLabel);
     this._switches = {};
-    for (const [key, text] of [['show_date', 'Datum anzeigen'], ['show_image', 'Grafik anzeigen'], ['show_name', 'Name anzeigen']]) {
+    for (const [key, text] of [['show_title', 'Titel anzeigen'], ['show_date', 'Datum anzeigen'], ['show_image', 'Grafik anzeigen'], ['show_name', 'Name anzeigen']]) {
       const option = document.createElement('label');
       option.style.display = 'block';
       const input = document.createElement('input');
