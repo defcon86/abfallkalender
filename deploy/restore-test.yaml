@@ -1,0 +1,18 @@
+# Temporary, isolated onboarding instance for a manual restore test.
+services:
+  homeassistant:
+    image: ghcr.io/home-assistant/home-assistant:2026.11.3
+    container_name: abfallkalender-ha-restore-gui
+    restart: "no"
+    stop_grace_period: 60s
+    environment:
+      TZ: Europe/Berlin
+    ports:
+      - "192.0.2.17:8124:8123"
+    volumes:
+      - /opt/containers/homeassistant-example-restore-gui/config:/config
+    networks:
+      - restore_isolated
+networks:
+  restore_isolated:
+    internal: true
