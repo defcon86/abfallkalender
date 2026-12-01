@@ -56,7 +56,7 @@ Die echten Dateien unter `ics-files/` enthalten Adressangaben und sind keine ano
 
 ## Erste Testversion „Abfallkalender“
 
-Der Quellcode unter `custom_components/abfallkalender/` basiert auf dem Serienprototyp und ist auf der Testinstanz installiert. Ein isolierter Test prüfte Upload, Serien, Konflikte, dynamische Sensoren und die Gerätezuordnung mit synthetischen Dateien; der praktische GUI-Test mit den Originaldateien steht aus. Die Testversion gruppiert Termine innerhalb eines rollierenden 730-Tage-Fensters automatisch nach normalisiertem Titel und erstellt pro erkanntem Titel ein Gerät mit Datums- und Tageszähler. Weitere ICS-Dateien werden über den Options-Flow hinzugefügt; ein Austausch einzelner Dateien und frei bearbeitbare Regeln sind noch nicht möglich. Zeitgebundene Serienausnahmen sowie `THISANDFUTURE` werden abgelehnt. Ein tatsächlicher Tageswechsel und Backup/Restore dieser Testversion bleiben zu prüfen.
+Der Quellcode unter `custom_components/abfallkalender/` basiert auf dem Serienprototyp und ist auf der Testinstanz installiert und eingerichtet. Ein isolierter Test prüfte Upload, Serien, Konflikte, dynamische Sensoren und die Gerätezuordnung mit synthetischen Dateien; die Einrichtung mit einer Originaldatei über die GUI war erfolgreich. Die Testversion gruppiert Termine innerhalb eines rollierenden 730-Tage-Fensters automatisch nach normalisiertem Titel und erstellt pro erkanntem Titel ein Gerät mit Datums- und Tageszähler. Weitere ICS-Dateien werden über den Options-Flow hinzugefügt; ein Austausch einzelner Dateien und frei bearbeitbare Regeln sind noch nicht möglich. Zeitgebundene Serienausnahmen sowie `THISANDFUTURE` werden abgelehnt. Ein tatsächlicher Tageswechsel und Backup/Restore dieser Testversion bleiben zu prüfen.
 
 Der folgende Test verwendet temporäre Kopien und synthetische Dateien in der Pythonumgebung der Testinstanz; die echten Konfigurationsdateien bleiben unberührt:
 
@@ -66,6 +66,15 @@ docker cp custom_components/abfallkalender abfallkalender-ha:/tmp/abfall_integra
 docker cp experiments/series_probe/fixtures/serie.ics abfallkalender-ha:/tmp/abfall_integration_test/serie.ics
 docker cp experiments/series_probe/fixtures/zeitserie.ics abfallkalender-ha:/tmp/abfall_integration_test/zeitserie.ics
 docker exec -i abfallkalender-ha sh -c 'cd /tmp/abfall_integration_test && PYTHONPATH=/tmp/abfall_integration_test python3 -' < experiments/integration_test/test_ha_integration.py
+docker exec -i abfallkalender-ha sh -c 'cd /tmp/abfall_integration_test && PYTHONPATH=/tmp/abfall_integration_test python3 -' < experiments/integration_test/test_overview_ha.py
 ```
 
 Die Kopie unter `/tmp/abfall_integration_test` anschließend entfernen. Eine Fehlermeldung zu absichtlich beschädigten Kalenderdaten ist Teil des Tests.
+
+## Kalenderweite Übersicht
+
+Die frühe Testversion erstellt pro Kalender zusätzlich einen Datumssensor „Nächste Abholung gesamt“ und die binären Sensoren „Abholung heute“ und „Abholung morgen“. Sie gehören zu einem gemeinsamen Kalendergerät; eine Zuordnung zu einem Home-Assistant-Bereich ist optional. Bei einem bekannten Abholtag enthält das Attribut `abfallarten` alle an diesem Tag betroffenen Titel.
+
+Die Auswertung beruht ausschließlich auf dem importierten, begrenzten Zeitfenster. Eine unklare Zuordnung oder ein erschöpftes Fenster ergibt `unknown`; ein Fehler oder ein veralteter Schnappschuss ergibt `unavailable`. Für eine negative Aussage zu einem Tag wird mindestens ein späterer bekannter Termin im selben Kalenderjahr verlangt. Liegt der früheste zukünftige Termin erst in einem späteren Kalenderjahr, bleibt auch die Gesamtübersicht vorsichtig `unknown`. Dies ist eine konservative Schutzregel, kein Beweis vollständiger Jahresdaten. Bei `unknown` geben die Entitäten einen Hinweis als Attribut aus.
+
+Die vorhandenen 2026- und 2027-Beispielkalender ergaben im isolierten Vergleich für den 1. Dezember 2026 „heute aus“, „morgen an“ und die Biotonne am 2. Dezember als nächste Abholung. Kern- und HA-Tests prüfen außerdem mehrere Abfallarten am selben Tag, nicht zugeordnete oder widersprüchliche Termine sowie Fehler und erschöpfte Kalender.

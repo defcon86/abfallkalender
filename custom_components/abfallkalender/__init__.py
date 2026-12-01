@@ -23,7 +23,7 @@ from .core.storage import CalendarStore
 from .core.window_store import load_window
 
 DOMAIN = 'abfallkalender'
-PLATFORMS = [Platform.SENSOR]
+PLATFORMS = [Platform.SENSOR, Platform.BINARY_SENSOR]
 WINDOW_DAYS = 730
 
 

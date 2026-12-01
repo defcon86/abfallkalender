@@ -61,7 +61,7 @@ class SeriesTest(IsolatedAsyncioTestCase):
                 now.return_value.date.return_value = today
                 await coordinator.async_refresh()
                 await async_setup_entry(hass, entry, lambda items: entities.extend(items))
-                self.assertEqual(len(entities), 2)
+                self.assertEqual(len(entities), 3)
                 second = Path(tmp) / 'second.ics'
                 second.write_bytes(candidate.replace(b'synthetic-bio-series', b'synthetic-paper-series').replace(b'Biotonne', b'Papiertonne'))
                 @contextmanager
@@ -75,9 +75,9 @@ class SeriesTest(IsolatedAsyncioTestCase):
                     self.assertIn('revision', (await options.async_step_preview({}))['data'])
                 await coordinator.async_refresh()
                 self.assertEqual(len(list(storage_path(hass, initial.storage_id).glob('*.ics'))), 2)
-                self.assertEqual(len(entities), 4)
-                self.assertEqual(entities[2].native_value, date(2026,12,2))
-                self.assertEqual(entities[3].native_value, 1)
+                self.assertEqual(len(entities), 5)
+                self.assertEqual(entities[3].native_value, date(2026,12,2))
+                self.assertEqual(entities[4].native_value, 1)
             await hass.async_stop(force=True)
 
     async def test_timed_recurrence_upload_and_sensor(self):
@@ -104,7 +104,7 @@ class SeriesTest(IsolatedAsyncioTestCase):
                 now.return_value.date.return_value = today
                 await coordinator.async_refresh()
                 await async_setup_entry(hass, entry, lambda items: entities.extend(items))
-                self.assertEqual(len(entities), 2)
+                self.assertEqual(len(entities), 3)
                 self.assertEqual(entities[0].native_value, date(2027,3,21))
                 self.assertEqual(entities[1].native_value, 110)
             await hass.async_stop(force=True)
@@ -136,7 +136,7 @@ class SeriesTest(IsolatedAsyncioTestCase):
                 await coordinator.async_refresh()
                 entities = []
                 await async_setup_entry(hass, entry, lambda items: entities.extend(items))
-                self.assertEqual(len(entities), 2)
+                self.assertEqual(len(entities), 3)
                 self.assertEqual(entities[0].device_info['name'], 'Biotonne')
                 self.assertEqual(entities[0].device_info, entities[1].device_info)
                 self.assertEqual(entities[0].native_value, date(2026,12,2))

@@ -8,7 +8,7 @@ Die Testinstanz nutzt Docker-Bridge-Netzwerk, keine privilegierten Geräte und k
 
 ## Installierte Testkomponenten
 
-Im Konfigurationsverzeichnis liegen die drei experimentellen Custom Components `abfall_upload_probe`, `abfall_storage_probe` und `abfall_series_probe` sowie die frühe Testversion `abfallkalender`. Zum Prüfzeitpunkt hatte nur der Serienprototyp einen aktiven Config Entry: drei synthetische ICS-Dateien und sechs Sensoren für Bio-, Papier- und Problemstoffe. Die Testversion „Abfallkalender“ ist installiert, aber noch nicht per GUI eingerichtet. Die Prototypen und die Testversion sind keine produktiv freigegebene Integration. Tests und Grenzen stehen in [Entwicklung](entwicklung.md), [Wiederholungen](wiederholungen.md) und im [Testprotokoll](upload-spike.md).
+Im Konfigurationsverzeichnis liegen die drei experimentellen Custom Components `abfall_upload_probe`, `abfall_storage_probe` und `abfall_series_probe` sowie die frühe Testversion `abfallkalender`. Zum Prüfzeitpunkt ist nur ein `abfallkalender`-Eintrag aktiv. Er enthält eine ICS-Datei mit Terminen für 2027 und hat 13 Entitäten: zehn Sensoren für fünf Titel sowie drei kalenderweite Übersichten. Die drei Übersichten zeigen am 1. Dezember 2026 `unknown`, weil für das laufende Jahr keine zukünftigen Termine im importierten Kalender vorliegen. Die Entitäten geben dazu einen Hinweis in ihren Attributen aus. Ein zusätzlicher Kalender für 2026 kann über die Integration hinzugefügt werden. Die Testversion ist nicht produktiv freigegeben; Details stehen in [Entwicklung](entwicklung.md), [Wiederholungen](wiederholungen.md) und im [Testprotokoll](upload-spike.md).
 
 ## Betrieb
 

@@ -8,6 +8,8 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from homeassistant.util import dt as dt_util
 
 from . import DOMAIN
+from .core.summary import next_pickup
+from .overview import CalendarOverviewEntity, UNKNOWN_HINT
 
 
 async def async_setup_entry(hass, entry, async_add_entities):
@@ -25,6 +27,7 @@ async def async_setup_entry(hass, entry, async_add_entities):
             async_add_entities(sensors)
 
     add_new_titles_order_key()
+    async_add_entities([NextCalendarPickup(coordinator, entry)])
     entry.async_on_unload(coordinator.async_add_listener(add_new_titles_order_key))
 
 
@@ -58,3 +61,26 @@ class PickupSensor(CoordinatorEntity, SensorEntity):
         if occurrence is None:
             return None
         return (occurrence.day - data.start).days if self.days else occurrence.day
+
+
+class NextCalendarPickup(CalendarOverviewEntity, SensorEntity):
+    """Earliest known collection across all waste types."""
+
+    _attr_name = 'Nächste Abholung gesamt'
+    _attr_device_class = SensorDeviceClass.DATE
+
+    def __init__(self, coordinator, entry):
+        super().__init__(coordinator, entry, 'next_pickup_overall')
+
+    @property
+    def native_value(self):
+        if not self.available:
+            return None
+        return next_pickup(self.coordinator.data)[0]
+
+    @property
+    def extra_state_attributes(self):
+        if not self.available:
+            return None
+        day, names = next_pickup(self.coordinator.data)
+        return {'abfallarten': list(names)} if day is not None else {'hinweis': UNKNOWN_HINT}

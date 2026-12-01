@@ -18,6 +18,7 @@ class Schedule:
     next_by_waste: dict[str, Occurrence | None]
     conflicts: tuple[Occurrence, ...]
     unmatched: tuple[Occurrence, ...]
+    day_wastes: dict[date, tuple[str, ...]]
 
 
 def build_schedule(store: CalendarStore, today: date, rules: list[Rule], days: int = 730) -> Schedule:
@@ -34,14 +35,19 @@ def build_schedule(store: CalendarStore, today: date, rules: list[Rule], days: i
     conflicts = []
     conflicted_waste = set()
     unmatched = []
+    labels_by_day = {}
     for match in matches:
         if match.conflict:
             conflicts.append(match.pickup)
             conflicted_waste.update(match.waste_ids)
         elif not match.waste_ids:
             unmatched.append(match.pickup)
-        elif next_by_waste[match.waste_ids[0]] is None:
-            next_by_waste[match.waste_ids[0]] = match.pickup
+        else:
+            waste_id = match.waste_ids[0]
+            labels_by_day.setdefault(match.pickup.day, {}).setdefault(waste_id, match.pickup.title)
+            if next_by_waste[waste_id] is None:
+                next_by_waste[waste_id] = match.pickup
     for waste_id in conflicted_waste:
         next_by_waste[waste_id] = None
-    return Schedule(today, end, next_by_waste, tuple(conflicts), tuple(unmatched))
+    day_wastes = {day: tuple(sorted(labels.values(), key=str.casefold)) for day, labels in labels_by_day.items()}
+    return Schedule(today, end, next_by_waste, tuple(conflicts), tuple(unmatched), day_wastes)
