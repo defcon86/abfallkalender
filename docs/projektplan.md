@@ -108,3 +108,5 @@ Nach Nutzertest funktionieren im Upload-Prototyp auch die Neukonfiguration mit e
 Ein experimenteller Speicherkern kann mehrere Jahresdateien getrennt halten und nach expliziter Bestätigung atomar ersetzen. Identische UIDs werden zusammengeführt, widersprüchliche UID-Inhalte abgelehnt. Er ist noch nicht in Home Assistant eingebunden; Serialisierung gleichzeitiger Änderungen, Datenschutz/Berechtigungen, Entfernen und Backup/Wiederherstellung müssen bei der Integration überprüft werden. Wiederholungen bleiben weiterhin nicht unterstützt.
 
 Ein separater Home-Assistant-Speicherprototyp ist in der Testinstanz installiert und technisch mit synthetischen Daten geprüft. Bestätigter GUI-Import, zusätzlicher Import, Neustart, Entfernen und Backup sind noch nicht vollständig getestet; er ist keine produktive Integration. Siehe [Upload-Vorprüfung](upload-spike.md).
+
+Für den Speicherprototyp wurden Einrichtung und Hinzufügen einer zweiten Datei vom Nutzer über die GUI bestätigt; zwei Dateien liegen im eintragsspezifischen Speicher. Neustart, Entfernen und Backup/Wiederherstellung bleiben zu prüfen.
