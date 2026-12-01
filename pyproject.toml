@@ -3,7 +3,7 @@ name = "abfallkalender-core"
 version = "0.1.0.dev0"
 description = "Experimenteller Kern für den Home-Assistant-Abfallkalender"
 requires-python = ">=3.12"
-dependencies = ["icalendar==7.3.2"]
+dependencies = ["icalendar==7.3.2", "python-dateutil>=2.9,<5"]
 
 [project.optional-dependencies]
 test = ["pytest>=8,<10"]
