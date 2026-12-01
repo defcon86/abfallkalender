@@ -124,3 +124,5 @@ Der Nutzer bestätigte den GUI-Upload der synthetischen Testserie; die beiden Bi
 Auch der reale GUI-Options-Flow des Serienprototyps wurde erfolgreich geprüft: Zwei synthetische Dateien ergaben vier Sensoren mit erwarteten Werten. Nach einem Neustart waren die Sensoren erneut mit denselben Werten aufgezeichnet. Der reale lokale Tageswechsel bleibt offen.
 
 Der Nutzer bestätigte die realen GUI-Fehlerfälle im Serienprototyp: Eine nicht unterstützte Bereichsänderung und ein widersprüchlicher Folgeimport wurden abgelehnt. Die beiden bestehenden Dateien und vier Sensorwerte blieben erhalten.
+
+Für zeitgebundene Serien gibt es eine weitere isolierte Auswertung mit Tests für Zeitzonen und Sommerzeit. Sie ist nicht im Import eingebunden und lehnt Serienausnahmen sowie nicht unterstützte Formen ab. Weitere Prüfungen und die HA-Anbindung stehen aus.
