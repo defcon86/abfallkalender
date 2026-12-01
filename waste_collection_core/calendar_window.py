@@ -7,6 +7,7 @@ from icalendar import Calendar
 
 from .calendar import CalendarError, MAX_BYTES, MAX_EVENTS, parse_calendar
 from .recurrence import MAX_WINDOW_DAYS, expand_all_day
+from .recurrence_overrides import expand_with_overrides
 
 
 @dataclass(frozen=True)
@@ -32,19 +33,35 @@ def parse_window(data: bytes, local_tz: tzinfo, start: date, end: date) -> list[
     events = list(calendar.walk("VEVENT"))
     if len(events) > MAX_EVENTS:
         raise CalendarError("Zu viele Termine")
-    result = []
-    seen = set()
+    grouped = {}
     for event in events:
-        if event.errors or "RECURRENCE-ID" in event or "EXRULE" in event:
+        if event.errors or "EXRULE" in event:
             raise CalendarError("Wiederholungsausnahme nicht unterstützt")
-        if str(event.get("STATUS", "")).upper() == "CANCELLED":
-            continue
         uid = str(event.get("UID", "")).strip()
+        if not uid:
+            raise CalendarError("Termin ohne eindeutige UID")
+        grouped.setdefault(uid, []).append(event)
+    result = []
+    for uid, group in grouped.items():
+        masters = [e for e in group if "RECURRENCE-ID" not in e]
+        overrides = [e for e in group if "RECURRENCE-ID" in e]
+        if len(masters) != 1:
+            raise CalendarError("Serientermin fehlt oder UID ist doppelt")
+        event = masters[0]
+        if str(event.get("STATUS", "")).upper() == "CANCELLED":
+            if overrides:
+                raise CalendarError("Abgesagte Serie mit Ausnahmen nicht unterstützt")
+            continue
         title = str(event.get("SUMMARY", "")).strip()
-        if not uid or not title or uid in seen:
-            raise CalendarError("Termin ohne eindeutige UID oder Titel")
-        seen.add(uid)
-        if any(prop in event for prop in ("RRULE", "RDATE", "EXDATE")):
+        if not title:
+            raise CalendarError("Termin ohne Titel")
+        recurring = any(prop in event for prop in ("RRULE", "RDATE", "EXDATE"))
+        if overrides:
+            if not recurring:
+                raise CalendarError("Serienausnahme ohne Wiederholung")
+            for occurrence in expand_with_overrides(event, overrides, start, end):
+                result.append(Occurrence(uid, occurrence.recurrence_id, occurrence.title, occurrence.day))
+        elif recurring:
             for day in expand_all_day(event, start, end):
                 result.append(Occurrence(uid, day, title, day))
         else:

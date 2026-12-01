@@ -32,8 +32,8 @@ def test_canceled_skipped_and_overrides_rejected():
     data = make(event('single', 'DTSTART;VALUE=DATE:20270101', 'STATUS:CANCELLED\n'))
     assert not parse_window(data, ZONE, date(2027, 1, 1), date(2027, 2, 1))
     data = make(event('series', 'DTSTART;VALUE=DATE:20270101', 'RRULE:FREQ=WEEKLY\n'), event('series', 'DTSTART;VALUE=DATE:20270109', 'RECURRENCE-ID;VALUE=DATE:20270108\n'))
-    with pytest.raises(CalendarError):
-        parse_window(data, ZONE, date(2027, 1, 1), date(2027, 2, 1))
+    result = parse_window(data, ZONE, date(2027, 1, 1), date(2027, 2, 1))
+    assert [(e.recurrence_id, e.day) for e in result[:2]] == [(date(2027, 1, 1), date(2027, 1, 1)), (date(2027, 1, 8), date(2027, 1, 9))]
 
 
 def test_duplicate_uid_and_bad_window_are_rejected():
@@ -42,3 +42,21 @@ def test_duplicate_uid_and_bad_window_are_rejected():
         parse_window(data, ZONE, date(2027, 1, 1), date(2027, 2, 1))
     with pytest.raises(CalendarError):
         parse_window(data, ZONE, date(2027, 1, 1), date(2027, 1, 1))
+
+
+def test_cancelled_override_and_moved_in_from_outside_window():
+    master = event('series', 'DTSTART;VALUE=DATE:20270101', 'RRULE:FREQ=WEEKLY;COUNT=4\n')
+    cancelled = event('series', 'DTSTART;VALUE=DATE:20270108', 'RECURRENCE-ID;VALUE=DATE:20270108\nSTATUS:CANCELLED\n')
+    moved = event('series', 'DTSTART;VALUE=DATE:20270112', 'RECURRENCE-ID;VALUE=DATE:20270115\n')
+    result = parse_window(make(master, cancelled, moved), ZONE, date(2027, 1, 8), date(2027, 1, 14))
+    assert [(e.recurrence_id, e.day) for e in result] == [(date(2027, 1, 15), date(2027, 1, 12))]
+
+
+def test_orphan_override_and_thisandfuture_are_rejected():
+    master = event('series', 'DTSTART;VALUE=DATE:20270101', 'RRULE:FREQ=WEEKLY;COUNT=4\n')
+    orphan = event('series', 'DTSTART;VALUE=DATE:20270109', 'RECURRENCE-ID;VALUE=DATE:20270108\n')
+    ranged = event('series', 'DTSTART;VALUE=DATE:20270109', 'RECURRENCE-ID;VALUE=DATE;RANGE=THISANDFUTURE:20270108\n')
+    with pytest.raises(CalendarError):
+        parse_window(make(orphan), ZONE, date(2027, 1, 1), date(2027, 2, 1))
+    with pytest.raises(CalendarError):
+        parse_window(make(master, ranged), ZONE, date(2027, 1, 1), date(2027, 2, 1))
