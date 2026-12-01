@@ -9,7 +9,6 @@ Die Testversion bietet pro erkanntem Titel ein Gerät mit Abholdatum und Tagesz�
 Der Import ist eine lokale Momentaufnahme. Änderungen beim Entsorger erfordern einen erneuten Import; eine automatische Netzwerkaktualisierung gehört nicht zum MVP.
 
 - [Bedienungsanleitung: Einrichtung und Dashboard](docs/bedienungsanleitung.md)
-- [Bedienungsanleitung: Einrichtung und Dashboard](docs/bedienungsanleitung.md)
 - [Projektplan, Entwicklungsstand und offene Prüfpunkte](docs/projektplan.md)
 - [Entwicklung und Tests](docs/entwicklung.md)
 - [Testinstanz homeassistant.example.invalid](docs/testinstanz.md)
