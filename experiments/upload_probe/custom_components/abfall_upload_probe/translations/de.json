@@ -1,0 +1,17 @@
+{
+  "title": "Abfallkalender Upload-Test",
+  "config": {
+    "step": {
+      "user": {"description": "Testintegration: Wähle eine ICS-Datei. Der Dateiinhalt wird nach der Prüfung gelöscht.", "data": {"file": "ICS-Datei"}},
+      "preview": {"description": "Die Datei enthält {count} Termine. Bestätige, um nur diese Anzahl zu speichern."}
+    },
+    "error": {"invalid_file": "Die Datei ist leer, ungültig, zu groß oder nicht mehr verfügbar."}
+  },
+  "options": {
+    "step": {
+      "user": {"description": "Neue ICS-Datei zum Testen auswählen. Der Inhalt wird nicht dauerhaft gespeichert.", "data": {"file": "ICS-Datei"}},
+      "preview": {"description": "Die Datei enthält {count} Termine. Bestätige, um nur diese Anzahl zu speichern."}
+    },
+    "error": {"invalid_file": "Die Datei ist leer, ungültig, zu groß oder nicht mehr verfügbar."}
+  }
+}

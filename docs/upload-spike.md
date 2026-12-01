@@ -12,3 +12,11 @@ Stand: 1. Dezember 2026. Untersucht wurde der Quellcode der laufenden Home-Assis
 ## Nächster praktischer Test
 
 Eine isolierte Testintegration für 2026.11.3 mit Datei-Selector und `file_upload`-Abhängigkeit erstellen. Im Config- und Options-Flow einen synthetischen Kalender hochladen, im Executor auf Größe und Struktur prüfen und nur eine datensparsame Vorschau anzeigen. Testen: ungültige und übergroße Datei, fehlende/erneut verwendete Datei-ID, Abbruch, Bestätigung, Neustart und Backup. Zunächst keine bestehende produktive Kalenderdatei überschreiben. Anschließend Ergebnisse und unterstützte Versionen dokumentieren. Für die vollständige GUI-Prüfung wird eine angemeldete Sitzung in der Testinstanz benötigt.
+
+## Isolierte Testintegration
+
+Unter `experiments/upload_probe/custom_components/abfall_upload_probe/` liegt ein eigenständiger Prototyp für Home Assistant 2026.11.3. Er wurde in der Testinstanz installiert, die Konfiguration geprüft und Home Assistant neu gestartet. Der Config-Flow lässt sich in der HA-Pythonumgebung importieren; die lokale Upload-Prüffunktion wurde mit synthetischen gültigen, leeren, ungültigen und übergroßen Dateien geprüft. Die HTTPS-Oberfläche antwortet nach dem Neustart. Diese Prüfungen ersetzen keinen Upload über die GUI.
+
+In der Testinstanz unter **Einstellungen → Geräte & Dienste → Integration hinzufügen** nach **Abfallkalender Upload-Test** suchen. Eine synthetische `.ics`-Datei auswählen; die Vorschau soll nur die Zahl der VEVENTs zeigen. Nach Bestätigung über **Konfigurieren** denselben Ablauf im Options Flow prüfen. Der Prototyp erzeugt keine Sensoren und speichert nur die bestätigte Anzahl, keine ICS-Datei oder Ereignisinhalte. Bei Abbruch der Vorschau wird kein Eintrag bzw. keine geänderte Option gespeichert. Die eigentliche Upload-Datei wird beim Auslesen durch Home Assistant entfernt. Die Prüfung umfasst noch keine vollständige ICS-Validierung; dies ist keine produktive Integration.
+
+Ausstehend: GUI-Versuch mit gültiger und ungültiger Datei, Abbruch, Neuimport über Optionen sowie Neustart und Bestätigung. Dabei prüfen, ob der Flow auf dieser Version korrekt angezeigt wird und der gespeicherte Zähler erwartungsgemäß erhalten bleibt. Der Prototyp verwendet die in der Testinstanz bereits vorhandene Parser-Version `icalendar==6.3.1`; die endgültige Bibliothekswahl bleibt offen.

@@ -15,3 +15,5 @@ docker compose -f deploy/compose.yaml up -d
 ```
 
 `down` entfernt den Container und das Compose-Netzwerk; die Konfiguration im Bind-Mount bleibt erhalten. Vor Updates den Config-Ordner sichern. Zum Update Image-Version in der Compose-Datei bewusst ändern und anschließend `docker compose -f deploy/compose.yaml up -d` ausführen. Die Datei enthält eine hostspezifische IP und muss auf anderen Hosts angepasst werden.
+
+Für einen begrenzten GUI-Versuch ist die experimentelle Integration „Abfallkalender Upload-Test“ installiert. Sie speichert keine Kalenderdateien; Ablauf und Grenzen stehen in der [Upload-Vorprüfung](upload-spike.md).
