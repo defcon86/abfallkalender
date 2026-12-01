@@ -114,3 +114,5 @@ Für den Speicherprototyp wurden Einrichtung und Hinzufügen einer zweiten Datei
 Beim Speicherprototyp blieb ein bestehender Eintrag laut Nutzertest nach einem HA-Neustart sichtbar; ein weiterer ICS-Upload gelang. Die Dateien waren danach auf dem Datenträger vorhanden. Das fachliche erneute Einlesen aller Bestandsdateien nach Neustart sowie Backup/Wiederherstellung und Entfernen sind weiterhin offen.
 
 Die gespeicherten Testkalender wurden nach Neustart erfolgreich eingelesen (102 beziehungsweise 12 eindeutige Termine). Der Speicherprototyp lädt nun beim Start und bietet je Eintrag einen Diagnosesensor für die Anzahl. Das Aktualisieren dieses Sensors nach weiterem Upload, Entfernen und Backup/Wiederherstellung bleiben praktisch zu prüfen.
+
+Die Aktualisierung des Diagnosesensors nach einem weiteren Import ist laut Nutzertest bestätigt: Der Zähler stieg auf 13. Entfernen eines Eintrags und Backup/Wiederherstellung sind weiterhin offen.
