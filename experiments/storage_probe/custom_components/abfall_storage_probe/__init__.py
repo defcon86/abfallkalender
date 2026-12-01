@@ -23,16 +23,16 @@ def storage_path(hass: HomeAssistant, storage_id: str) -> Path:
     return Path(hass.config.path(".storage", DOMAIN, storage_id))
 
 
-def load_count(hass: HomeAssistant, storage_id: str) -> int:
+def load_pickups(hass: HomeAssistant, storage_id: str):
     store = CalendarStore(storage_path(hass, storage_id), dt_util.get_time_zone(hass.config.time_zone))
     if not store.files():
         raise ValueError("No stored calendar files")
-    return len(store.all_pickups())
+    return store.all_pickups()
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     try:
-        entry.runtime_data = await hass.async_add_executor_job(load_count, hass, entry.data["storage_id"])
+        entry.runtime_data = await hass.async_add_executor_job(load_pickups, hass, entry.data["storage_id"])
     except (ValueError, OSError, KeyError) as err:
         raise ConfigEntryNotReady("Stored calendars could not be loaded") from err
     entry.async_on_unload(entry.add_update_listener(_async_update_listener))

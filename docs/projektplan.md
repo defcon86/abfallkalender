@@ -120,3 +120,5 @@ Die Aktualisierung des Diagnosesensors nach einem weiteren Import ist laut Nutze
 Das Entfernen eines Speicherprototyp-Eintrags wurde getestet: Sein Verzeichnis wurde entfernt, der andere Eintrag und seine zwei ICS-Dateien blieben erhalten. Backup und Wiederherstellung sind noch nicht geprüft.
 
 Eine isolierte TAR-Sicherung und Wiederherstellung der beiden Kalenderdateien lieferte dieselben 102 Termine. Das ist noch kein Test der Home-Assistant-Backup-/Restore-Funktion einschließlich Config Entries und Entitäten. Die Löschfunktion wurde zusätzlich isoliert mit zwei synthetischen Einträgen geprüft.
+
+Der Speicherprototyp zeigt jetzt je normalisiertem Ereignistitel versuchsweise einen Datums- und einen Tage-bis-Sensor. Erste Zustände wurden anhand der Testdateien geprüft. Konfigurierbare Regeln, Gerätezuordnung und vollständige Behandlung wiederkehrender Termine bleiben offen; der Prototyp ist keine fertige Integration.
