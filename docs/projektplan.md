@@ -124,3 +124,5 @@ Eine isolierte TAR-Sicherung und Wiederherstellung der beiden Kalenderdateien li
 Der Speicherprototyp zeigt jetzt je normalisiertem Ereignistitel versuchsweise einen Datums- und einen Tage-bis-Sensor. Erste Zustände wurden anhand der Testdateien geprüft. Konfigurierbare Regeln, Gerätezuordnung und vollständige Behandlung wiederkehrender Termine bleiben offen; der Prototyp ist keine fertige Integration.
 
 Für die experimentellen HA-Sensoren gibt es automatisierte Tests in der Testcontainer-Pythonumgebung: Tagesgrenzen, Jahreswechsel, Sommerzeit als Kalenderdifferenz sowie Registrierung und Aufruf des Mitternachts-Callbacks. Ein echter abgewarteter Tageswechsel bleibt als Integrationstest offen.
+
+Der Speicher- und Uploadprototyp ist zusätzlich mit synthetischen Flow- und Lebenszyklustests gegen die HA-Pythonumgebung geprüft. Das native HA-Backup und dessen Wiederherstellung in einer separaten Instanz bleiben als nächster manueller Prüfpunkt offen; Details im [Testprotokoll](upload-spike.md).

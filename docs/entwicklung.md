@@ -46,3 +46,12 @@ docker exec -i abfallkalender-ha sh -c 'PYTHONPATH=/config python3 -' < experime
 ```
 
 Sie prüfen Datumsgrenzen, Sommerzeit als Kalendertagsdifferenz, Titel-Normalisierung und die Registrierung bzw. den Aufruf des Mitternachts-Callbacks. Die Zeit wird dabei simuliert: Ein tatsächlich abgewarteter Tageswechsel und die korrekte Planung durch Home Assistant selbst sind damit noch nicht getestet.
+
+Weitere isolierte Prüfungen des Upload- und Speicherprototyps in der HA-Testumgebung:
+
+```sh
+docker exec -i abfallkalender-ha sh -c 'PYTHONPATH=/config python3 -' < experiments/storage_probe/tests/test_flow_ha.py
+docker exec -i abfallkalender-ha sh -c 'PYTHONPATH=/config python3 -' < experiments/storage_probe/tests/test_lifecycle_ha.py
+```
+
+Die Tests verwenden synthetische Dateien und temporäre Verzeichnisse; Upload und Teile des Home-Assistant-Lebenszyklus sind dabei simuliert. Sie prüfen insbesondere Bestätigung, fehlende/fehlerhafte/zu große Dateien, nicht unterstützte Wiederholungen, UID-Konflikte, Options-Flow, Setup und Entfernen. Sie ersetzen keine vollständige Wiederherstellung eines Home-Assistant-Backups.
