@@ -103,4 +103,4 @@ Für die noch offene GUI-Prüfung von Fehlern im Serienprototyp stehen zwei synt
 
 Der Nutzer hat beide GUI-Fehlertests des Serienprototyps bestätigt: Die nicht unterstützte Bereichsänderung wurde beim Upload zurückgewiesen, und der widersprüchliche Folgeimport wurde bei Bestätigung abgelehnt. Danach lagen weiterhin genau zwei Kalenderdateien ohne temporäre Staging-Verzeichnisse vor; alle vier bisherigen Sensoren zeigten unveränderte Werte.
 
-Im Serienprototyp ist jetzt auch die begrenzte zeitgebundene Serienauswertung eingeschaltet. Eine synthetische wöchentliche Serie über den Sommerzeitwechsel wurde in simuliertem HA-Flow und Sensoraufbau geprüft; sie wird unter `experiments/series_probe/fixtures/zeitserie.ics` bereitgestellt. Ein GUI-Test steht noch aus.
+Im Serienprototyp ist jetzt auch die begrenzte zeitgebundene Serienauswertung eingeschaltet. Eine synthetische wöchentliche Serie über den Sommerzeitwechsel wurde im simulierten HA-Flow und über die GUI geprüft; sie wird unter `experiments/series_probe/fixtures/zeitserie.ics` bereitgestellt.

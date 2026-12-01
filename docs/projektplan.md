@@ -99,32 +99,17 @@ Die Dateien enthalten 100 ganztägige Einzelereignisse mit exklusivem Folgetag a
 
 ## Entwicklungsstand (1. Dezember 2026)
 
-- **Home-Assistant-Testinstanz:** `2026.11.3` läuft getrennt und verwendet den Speicherprototyp. Upload und Options-Flow, Abbruch, ein weiterer Import sowie Neustart und Entfernen wurden praktisch geprüft. Nach Entfernung eines Eintrags blieben der andere und seine Dateien erhalten. Der native Backup-/Restore-Dialog wurde mit dem vom Nutzer erstellten Backup in einer isolierten Instanz geprüft; zwei ICS-Dateien, 102 Termine und die neu aufgezeichneten Sensorwerte waren vorhanden. Die isolierte Restore-Umgebung wurde entfernt. Einzelheiten im [Upload-Testprotokoll](upload-spike.md).
-- **Absensoren:** Der Prototyp erzeugt je erkanntem Titel versuchsweise Datums- und Tageszähler. Die fünf nächsten Abholungen stimmen am 1. Dezember 2026 mit den zwei Originalkalendern überein. Konfigurierbare Regeln, Gerätezuordnung und produktive Sensoren fehlen; ein tatsächlich abgewarteter Tageswechsel ist offen.
-- **Serien:** Der experimentelle Kern kann begrenzte Fenster ganztägiger Einzel- und Serientermine einschließlich ausgewählter Einzelverschiebungen und Absagen aus mehreren Dateien auswerten. Er behandelt unterschiedliche Definitionen derselben UID als Konflikt und meldet unsichere Formen. Ein separater Planungsschnappschuss wertet konfigurierbare Regeln innerhalb des Fensters aus und meldet Konflikte sowie nicht zugeordnete Termine. Er gibt bei Konflikten keine möglicherweise irreführende nächste Abholung für betroffene Müllarten aus. Diese Funktionen sind noch nicht im laufenden Import oder in Home Assistant aktiviert. Zeitgebundene Serien, `THISANDFUTURE`, langfristige Aktualisierung und ein handhabbares Modell für aktualisierte Exporte bleiben offen. Details: [Wiederholungen](wiederholungen.md).
-- **Qualität:** Die automatisierten Kern- und Home-Assistant-Prototyptests stehen in den [Entwicklungshinweisen](entwicklung.md). Sie verwenden synthetische Daten und teilweise simulierte HA-Abläufe. Der Prototyp ist keine veröffentlichungsfertige Integration.
+- **Testinstanz und Speicher:** Einrichtung, erneuter Import, Abbruch, Konflikt- und Fehleranzeigen sowie ein Neustart und das Entfernen eines Eintrags wurden für den Speicherprototyp geprüft. Das native Backup wurde in einer isolierten Instanz über den Home-Assistant-Dialog wiederhergestellt; die Testumgebung wurde danach entfernt.
+- **Abholsensoren:** Die Sensoren des Speicherprototyps stimmen für die nächsten fünf Abfallarten mit den beiden Originalkalendern überein. Konfigurierbare Regeln und Gerätezuordnung fehlen noch; ein tatsächlich abgewarteter Tageswechsel ist offen.
+- **Serien:** Der separate Serienprototyp unterstützt im begrenzten rollierenden Fenster unter anderem ganztägige Serien mit einzelnen Verschiebungen und Absagen sowie zeitgebundene Stammserien. GUI-Tests für Ersteinrichtung, weitere Datei, Fehlerfälle und eine synthetische zeitgebundene Serie waren erfolgreich. Drei Dateien und sechs Sensoren blieben vorhanden; die Problemstoff-Sensoren zeigten am 1. Dezember den 21. März 2027 und 110 Tage. Zeitgebundene Einzeländerungen und Bereichsausnahmen wie `THISANDFUTURE` werden weiterhin abgelehnt.
+- **Qualität und Grenzen:** 58 Kerntests laufen mit beiden geprüften Bibliotheksversionen; isolierte HA-Prototyptests prüfen unter anderem Imports, Sensoren und Fehlerverhalten. Ein echter Tageswechsel, das Austauschmodell einzelner Jahresdateien, die freie Regelkonfiguration und Tests der späteren vollständigen Integration stehen noch aus. Details: [Entwicklung](entwicklung.md), [Wiederholungen](wiederholungen.md) und [Upload-Testprotokoll](upload-spike.md).
 
-## Nächste Schritte
+## Nächste Schritte und noch offene Prüfbereiche
 
-1. Den Fenstermodell-Kern weiter gegen synthetische Serien, Zeitzonen, Fehler und widersprüchliche Exporte testen. Einen abgelaufenen oder unvollständigen Suchhorizont ausdrücklich als solchen melden.
-2. Serienprüfung und rollierende tägliche Aktualisierung zunächst isoliert in Home Assistant erproben, ohne bestehende Testkalender zu verändern. Erst danach sicheren Import und Austausch einzelner Jahresdateien integrieren.
-3. GUI für Abfallarten und Regeln einschließlich Konfliktvorschau sowie stabile Geräte und Sensoren entwickeln; danach Neustart-, Tageswechsel- und Backup-Tests für diese Konfiguration wiederholen.
-4. Installations- und Updateverfahren, Mindestkompatibilität, CI und Veröffentlichung erst anhand einer vollständigen Integration festlegen.
+Eine feste Zahl einzelner Tests lässt sich vor der Implementierung nicht seriös nennen. Die offenen Arbeiten lassen sich in fünf Bereiche gliedern:
 
-Ein isolierter HA-Coordinator-Prototyp berechnet das Serienfenster im Executor neu. Synthetische Tests prüfen den simulierten Tageswechsel und die Nichtverfügbarkeit einer Coordinator-Entität bei fehlerhaften Daten. Der Prototyp ist nicht installiert; ein echter geplanter Tageswechsel und die Integration mit Sensoren stehen noch aus. Details: [Entwicklung](entwicklung.md).
-
-Ein isolierter HA-Coordinator-Prototyp berechnet das Serienfenster im Executor neu. Synthetische Tests prüfen den simulierten Tageswechsel und die Nichtverfügbarkeit einer Coordinator-Entität bei fehlerhaften Daten. Der Prototyp ist nicht installiert; ein echter geplanter Tageswechsel und die Integration mit Sensoren stehen noch aus. Details: [Entwicklung](entwicklung.md).
-
-Experimentelle Coordinator-Sensoren wurden isoliert gegen simulierten Tageswechsel, Konflikte und fehlerhafte Dateien geprüft. Noch sind sie nicht in der Testinstanz installiert; ein echter zeitgesteuerter Tageswechsel sowie eine nutzbare GUI-Konfiguration fehlen weiterhin.
-
-Der getrennte Prototyp „Abfallkalender Serien-Test“ ist in der Testinstanz installiert. Isolierte Tests mit einer synthetischen Serie prüften den bestätigten Import, einzelne Verschiebung und Absage, simulierten Tageswechsel, fehlerhafte Eingaben und widersprüchliche Folgeimporte. Er verwendet ein 730-Tage-Fenster und automatische Titelgruppierung; GUI-Regeln, Dateiaustausch und ein tatsächlich abgewarteter Tageswechsel bleiben offen. Der praktische GUI-Test mit der synthetischen Datei steht noch aus. Details und Testbefehle: [Entwicklung](entwicklung.md).
-
-Der Nutzer bestätigte den GUI-Upload der synthetischen Testserie; die beiden Biotonne-Sensoren zeigten die erwarteten Werte. Der Options-Flow mit einer zweiten Datei und dynamischen Sensoren wurde bisher nur isoliert getestet; der reale GUI-Test steht noch aus.
-
-Auch der reale GUI-Options-Flow des Serienprototyps wurde erfolgreich geprüft: Zwei synthetische Dateien ergaben vier Sensoren mit erwarteten Werten. Nach einem Neustart waren die Sensoren erneut mit denselben Werten aufgezeichnet. Der reale lokale Tageswechsel bleibt offen.
-
-Der Nutzer bestätigte die realen GUI-Fehlerfälle im Serienprototyp: Eine nicht unterstützte Bereichsänderung und ein widersprüchlicher Folgeimport wurden abgelehnt. Die beiden bestehenden Dateien und vier Sensorwerte blieben erhalten.
-
-Für zeitgebundene Serien gibt es eine weitere isolierte Auswertung mit Tests für Zeitzonen und Sommerzeit. Sie ist nicht im Import eingebunden und lehnt Serienausnahmen sowie nicht unterstützte Formen ab. Weitere Prüfungen und die HA-Anbindung stehen aus.
-
-Im Serien-Testprototyp ist nun eine begrenzte zeitgebundene Serienauswertung aktiv. Ein simulierter Import und Sensoraufbau mit drei synthetischen Terminen über den Sommerzeitwechsel bestand; der reale GUI-Test steht noch aus. Zeitgebundene Einzeländerungen und THISANDFUTURE bleiben ausgeschlossen.
+1. **Tageswechsel und Zeitfenster:** Tatsächlichen lokalen Tageswechsel sowie Neustart, erschöpftes Fenster, Zeitzonen und Sommerzeit im laufenden Betrieb prüfen.
+2. **Serien und Ausnahmefälle:** Zeitgebundene Änderungen einzelner Instanzen, widersprüchliche Exporte, Duplikate, Grenzen und nicht unterstützte Formen ergänzen oder begründet ablehnen; Lasttests und ein erkennbarer unvollständiger Horizont bleiben erforderlich.
+3. **Regel- und Geräte-GUI:** Müllarten, Regeln und Konfliktvorschau implementieren; danach Zuordnung, Umbenennung, stabile IDs, Sensoren und Entfernen prüfen.
+4. **Dateilebenszyklus:** Sicheren Austausch einzelner Jahresdateien umsetzen und Abbruch, fehlerhaften Import, Neustart sowie Backup und Wiederherstellung mit der endgültigen Konfiguration prüfen.
+5. **Veröffentlichung:** Unterstützte HA-Versionen und Installationsarten festlegen und testen; CI, Installations-, Update- und Fehlerdokumentation ergänzen.
