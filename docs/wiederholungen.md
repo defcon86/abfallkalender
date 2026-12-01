@@ -22,3 +22,11 @@ Dies ist ein begrenzter Bibliothekstest, kein Beweis vollständiger RFC-Unterst�
 Weitere gezielte synthetische Tests und Grenzen für Zeitfenster und Anzahl prüfen. Erst danach die Modellierung von Serien-UID und Wiederholungsinstanz sowie die Auflösung und Speicherung festlegen. Bis alle unterstützten Fälle verifiziert sind, muss die bestehende Ablehnung von Wiederholungen erhalten bleiben.
 
 Quellen: [Home Assistant Local Calendar](https://www.home-assistant.io/integrations/local_calendar/), [ical-Entwurf und Timeline](https://github.com/allenporter/ical/blob/main/DESIGN.md), [RFC 5545](https://www.rfc-editor.org/rfc/rfc5545).
+
+## Ergänzende Ergebnisse
+
+Die Quellcodeprüfung von `ical==14.3.1` und zusätzliche Experimente grenzen den RDATE-Fall ein: Bei RDATE ohne RRULE wurde DTSTART in diesem Beispiel nicht als zusätzliches Vorkommen aufgenommen. Eine ausschließlich im Test vorgenommene Ergänzung von DTSTART zum RDATE-Set liefert die erwarteten Termine; EXDATE kann DTSTART dabei weiter ausschließen, und ein bereits vorhandener DTSTART wird nicht doppelt ausgegeben. Diese Korrektur ist nicht im Parser eingebaut und muss für weitere Datentypen und Kombinationen überprüft werden.
+
+Ein weiterer synthetischer Test mit `RECURRENCE-ID;RANGE=THISANDFUTURE` zeigt, dass in dieser Version nur die einzelne Instanz verschoben wurde; spätere Termine blieben auf ihren alten Tagen. Dieser Fall und der unveränderte RDATE-Fall sind ausdrücklich als erwartete Fehlschläge markiert. Nicht unterstützte Serien müssen weiterhin abgelehnt werden, bis sie korrekt behandelt werden können.
+
+Eine minütliche unendliche Serie wurde in einem begrenzten Zeitfenster mit begrenzter Iteratorentnahme geprüft; eine produktive Lösung muss beim Überschreiten ihrer Grenze einen Fehler oder unvollständigen Status melden. Der Versuch belegt keine allgemeine Laufzeitgrenze für komplexe Regeln. Derzeit bestehen zehn Tests, zwei weitere sind erwartete Fehlschläge. Bibliotheksentwurf: [ical DESIGN.md](https://github.com/allenporter/ical/blob/main/DESIGN.md).
