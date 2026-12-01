@@ -37,7 +37,7 @@ def expand_all_day(event, start: date, end: date) -> list[date]:
     This is an experimental subset, not a general RFC 5545 implementation.
     Caller must not interpret an empty result as evidence outside the window.
     """
-    if isinstance(start, datetime) or isinstance(end, datetime) or end <= start or (end - start).days > MAX_WINDOW_DAYS:
+    if not isinstance(start, date) or isinstance(start, datetime) or not isinstance(end, date) or isinstance(end, datetime) or end <= start or (end - start).days > MAX_WINDOW_DAYS:
         raise CalendarError("Ungültiger Suchzeitraum")
     if event.errors or "RECURRENCE-ID" in event or "EXRULE" in event:
         raise CalendarError("Wiederholungsausnahme nicht unterstützt")

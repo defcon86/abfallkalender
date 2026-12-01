@@ -70,3 +70,12 @@ def test_timed_recurrence_and_changed_instance_are_rejected():
     changed = event('RECURRENCE-ID;VALUE=DATE:20270101\nRRULE:FREQ=WEEKLY\n')
     with pytest.raises(CalendarError):
         expand_all_day(changed, date(2027, 1, 1), date(2027, 2, 1))
+
+
+def test_invalid_window_and_period_rdate_rejected():
+    item = event('RRULE:FREQ=WEEKLY\n')
+    with pytest.raises(CalendarError):
+        expand_all_day(item, None, date(2027, 2, 1))
+    period = Calendar.from_ical('BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//test//EN\nBEGIN:VEVENT\nUID:1\nDTSTAMP:20261201T000000Z\nDTSTART;VALUE=DATE:20270101\nSUMMARY:Bio\nRDATE;VALUE=PERIOD:20270105T120000Z/20270105T130000Z\nEND:VEVENT\nEND:VCALENDAR\n').walk('VEVENT')[0]
+    with pytest.raises(CalendarError):
+        expand_all_day(period, date(2027, 1, 1), date(2027, 2, 1))
