@@ -104,3 +104,5 @@ Ein experimenteller, separat testbarer Kern für Einzelereignisse und Regelzuord
 Der Upload-Spike wurde auf Home Assistant 2026.11.3 mit einer isolierten Testintegration begonnen: Zwei GUI-Uploads funktionierten, eine beschädigte Datei wurde nach Nutzerrückmeldung abgelehnt. Details und noch offene Prüfungen: [Upload-Vorprüfung](upload-spike.md). Der Prototyp speichert nur die Ereignisanzahl und ersetzt nicht den produktiven Import.
 
 Nach Nutzertest funktionieren im Upload-Prototyp auch die Neukonfiguration mit einer anderen ICS-Datei und der Abbruch in der Vorschau. Persistenz, Backup und produktive Dateiübernahme bleiben zu prüfen; der Prototyp speichert keine Kalenderdatei.
+
+Ein experimenteller Speicherkern kann mehrere Jahresdateien getrennt halten und nach expliziter Bestätigung atomar ersetzen. Identische UIDs werden zusammengeführt, widersprüchliche UID-Inhalte abgelehnt. Er ist noch nicht in Home Assistant eingebunden; Serialisierung gleichzeitiger Änderungen, Datenschutz/Berechtigungen, Entfernen und Backup/Wiederherstellung müssen bei der Integration überprüft werden. Wiederholungen bleiben weiterhin nicht unterstützt.
