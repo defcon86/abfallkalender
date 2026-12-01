@@ -6,6 +6,8 @@ Stand: 1. Dezember 2026. Dieses Dokument beschreibt eine Empfehlung und offene A
 
 GitLab bleibt das Entwicklungsrepository. Für die spätere einfache Installation empfehlen wir ein **separates, geprüftes öffentliches GitHub-Repository** für die Integration und den Home-Assistant-Marketplace ab 2026.11. Zuerst eine kleine Vorabversion an eine begrenzte Gruppe verteilen, danach die Aufnahme in den Marketplace-Katalog prüfen. Solange dieser Weg nicht eingerichtet und getestet ist, bleibt das manuelle Kopieren von `custom_components/abfallkalender` ein dokumentierter Testweg ohne automatisierte Updates.
 
+Die Projektgrafiken wurden nach Angabe des Nutzers von ihm mit ChatGPT anhand eigener Prompts erzeugt. Laut [OpenAI-Hilfe zu ChatGPT-Ausgaben](https://help.openai.com/en/articles/6783457-chatgpt-for-content-creation) kann der Nutzer seine Ausgaben vorbehaltlich der geltenden Bedingungen auch kommerziell verwenden. Die Herkunft klärt nicht automatisch mögliche Rechte Dritter oder die Lizenz für die Weitergabe; diese Punkte bleiben vor der Veröffentlichung zu prüfen.
+
 Home Assistant 2026.11 ersetzt HACS durch den Marketplace. Über **Aus Link hinzufügen** können Nutzer ein öffentliches GitHub-Repository hinzufügen; dafür ist eine GitHub-Verbindung in Home Assistant erforderlich. Der Marketplace-Katalog bietet eine einfachere Auffindbarkeit, erfordert aber eine gesonderte Aufnahme. Für ältere Home-Assistant-Versionen wäre HACS separat zu prüfen; wir behaupten derzeit keine Kompatibilität. Quellen: [Home Assistant 2026.11](https://www.home-assistant.io/blog/2026/11/04/release-202611/), [Marketplace](https://www.home-assistant.io/integrations/marketplace/).
 
 GitLab wird beim dokumentierten Weg „Aus Link hinzufügen“ nicht als Repository-Quelle genannt. Ein direkter GitLab-Installationsweg ist daher nicht zugesagt. Ein eigener GitLab-Release mit ZIP wäre zusätzlich als manueller Download möglich, müsste aber separat getestet und erklärt werden und bietet nicht automatisch Marketplace-Updates.
@@ -21,7 +23,7 @@ GitLab wird beim dokumentierten Weg „Aus Link hinzufügen“ nicht als Reposit
 
 ## Offene Entscheidungen
 
-- Welche Lizenz soll gelten und wer darf die bereitgestellten Grafiken veröffentlichen?
+- Welche Lizenz soll für Code und die mit ChatGPT erzeugten Grafiken bei der Weitergabe gelten; sind Rechte Dritter betroffen?
 - Wer betreibt das öffentliche GitHub-Repository und wie werden freigegebene Änderungen aus GitLab dorthin übertragen?
 - Welche Home-Assistant-Versionen und Installationsarten werden nach Tests unterstützt?
 - Soll die Dashboard-Karte zunächst weiterhin durch einmalige Ressourcenregistrierung eingebunden werden oder erhält sie einen verlässlich getesteten eigenen Bereitstellungsweg?
