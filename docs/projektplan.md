@@ -110,3 +110,5 @@ Ein experimenteller Speicherkern kann mehrere Jahresdateien getrennt halten und 
 Ein separater Home-Assistant-Speicherprototyp ist in der Testinstanz installiert und technisch mit synthetischen Daten geprüft. Bestätigter GUI-Import, zusätzlicher Import, Neustart, Entfernen und Backup sind noch nicht vollständig getestet; er ist keine produktive Integration. Siehe [Upload-Vorprüfung](upload-spike.md).
 
 Für den Speicherprototyp wurden Einrichtung und Hinzufügen einer zweiten Datei vom Nutzer über die GUI bestätigt; zwei Dateien liegen im eintragsspezifischen Speicher. Neustart, Entfernen und Backup/Wiederherstellung bleiben zu prüfen.
+
+Beim Speicherprototyp blieb ein bestehender Eintrag laut Nutzertest nach einem HA-Neustart sichtbar; ein weiterer ICS-Upload gelang. Die Dateien waren danach auf dem Datenträger vorhanden. Das fachliche erneute Einlesen aller Bestandsdateien nach Neustart sowie Backup/Wiederherstellung und Entfernen sind weiterhin offen.
