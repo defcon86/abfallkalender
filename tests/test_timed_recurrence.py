@@ -54,3 +54,15 @@ def test_invalid_local_zone_and_override():
     e=event('DTSTART:20270101T120000Z','RECURRENCE-ID:20270101T120000Z\nRRULE:FREQ=WEEKLY\n')
     with pytest.raises(CalendarError):
         expand_timed(e,date(2027,1,1),date(2027,2,1),ZONE)
+
+
+def test_autumn_ambiguous_time_uses_first_occurrence():
+    e=event('DTSTART;TZID=Europe/Berlin:20271024T023000','RRULE:FREQ=WEEKLY;COUNT=3\n')
+    result=expand_timed(e,date(2027,10,23),date(2027,11,10),ZONE)
+    assert result==[datetime(2027,10,24,0,30,tzinfo=timezone.utc),datetime(2027,10,31,0,30,tzinfo=timezone.utc),datetime(2027,11,7,1,30,tzinfo=timezone.utc)]
+
+
+def test_until_utc_bounds_and_exclusive_window_end():
+    e=event('DTSTART;TZID=Europe/Berlin:20270101T120000','RRULE:FREQ=WEEKLY;UNTIL=20270115T110000Z\n')
+    result=expand_timed(e,date(2027,1,8),date(2027,1,15),ZONE)
+    assert result==[datetime(2027,1,8,11,0,tzinfo=timezone.utc)]

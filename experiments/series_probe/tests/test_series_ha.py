@@ -80,6 +80,35 @@ class SeriesTest(IsolatedAsyncioTestCase):
                 self.assertEqual(entities[3].native_value, 1)
             await hass.async_stop(force=True)
 
+    async def test_timed_recurrence_upload_and_sensor(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            hass = HomeAssistant(tmp)
+            flow = SeriesFlow(); flow.hass = hass
+            flow.async_show_form = Mock(side_effect=lambda **kw: kw)
+            flow.async_create_entry = Mock(side_effect=lambda **kw: kw)
+            today = date(2026,12,1)
+            @contextmanager
+            def upload(_hass, _id):
+                yield Path('/tmp/series_probe_test/zeitserie.ics')
+            with patch('custom_components.abfall_series_probe.config_flow.process_uploaded_file', upload), patch('homeassistant.util.dt.now') as now:
+                now.return_value.date.return_value = today
+                form = await flow.async_step_user({'file': 'file'})
+                self.assertEqual(form['description_placeholders']['count'], '3')
+                self.assertEqual((await flow.async_step_preview({}))['data']['storage_id'], flow.storage_id)
+            folder = storage_path(hass, flow.storage_id)
+            entry = SimpleNamespace(data={'storage_id': flow.storage_id}, entry_id='test', title='Test', async_on_unload=Mock(), add_update_listener=Mock())
+            coordinator = SeriesCoordinator(hass, entry, CalendarStore(folder, dt_util.get_time_zone(hass.config.time_zone)))
+            entry.runtime_data = coordinator
+            entities = []
+            with patch('homeassistant.util.dt.now') as now:
+                now.return_value.date.return_value = today
+                await coordinator.async_refresh()
+                await async_setup_entry(hass, entry, lambda items: entities.extend(items))
+                self.assertEqual(len(entities), 2)
+                self.assertEqual(entities[0].native_value, date(2027,3,21))
+                self.assertEqual(entities[1].native_value, 110)
+            await hass.async_stop(force=True)
+
     async def test_confirmation_refresh_and_sensors(self):
         with tempfile.TemporaryDirectory() as tmp:
             hass = HomeAssistant(tmp)

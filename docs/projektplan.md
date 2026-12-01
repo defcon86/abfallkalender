@@ -126,3 +126,5 @@ Auch der reale GUI-Options-Flow des Serienprototyps wurde erfolgreich geprüft: 
 Der Nutzer bestätigte die realen GUI-Fehlerfälle im Serienprototyp: Eine nicht unterstützte Bereichsänderung und ein widersprüchlicher Folgeimport wurden abgelehnt. Die beiden bestehenden Dateien und vier Sensorwerte blieben erhalten.
 
 Für zeitgebundene Serien gibt es eine weitere isolierte Auswertung mit Tests für Zeitzonen und Sommerzeit. Sie ist nicht im Import eingebunden und lehnt Serienausnahmen sowie nicht unterstützte Formen ab. Weitere Prüfungen und die HA-Anbindung stehen aus.
+
+Im Serien-Testprototyp ist nun eine begrenzte zeitgebundene Serienauswertung aktiv. Ein simulierter Import und Sensoraufbau mit drei synthetischen Terminen über den Sommerzeitwechsel bestand; der reale GUI-Test steht noch aus. Zeitgebundene Einzeländerungen und THISANDFUTURE bleiben ausgeschlossen.

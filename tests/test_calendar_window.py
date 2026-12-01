@@ -75,3 +75,11 @@ def test_override_budget_before_expansion():
     overrides = [event('series', 'DTSTART;VALUE=DATE:20270101', 'RECURRENCE-ID;VALUE=DATE:20270101\n') for _ in range(MAX_OVERRIDES + 1)]
     with pytest.raises(CalendarError, match='Serienausnahmen'):
         parse_window(make(master, *overrides), ZONE, date(2027, 1, 1), date(2027, 2, 1))
+
+
+def test_timed_recurrence_window_across_spring_dst():
+    from datetime import datetime, timezone
+    data=make(event('series','DTSTART;TZID=Europe/Berlin:20270321T113000','RRULE:FREQ=WEEKLY;COUNT=3\n'))
+    result=parse_window(data, ZONE, date(2027,3,20),date(2027,4,10))
+    assert [e.day for e in result] == [date(2027,3,21),date(2027,3,28),date(2027,4,4)]
+    assert [e.recurrence_id for e in result] == [datetime(2027,3,21,10,30,tzinfo=timezone.utc),datetime(2027,3,28,9,30,tzinfo=timezone.utc),datetime(2027,4,4,9,30,tzinfo=timezone.utc)]

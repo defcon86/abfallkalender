@@ -8,6 +8,7 @@ from icalendar import Calendar
 from .calendar import CalendarError, MAX_BYTES, MAX_EVENTS, parse_calendar
 from .recurrence import MAX_WINDOW_DAYS, expand_all_day
 from .recurrence_overrides import MAX_OVERRIDES, expand_with_overrides
+from .timed_recurrence import expand_timed
 
 
 MAX_RECURRING_EVENTS = 128
@@ -16,7 +17,7 @@ MAX_RECURRING_EVENTS = 128
 @dataclass(frozen=True)
 class Occurrence:
     uid: str
-    recurrence_id: date | None
+    recurrence_id: date | datetime | None
     title: str
     day: date
 
@@ -69,8 +70,16 @@ def parse_window(data: bytes, local_tz: tzinfo, start: date, end: date) -> list[
             for occurrence in expand_with_overrides(event, overrides, start, end):
                 result.append(Occurrence(uid, occurrence.recurrence_id, occurrence.title, occurrence.day))
         elif recurring:
-            for day in expand_all_day(event, start, end):
-                result.append(Occurrence(uid, day, title, day))
+            try:
+                series_start = event.decoded("DTSTART")
+            except (ValueError, KeyError, TypeError) as err:
+                raise CalendarError("Ungültiger Terminbeginn") from err
+            if isinstance(series_start, datetime):
+                for instant in expand_timed(event, start, end, local_tz):
+                    result.append(Occurrence(uid, instant, title, instant.astimezone(local_tz).date()))
+            else:
+                for day in expand_all_day(event, start, end):
+                    result.append(Occurrence(uid, day, title, day))
         else:
             single = Calendar()
             single.add("version", "2.0")
