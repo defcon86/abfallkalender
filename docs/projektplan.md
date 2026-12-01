@@ -1,6 +1,6 @@
 # Projektplan: Abfallkalender für Home Assistant
 
-Stand: 1. Dezember 2026 · Status: Planung
+Stand: 1. Dezember 2026 · Status: frühe Entwicklung
 
 ## Bewertung und Ziel
 
@@ -96,3 +96,7 @@ Die Dateien enthalten 100 ganztägige Einzelereignisse mit exklusivem Folgetag a
 3. **Parser und Vorschau:** Sicherstellen, dass nur `VEVENT` als Abholung interpretiert wird, Zeitzonenregeln nicht als Abholserie zählen und `DTEND` bei Ganztagsterminen exklusiv bleibt. Titel normalisieren, Termine datumsbasiert sortieren und neue sowie unzugeordnete Titel in der Vorschau zeigen. Sonderabfälle nicht automatisch einer anderen Fraktion zuordnen.
 4. **Datenschutz und Metadaten:** Ort, Beschreibung, URL und UID zunächst nicht in Sensorattribute, Logs oder Diagnoseexporte übernehmen; der Titel ist nur für die Zuordnung und gegebenenfalls das dokumentierte Sensorattribut nötig. Eine spätere Anzeige von Ort oder Hinweisen muss bewusst konfigurierbar und datensparsam sein.
 5. **Weiterhin fehlende Testfälle:** Synthetische Serien, Ausnahmen, verschobene/abgesagte Instanzen, weitere zeitbehaftete Ereignisse und Zeitzonen, Mehrfachbelegungen und Überlappungen ergänzen. Die Beispieldateien allein können diese Abnahmekriterien nicht verifizieren.
+
+## Entwicklungsstand
+
+Ein experimenteller, separat testbarer Kern für Einzelereignisse und Regelzuordnung ist vorhanden. Beide bereitgestellten Jahresdateien wurden lokal erfolgreich eingelesen. Wiederholungen werden noch abgelehnt; Upload-Spike, mehrere Dateien pro Eintrag, vollständige ICS-Unterstützung und Home-Assistant-Integration stehen aus. Details und Testbefehle: [Entwicklung](entwicklung.md).

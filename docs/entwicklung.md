@@ -1,6 +1,6 @@
 # Entwicklung und Qualitätssicherung
 
-Das Projekt befindet sich in der Planung. Es gibt noch keinen Integrationscode, keine Testumgebung und keine ausführbaren Testbefehle. Der [Projektplan](projektplan.md) definiert Umfang und Abnahmekriterien.
+Der experimentelle Kern verarbeitet einzelne ICS-Ereignisse und Zuordnungsregeln unabhängig von Home Assistant. Eine Integration ist noch nicht implementiert. Der [Projektplan](projektplan.md) definiert Umfang und Abnahmekriterien.
 
 ## Erste Arbeitsschritte
 
@@ -17,3 +17,16 @@ Testdaten müssen künstlich oder zuverlässig anonymisiert und zur Weitergabe g
 ## Vorliegende Jahresdateien
 
 Die Auswertung und die daraus folgenden Aufgaben stehen im [Projektplan](projektplan.md#erkenntnisse-aus-den-bereitgestellten-kalendern-1-dezember-2026). Die echten Dateien unter `ics-files/` enthalten Adressen und sind keine anonymisierten Fixtures. Für automatisierte, weitergebbare Tests zuerst synthetische Beispiele erstellen; Kalenderinhalte nicht in Testlogs ausgeben.
+
+## Kern lokal testen
+
+Python 3.12 oder neuer und eine virtuelle Umgebung mit pip werden benötigt:
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -e '.[test]'
+python -m pytest -q
+```
+
+Die vorläufig verwendete Parserbibliothek ist `icalendar` 7.3.2; Kompatibilität mit einer konkreten Home-Assistant-Version und endgültige Abhängigkeitswahl sind noch offen. Der Kern unterstützt zurzeit ausschließlich Einzelereignisse. Wiederholungen und Ausnahmen werden ausdrücklich abgelehnt, ebenso fehlende oder doppelte UIDs; es erfolgt keine Zusammenführung von Jahresdateien. Er ist noch keine vollständige ICS-Validierung und nicht für den produktiven Import freigegeben. Upload-Spike und die weiteren Abnahmekriterien stehen aus.
