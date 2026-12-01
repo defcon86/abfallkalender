@@ -30,7 +30,7 @@ GRAPHICS_URL = '/abfallkalender/graphics'
 GRAPHICS = {
     'black': 'Schwarz', 'blue': 'Blau', 'brown': 'Braun',
     'brown_black': 'Braun / Schwarz', 'green': 'Grün',
-    'green_black': 'Grün / Schwarz', 'yellow': 'Gelb',
+    'green_black': 'Grün / Schwarz', 'orange': 'Orange', 'red': 'Rot', 'yellow': 'Gelb',
     'yellow_black': 'Gelb / Schwarz',
 }
 

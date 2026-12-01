@@ -34,7 +34,7 @@ Die neue Datei wird **hinzugefügt**; vorhandene Dateien bleiben erhalten. So k�
 
 1. Öffne **Einstellungen → Geräte & Dienste → Abfallkalender** und wähle beim gewünschten Kalender **Konfigurieren**.
 2. Wähle **Tonnengrafik zuordnen** und anschließend den erkannten Kalendertitel.
-3. Wähle eine der acht Farbvarianten und bestätige. Mit **Keine Grafik** lässt sich die Zuordnung wieder entfernen. Wiederhole die Schritte für weitere Titel.
+3. Wähle eine der zehn Farbvarianten und bestätige. Mit **Keine Grafik** lässt sich die Zuordnung wieder entfernen. Wiederhole die Schritte für weitere Titel.
 
 Die Zuordnung gilt je Kalender und Kalendertitel; sie ändert weder die ICS-Datei noch die Berechnung. Ändert sich ein Titel im Kalender, kann eine neue Zuordnung erforderlich sein. Es werden nur Titel aus dem aktuellen Zeitfenster angeboten.
 
