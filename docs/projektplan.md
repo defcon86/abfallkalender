@@ -114,6 +114,8 @@ Diese Liste hält die damaligen Erkenntnisse fest; mehrere Dateien pro Eintrag, 
 
 Die Reihenfolge priorisiert ein vorzeigbares, nutzbares erstes Release bei begrenztem manuellem Testaufwand:
 
+**Stand zur Fortsetzung:** Die Dateiverwaltung wurde auf der Testinstanz installiert und laut Nutzer erfolgreich manuell geprüft. Das Integrationsicon verwendet `ak_logo_3.png`. Als Nächstes Update und Wiederherstellung der vollständigen Integration sowie die Vorbereitung einer datenschutzgeprüften Vorabversion angehen. Die manuellen Tests weiterhin auf notwendige abschließende Prüfungen begrenzen; vorher selbstständig testen. Die vorhandenen ICS-Dateien und ihre Historie enthalten persönliche Daten und dürfen nicht ungeprüft veröffentlicht werden.
+
 1. **Karte und Bedienung absichern:** In der Testinstanz die reale Anzeige der frei konfigurierbaren Karte einschließlich mehrerer Tonnen, Zustandswechsel und fehlender Grafik prüfen; die neun simulierten Kartentests ergänzen, nicht ersetzen, diese Sichtprüfung. Ein kompakter Test im Browser und gegebenenfalls in der Companion-App genügt zunächst.
 2. **Dateilebenszyklus:** Austausch und Entfernen einzelner Jahresdateien sind implementiert und mit synthetischen Daten automatisiert sowie laut Nutzerrückmeldung manuell geprüft; die letzte Datei bleibt geschützt. Update und Wiederherstellung der vollständigen Integration bleiben zu prüfen.
 3. **Zuverlässigkeit für eine Vorabversion:** Den tatsächlichen Tageswechsel und die Zeitzone, `unknown`/`unavailable`, Einrichtungs- und Updatepfad sowie Backup und Wiederherstellung mit der aktuellen Integration prüfen. Die wesentlichen Abläufe automatisieren; manuelle Prüfungen auf die verbleibenden UI- und Restore-Fragen begrenzen.
