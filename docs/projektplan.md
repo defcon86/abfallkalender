@@ -126,3 +126,5 @@ Der Speicherprototyp zeigt jetzt je normalisiertem Ereignistitel versuchsweise e
 Für die experimentellen HA-Sensoren gibt es automatisierte Tests in der Testcontainer-Pythonumgebung: Tagesgrenzen, Jahreswechsel, Sommerzeit als Kalenderdifferenz sowie Registrierung und Aufruf des Mitternachts-Callbacks. Ein echter abgewarteter Tageswechsel bleibt als Integrationstest offen.
 
 Der Speicher- und Uploadprototyp ist zusätzlich mit synthetischen Flow- und Lebenszyklustests gegen die HA-Pythonumgebung geprüft. Das native HA-Backup und dessen Wiederherstellung in einer separaten Instanz bleiben als nächster manueller Prüfpunkt offen; Details im [Testprotokoll](upload-spike.md).
+
+Ein verschlüsseltes natives Home-Assistant-Backup wurde mit SecureTar isoliert entpackt und daraus eine netzwerkisolierte Prüfinstanz gestartet. Config Entry, zwei Kalenderdateien, 102 Termine und die Abholsensoren waren vorhanden. Prüfinstanz und extrahierte Kopie wurden entfernt. Der Home-Assistant-Restore-Dialog selbst wurde dabei nicht getestet; siehe [Testprotokoll](upload-spike.md).
