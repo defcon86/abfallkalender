@@ -114,3 +114,5 @@ Die Dateien enthalten 100 ganztägige Einzelereignisse mit exklusivem Folgetag a
 Ein isolierter HA-Coordinator-Prototyp berechnet das Serienfenster im Executor neu. Synthetische Tests prüfen den simulierten Tageswechsel und die Nichtverfügbarkeit einer Coordinator-Entität bei fehlerhaften Daten. Der Prototyp ist nicht installiert; ein echter geplanter Tageswechsel und die Integration mit Sensoren stehen noch aus. Details: [Entwicklung](entwicklung.md).
 
 Ein isolierter HA-Coordinator-Prototyp berechnet das Serienfenster im Executor neu. Synthetische Tests prüfen den simulierten Tageswechsel und die Nichtverfügbarkeit einer Coordinator-Entität bei fehlerhaften Daten. Der Prototyp ist nicht installiert; ein echter geplanter Tageswechsel und die Integration mit Sensoren stehen noch aus. Details: [Entwicklung](entwicklung.md).
+
+Experimentelle Coordinator-Sensoren wurden isoliert gegen simulierten Tageswechsel, Konflikte und fehlerhafte Dateien geprüft. Noch sind sie nicht in der Testinstanz installiert; ein echter zeitgesteuerter Tageswechsel sowie eine nutzbare GUI-Konfiguration fehlen weiterhin.

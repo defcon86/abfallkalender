@@ -68,6 +68,7 @@ Ein Coordinator-Prototyp unter `experiments/rolling_probe/` verbindet die experi
 docker exec abfallkalender-ha mkdir -p /tmp/abfall_rolling_probe/rolling_probe
 docker cp waste_collection_core abfallkalender-ha:/tmp/abfall_rolling_probe/
 docker cp experiments/rolling_probe/coordinator.py abfallkalender-ha:/tmp/abfall_rolling_probe/rolling_probe/coordinator.py
+docker cp experiments/rolling_probe/sensors.py abfallkalender-ha:/tmp/abfall_rolling_probe/rolling_probe/sensors.py
 docker exec -i abfallkalender-ha sh -c 'PYTHONPATH=/tmp/abfall_rolling_probe python3 -' < experiments/rolling_probe/test_coordinator_ha.py
 ```
 
@@ -81,7 +82,10 @@ Ein Coordinator-Prototyp unter `experiments/rolling_probe/` verbindet die experi
 docker exec abfallkalender-ha mkdir -p /tmp/abfall_rolling_probe/rolling_probe
 docker cp waste_collection_core abfallkalender-ha:/tmp/abfall_rolling_probe/
 docker cp experiments/rolling_probe/coordinator.py abfallkalender-ha:/tmp/abfall_rolling_probe/rolling_probe/coordinator.py
+docker cp experiments/rolling_probe/sensors.py abfallkalender-ha:/tmp/abfall_rolling_probe/rolling_probe/sensors.py
 docker exec -i abfallkalender-ha sh -c 'PYTHONPATH=/tmp/abfall_rolling_probe python3 -' < experiments/rolling_probe/test_coordinator_ha.py
 ```
 
 Das Testverzeichnis `/tmp/abfall_rolling_probe` im Container nach dem Test entfernen. Die Tests prüfen die Neuberechnung bei simuliertem Tageswechsel, die Registrierung des täglichen Callbacks und dass ein `CoordinatorEntity` nach fehlgeschlagenem Einlesen `unavailable` meldet. Der Home-Assistant-Coordinator behält intern den letzten Datenschnappschuss bis zur nächsten erfolgreichen Aktualisierung; die Entität darf ihn bei fehlerhafter Aktualisierung nicht als verfügbar anzeigen. Ein echter zeitgesteuerter Tageswechsel und Sensoraktualisierung mit dem Coordinator bleiben offen.
+
+Die zugehörigen experimentellen Sensoren unter `experiments/rolling_probe/sensors.py` wurden isoliert für gültige Daten, Konflikte, ein leeres Fenster und beschädigte Dateien geprüft. Vor der ersten Berechnung, bei einem veralteten Fenster oder nach einem Fehler melden sie sich als nicht verfügbar; ein erfolgreich berechnetes Fenster ohne Treffer ergibt `unknown`. Sie sind noch nicht in Home Assistant installiert.
