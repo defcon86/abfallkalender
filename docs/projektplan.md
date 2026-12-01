@@ -106,3 +106,5 @@ Der Upload-Spike wurde auf Home Assistant 2026.11.3 mit einer isolierten Testint
 Nach Nutzertest funktionieren im Upload-Prototyp auch die Neukonfiguration mit einer anderen ICS-Datei und der Abbruch in der Vorschau. Persistenz, Backup und produktive Dateiübernahme bleiben zu prüfen; der Prototyp speichert keine Kalenderdatei.
 
 Ein experimenteller Speicherkern kann mehrere Jahresdateien getrennt halten und nach expliziter Bestätigung atomar ersetzen. Identische UIDs werden zusammengeführt, widersprüchliche UID-Inhalte abgelehnt. Er ist noch nicht in Home Assistant eingebunden; Serialisierung gleichzeitiger Änderungen, Datenschutz/Berechtigungen, Entfernen und Backup/Wiederherstellung müssen bei der Integration überprüft werden. Wiederholungen bleiben weiterhin nicht unterstützt.
+
+Ein separater Home-Assistant-Speicherprototyp ist in der Testinstanz installiert und technisch mit synthetischen Daten geprüft. Bestätigter GUI-Import, zusätzlicher Import, Neustart, Entfernen und Backup sind noch nicht vollständig getestet; er ist keine produktive Integration. Siehe [Upload-Vorprüfung](upload-spike.md).

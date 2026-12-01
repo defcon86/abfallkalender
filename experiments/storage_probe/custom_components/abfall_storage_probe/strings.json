@@ -1,0 +1,17 @@
+{
+  "title": "Abfallkalender Speicher-Test",
+  "config": {
+    "step": {
+      "user": {"description": "Testintegration: ICS-Datei auswählen. Nur Einzeltermine werden unterstützt.", "data": {"file": "ICS-Datei"}},
+      "preview": {"description": "Die Datei enthält {count} auswertbare Termine. Nach Bestätigung wird sie dauerhaft gespeichert."}
+    },
+    "error": {"invalid_file": "Die Datei ist ungültig, leer, zu groß oder enthält nicht unterstützte Wiederholungen.", "save_failed": "Die Datei konnte nicht gespeichert werden oder enthält widersprüchliche Termine."}
+  },
+  "options": {
+    "step": {
+      "user": {"description": "Weitere ICS-Datei hinzufügen. Bereits gespeicherte Dateien bleiben erhalten.", "data": {"file": "ICS-Datei"}},
+      "preview": {"description": "Die Datei enthält {count} auswertbare Termine. Nach Bestätigung wird sie zusätzlich gespeichert."}
+    },
+    "error": {"invalid_file": "Die Datei ist ungültig, leer, zu groß oder enthält nicht unterstützte Wiederholungen.", "save_failed": "Die Datei konnte nicht gespeichert werden oder enthält widersprüchliche Termine."}
+  }
+}
