@@ -54,10 +54,13 @@ Zusätzlich gibt es pro Integrationseintrag ein gemeinsames Kalendergerät mit:
 | Entität | Bedeutung |
 | --- | --- |
 | **Nächste Abholung gesamt** | Nächstes eindeutig bestimmbares Datum über alle Abfallarten. |
+| **Nächste Abholung Anzeige** | `Heute`, `Morgen` oder das nächste Datum im Format `TT.MM.JJJJ`. |
 | **Abholung heute** | Binärer Sensor: `Ein`, wenn heute eine Abholung bekannt ist. |
 | **Abholung morgen** | Binärer Sensor: `Ein`, wenn morgen eine Abholung bekannt ist. |
 
-Die drei kalenderweiten Entitäten enthalten bei einem bekannten Ergebnis das Attribut `abfallarten` mit den zugehörigen Titeln. Fallen mehrere Abholungen auf denselben Tag, stehen alle erkannten Abfallarten in der Liste. Bei `unknown` kann stattdessen ein Attribut `hinweis` erklären, dass die Kalenderdaten geprüft werden müssen.
+Die kalenderweiten Entitäten enthalten bei einem bekannten Ergebnis das Attribut `abfallarten` mit den zugehörigen Titeln. Fallen mehrere Abholungen auf denselben Tag, stehen alle erkannten Abfallarten in der Liste. Bei `unknown` kann stattdessen ein Attribut `hinweis` erklären, dass die Kalenderdaten geprüft werden müssen.
+
+Auch der Anzeigesensor enthält die betroffenen `abfallarten` und das ISO-Datum als `abholdatum`. Sein Attribut `hervorheben` ist bei einem Termin heute oder morgen `true`, bei späteren Terminen `false`. Bei unklarer Datenlage bleibt der Zustand `unknown`; bei Fehlern oder veralteten Daten ist der Sensor `unavailable`.
 
 Die **Entitäts-ID** kann von den Beispielen unten abweichen, etwa bei mehreren Kalendern oder wenn eine Entität umbenannt wurde. Du findest sie unter **Einstellungen → Geräte & Dienste → Abfallkalender → Geräte/Entitäten** oder unter **Entwicklerwerkzeuge → Zustände**. Durch Antippen einer Entität lassen sich auch ihre Attribute anzeigen.
 

@@ -28,7 +28,7 @@ async def async_setup_entry(hass, entry, async_add_entities):
             async_add_entities(sensors)
 
     add_new_titles_order_key()
-    async_add_entities([NextCalendarPickup(coordinator, entry)])
+    async_add_entities([NextCalendarPickup(coordinator, entry), NextPickupDisplay(coordinator, entry)])
     entry.async_on_unload(coordinator.async_add_listener(add_new_titles_order_key))
 
 
@@ -103,3 +103,39 @@ class NextCalendarPickup(CalendarOverviewEntity, SensorEntity):
             image = f'{GRAPHICS_URL}/small_{graphic}.png' if graphic in GRAPHICS else None
             pickups.append({'name': name, 'bild': image})
         return {'abfallarten': list(names), 'abholungen': pickups}
+
+
+class NextPickupDisplay(CalendarOverviewEntity, SensorEntity):
+    """Display a relative label or a formatted date for the next pickup."""
+
+    _attr_name = 'Nächste Abholung Anzeige'
+
+    def __init__(self, coordinator, entry):
+        super().__init__(coordinator, entry, 'next_pickup_display')
+
+    @property
+    def native_value(self):
+        if not self.available:
+            return None
+        day, _ = next_pickup(self.coordinator.data)
+        if day is None:
+            return None
+        days = (day - self.coordinator.data.start).days
+        if days == 0:
+            return 'Heute'
+        if days == 1:
+            return 'Morgen'
+        return day.strftime('%d.%m.%Y')
+
+    @property
+    def extra_state_attributes(self):
+        if not self.available:
+            return None
+        day, names = next_pickup(self.coordinator.data)
+        if day is None:
+            return {'hinweis': UNKNOWN_HINT}
+        return {
+            'abholdatum': day.isoformat(),
+            'abfallarten': list(names),
+            'hervorheben': (day - self.coordinator.data.start).days in (0, 1),
+        }
