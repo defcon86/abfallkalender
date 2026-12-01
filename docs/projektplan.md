@@ -142,3 +142,5 @@ Der experimentelle Fensterparser verarbeitet außerdem einzelne ganztägige Vers
 Ein experimenteller Mehrdatei-Fensterzugriff führt Serieninstanzen über UID und ursprünglichen Serientag zusammen. Unterschiedliche Definitionen derselben UID in verschiedenen Dateien werden vorsorglich abgelehnt; das Update-Modell muss diese Einschränkung später nutzbar auflösen. Der bestehende Home-Assistant-Prototyp verwendet diesen Zugriff noch nicht.
 
 Der experimentelle Serienkern deckt zusätzlich Verschiebungen ab, deren ursprüngliche Instanz im Stamm per EXDATE ausgenommen ist. Unterschiedliche Definitionen derselben UID über mehrere Dateien hinweg werden vorläufig als Konflikt behandelt. Diese Verfahren sind noch nicht im laufenden Home-Assistant-Import aktiv.
+
+Das native Home-Assistant-Backup wurde anschließend durch den Nutzer über den Restore-Dialog in einer isolierten Instanz wiederhergestellt. Der Eintrag, zwei Dateien, 102 Termine und neu aufgezeichnete Sensorwerte wurden erfolgreich geprüft. Die isolierte Restore-Umgebung wurde danach entfernt; die laufende Testinstanz und das Originalbackup blieben erhalten.
