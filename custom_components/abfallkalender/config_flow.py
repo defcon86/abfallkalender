@@ -1,6 +1,7 @@
 """Upload experiment calendar files for the isolated rolling-window probe."""
 
 import asyncio
+import hashlib
 import os
 import shutil
 import tempfile
@@ -16,7 +17,7 @@ from homeassistant.core import callback
 from homeassistant.helpers import selector
 from homeassistant.util import dt as dt_util
 
-from . import DOMAIN, WINDOW_DAYS, storage_path
+from . import DOMAIN, GRAPHICS, WINDOW_DAYS, storage_path
 from .core.calendar import MAX_BYTES
 from .core.calendar_window import parse_window
 from .core.storage import CalendarStore
@@ -106,7 +107,37 @@ class SeriesFlow(UploadSteps, config_entries.ConfigFlow, domain=DOMAIN):
 class SeriesOptionsFlow(UploadSteps, config_entries.OptionsFlow):
     async def async_step_init(self, user_input=None):
         self.storage_id = self.config_entry.data['storage_id']
-        return await self.async_step_user(user_input)
+        return self.async_show_menu(step_id='init', menu_options=['user', 'graphic_title'])
+
+    async def async_step_graphic_title(self, user_input=None):
+        if user_input is not None:
+            self.graphic_identity = user_input['title']
+            return await self.async_step_graphic()
+        names = self.config_entry.runtime_data.names
+        choices = [selector.SelectOptionDict(value=hashlib.sha256(key.encode()).hexdigest(), label=name)
+                   for key, name in sorted(names.items())]
+        if not choices:
+            return self.async_abort(reason='no_titles')
+        schema = probatio.Schema({probatio.Required('title'): selector.SelectSelector(
+            selector.SelectSelectorConfig(options=choices, mode=selector.SelectSelectorMode.DROPDOWN))})
+        return self.async_show_form(step_id='graphic_title', data_schema=schema)
+
+    async def async_step_graphic(self, user_input=None):
+        graphics = dict(self.config_entry.options.get('graphics', {}))
+        if user_input is not None:
+            graphic = user_input['graphic']
+            if graphic == 'none':
+                graphics.pop(self.graphic_identity, None)
+            elif graphic in GRAPHICS:
+                graphics[self.graphic_identity] = graphic
+            else:
+                return self.async_abort(reason='invalid_graphic')
+            return self.async_create_entry(title='', data={**self.config_entry.options, 'graphics': graphics})
+        choices = [selector.SelectOptionDict(value='none', label='Keine Grafik')]
+        choices.extend(selector.SelectOptionDict(value=key, label=label) for key, label in GRAPHICS.items())
+        schema = probatio.Schema({probatio.Required('graphic', default=graphics.get(self.graphic_identity, 'none')):
+            selector.SelectSelector(selector.SelectSelectorConfig(options=choices, mode=selector.SelectSelectorMode.DROPDOWN))})
+        return self.async_show_form(step_id='graphic', data_schema=schema)
 
     def finish(self):
-        return self.async_create_entry(title='', data={'revision': str(uuid4())})
+        return self.async_create_entry(title='', data={**self.config_entry.options, 'revision': str(uuid4())})

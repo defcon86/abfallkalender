@@ -11,6 +11,7 @@ from uuid import UUID
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.components.http import StaticPathConfig
 from homeassistant.exceptions import ConfigEntryNotReady
 from homeassistant.helpers.event import async_track_time_change
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
@@ -25,6 +26,20 @@ from .core.window_store import load_window
 DOMAIN = 'abfallkalender'
 PLATFORMS = [Platform.SENSOR, Platform.BINARY_SENSOR]
 WINDOW_DAYS = 730
+GRAPHICS_URL = '/abfallkalender/graphics'
+GRAPHICS = {
+    'black': 'Schwarz', 'blue': 'Blau', 'brown': 'Braun',
+    'brown_black': 'Braun / Schwarz', 'green': 'Grün',
+    'green_black': 'Grün / Schwarz', 'yellow': 'Gelb',
+    'yellow_black': 'Gelb / Schwarz',
+}
+
+
+async def async_setup(hass, config):
+    await hass.http.async_register_static_paths([
+        StaticPathConfig(GRAPHICS_URL, str(Path(__file__).parent / 'graphics'), True)
+    ])
+    return True
 
 
 def storage_path(hass, storage_id):

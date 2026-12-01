@@ -8,6 +8,8 @@ Dieses Projekt entwickelt eine lokale Home-Assistant-Custom-Integration für Abh
 
 Die Testversion bietet pro erkanntem Titel ein Gerät mit Abholdatum und Tageszähler. Zusätzlich gibt es pro Kalender eine Gesamtübersicht: nächste Abholung sowie binäre Sensoren für heute und morgen. Ihre Attribute enthalten die betroffenen Müllarten. Bei unklarer oder fehlender Kalenderabdeckung zeigen sie `unknown` oder `unavailable`.
 
+Für erkannte Kalendertitel können Tonnengrafiken in den Integrationsoptionen zugeordnet und auf geeigneten Dashboard-Karten als Entitätsbild angezeigt werden.
+
 Der Import ist eine lokale Momentaufnahme. Änderungen beim Entsorger erfordern einen erneuten Import; eine automatische Netzwerkaktualisierung gehört nicht zum MVP.
 
 - [Bedienungsanleitung: Einrichtung und Dashboard](docs/bedienungsanleitung.md)

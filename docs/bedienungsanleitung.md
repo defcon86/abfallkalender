@@ -26,9 +26,19 @@ Die Testversion gruppiert Termine automatisch nach ihrem Titel. Führende und ab
 
 1. Gehe zu **Einstellungen → Geräte & Dienste → Abfallkalender**.
 2. Wähle beim gewünschten Eintrag **Konfigurieren**.
-3. Wähle eine weitere `.ics`-Datei aus und bestätige die Vorschau.
+3. Wähle **ICS-Datei hinzufügen**, dann eine weitere `.ics`-Datei aus und bestätige die Vorschau.
 
 Die neue Datei wird **hinzugefügt**; vorhandene Dateien bleiben erhalten. So können beispielsweise Jahresdateien für 2026 und 2027 nebeneinander liegen. Die aktuelle Testversion bietet noch keine Oberfläche, um eine einzelne Datei auszutauschen oder zu entfernen. Widersprechen sich Dateien bei derselben Kalender-UID, wird der Import abgelehnt und der bisherige Stand bleibt erhalten. Das Löschen des gesamten Integrationseintrags entfernt dessen gespeicherte Dateien; eine spätere Neueinrichtung kann andere Entitäts-IDs erzeugen.
+
+## Tonnengrafik zuordnen
+
+1. Öffne **Einstellungen → Geräte & Dienste → Abfallkalender** und wähle beim gewünschten Kalender **Konfigurieren**.
+2. Wähle **Tonnengrafik zuordnen** und anschließend den erkannten Kalendertitel.
+3. Wähle eine der acht Farbvarianten und bestätige. Mit **Keine Grafik** lässt sich die Zuordnung wieder entfernen. Wiederhole die Schritte für weitere Titel.
+
+Die Zuordnung gilt je Kalender und Kalendertitel; sie ändert weder die ICS-Datei noch die Berechnung. Ändert sich ein Titel im Kalender, kann eine neue Zuordnung erforderlich sein. Es werden nur Titel aus dem aktuellen Zeitfenster angeboten.
+
+Beide Sensoren des zugeordneten Titels stellen die Grafik als Entitätsbild bereit. Um sie in einer Kachelkarte zu sehen, aktiviere dort **Entitätsbild anzeigen**. Manche Kartentypen zeigen stattdessen weiterhin ihr normales Symbol. Die Gesamtübersicht bekommt keine einzelne Tonnengrafik, da mehrere Abfallarten gleichzeitig abgeholt werden können.
 
 ## Geräte und Entitäten
 

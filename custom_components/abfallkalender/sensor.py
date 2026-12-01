@@ -7,7 +7,7 @@ from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from homeassistant.util import dt as dt_util
 
-from . import DOMAIN
+from . import DOMAIN, GRAPHICS, GRAPHICS_URL
 from .core.summary import next_pickup
 from .overview import CalendarOverviewEntity, UNKNOWN_HINT
 
@@ -38,6 +38,7 @@ class PickupSensor(CoordinatorEntity, SensorEntity):
     def __init__(self, coordinator, entry, identity, name, days):
         super().__init__(coordinator, context=identity)
         self.identity = identity
+        self.entry = entry
         self.days = days
         self._attr_unique_id = f'{entry.entry_id}_{identity}_{"days" if days else "date"}'
         self._attr_device_info = DeviceInfo(identifiers={(DOMAIN, f'{entry.entry_id}_{identity}')}, name=name)
@@ -46,6 +47,13 @@ class PickupSensor(CoordinatorEntity, SensorEntity):
             self._attr_native_unit_of_measurement = 'd'
         else:
             self._attr_device_class = SensorDeviceClass.DATE
+
+    @property
+    def entity_picture(self):
+        graphic = self.entry.options.get('graphics', {}).get(self.identity)
+        if graphic in GRAPHICS:
+            return f'{GRAPHICS_URL}/{graphic}.png'
+        return None
 
     @property
     def available(self):
