@@ -79,7 +79,8 @@ content: |
   {% if datum in ['unknown', 'unavailable'] %}
   **Nächste Abholung:** Keine sichere Aussage möglich.
   {% else %}
-  **Nächste Abholung:** {{ datum }}{% if arten %} – {{ arten | join(', ') }}{% endif %}
+  {% set datum_de = strptime(datum, '%Y-%m-%d', none) %}
+  **Nächste Abholung:** {{ datum_de.strftime('%d.%m.%Y') if datum_de else datum }}{% if arten %} – {{ arten | join(', ') }}{% endif %}
   {% endif %}
 
   {% set heute_id = 'binary_sensor.abfallkalender_abholung_heute' %}
@@ -105,7 +106,7 @@ content: |
   {% endif %}
 ```
 
-Das Datum wird im Beispiel im ISO-Format `JJJJ-MM-TT` angezeigt. Ersetze eine Entitäts-ID sowohl in der Liste `entity_id` als auch im jeweiligen `set`-Ausdruck. [Home Assistant dokumentiert die Markdown-Karte und ihre Vorlagen](https://www.home-assistant.io/dashboards/markdown/).
+Das Datum wird im Beispiel im Format `TT.MM.JJJJ` angezeigt. Ersetze eine Entitäts-ID sowohl in der Liste `entity_id` als auch im jeweiligen `set`-Ausdruck. [Home Assistant dokumentiert die Markdown-Karte und ihre Vorlagen](https://www.home-assistant.io/dashboards/markdown/).
 
 ## Verhalten und Fehlerbehebung
 

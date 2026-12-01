@@ -25,3 +25,5 @@ docker compose -f deploy/compose.yaml up -d
 `down` entfernt Container und Compose-Netzwerk; die Konfiguration im Bind-Mount bleibt erhalten. Vor einem Update den Konfigurationsordner sichern, die Image-Version bewusst ändern und `docker compose -f deploy/compose.yaml up -d` ausführen. Die Compose-Datei enthält eine hostspezifische IP und muss auf anderen Hosts angepasst werden.
 
 Das Originalbackup liegt in `/config/backups` der laufenden Testinstanz. Die isolierte Restore-Umgebung auf Port 8124 wurde nach dem erfolgreichen Test einschließlich Proxy, Netzwerk und wiederhergestellter Kopie entfernt; ihr Aufbau bleibt in `deploy/restore-test.yaml` und `deploy/restore-tcp-proxy.py` dokumentiert. Sie läuft derzeit nicht.
+
+Vor der Umstellung des Datumsformats der Abfallkalender-Markdownkarte wurde der vorherige Dashboard-Stand lokal unter `/opt/containers/homeassistant-example/dashboard-sicherungen/` gesichert. Diese Sicherung enthält Dashboardkonfiguration und wird nicht im Repository gespeichert.
