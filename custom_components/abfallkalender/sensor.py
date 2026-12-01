@@ -1,0 +1,60 @@
+"""Experimental date and countdown sensors for a bounded window."""
+
+import hashlib
+
+from homeassistant.components.sensor import SensorDeviceClass, SensorEntity
+from homeassistant.helpers.device_registry import DeviceInfo
+from homeassistant.helpers.update_coordinator import CoordinatorEntity
+from homeassistant.util import dt as dt_util
+
+from . import DOMAIN
+
+
+async def async_setup_entry(hass, entry, async_add_entities):
+    coordinator = entry.runtime_data
+    added = set()
+
+    def add_new_titles_order_key():
+        sensors = []
+        for key, name in sorted(coordinator.names.items()):
+            identity = hashlib.sha256(key.encode()).hexdigest()
+            if identity not in added:
+                added.add(identity)
+                sensors.extend([PickupSensor(coordinator, entry, identity, name, False), PickupSensor(coordinator, entry, identity, name, True)])
+        if sensors:
+            async_add_entities(sensors)
+
+    add_new_titles_order_key()
+    entry.async_on_unload(coordinator.async_add_listener(add_new_titles_order_key))
+
+
+class PickupSensor(CoordinatorEntity, SensorEntity):
+    _attr_has_entity_name = True
+    _attr_icon = 'mdi:trash-can-outline'
+
+    def __init__(self, coordinator, entry, identity, name, days):
+        super().__init__(coordinator, context=identity)
+        self.identity = identity
+        self.days = days
+        self._attr_unique_id = f'{entry.entry_id}_{identity}_{"days" if days else "date"}'
+        self._attr_device_info = DeviceInfo(identifiers={(DOMAIN, f'{entry.entry_id}_{identity}')}, name=name)
+        self._attr_name = 'Tage bis Abholung' if days else 'Nächste Abholung'
+        if days:
+            self._attr_native_unit_of_measurement = 'd'
+        else:
+            self._attr_device_class = SensorDeviceClass.DATE
+
+    @property
+    def available(self):
+        data = self.coordinator.data
+        return super().available and data is not None and data.start == dt_util.now().date()
+
+    @property
+    def native_value(self):
+        if not self.available:
+            return None
+        data = self.coordinator.data
+        occurrence = data.next_by_waste.get(self.identity)
+        if occurrence is None:
+            return None
+        return (occurrence.day - data.start).days if self.days else occurrence.day

@@ -8,7 +8,7 @@ Die Testinstanz nutzt Docker-Bridge-Netzwerk, keine privilegierten Geräte und k
 
 ## Installierte Testkomponenten
 
-Im Konfigurationsverzeichnis liegen die drei experimentellen Custom Components `abfall_upload_probe`, `abfall_storage_probe` und `abfall_series_probe`. Zum Prüfzeitpunkt hatte nur der Serienprototyp einen aktiven Config Entry: drei synthetische ICS-Dateien und sechs Sensoren für Bio-, Papier- und Problemstoffe. Diese Prototypen sind keine produktiv freigegebene Integration. Tests und Grenzen stehen in [Entwicklung](entwicklung.md), [Wiederholungen](wiederholungen.md) und im [Testprotokoll](upload-spike.md).
+Im Konfigurationsverzeichnis liegen die drei experimentellen Custom Components `abfall_upload_probe`, `abfall_storage_probe` und `abfall_series_probe` sowie die frühe Testversion `abfallkalender`. Zum Prüfzeitpunkt hatte nur der Serienprototyp einen aktiven Config Entry: drei synthetische ICS-Dateien und sechs Sensoren für Bio-, Papier- und Problemstoffe. Die Testversion „Abfallkalender“ ist installiert, aber noch nicht per GUI eingerichtet. Die Prototypen und die Testversion sind keine produktiv freigegebene Integration. Tests und Grenzen stehen in [Entwicklung](entwicklung.md), [Wiederholungen](wiederholungen.md) und im [Testprotokoll](upload-spike.md).
 
 ## Betrieb
 

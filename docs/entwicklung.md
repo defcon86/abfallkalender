@@ -1,6 +1,6 @@
 # Entwicklung und Qualitätssicherung
 
-Stand: 1. Dezember 2026. Ein eigenständiger experimenteller Parser- und Zuordnungskern und mehrere Home-Assistant-Prototypen sind vorhanden. Eine fertige Integration mit frei konfigurierbaren Müllarten und Regeln existiert noch nicht. Der [Projektplan](projektplan.md) beschreibt den Entwicklungsstand und die offenen Arbeiten.
+Stand: 1. Dezember 2026. Ein eigenständiger experimenteller Parser- und Zuordnungskern und mehrere Home-Assistant-Prototypen sind vorhanden. Eine frühe Testversion unter `custom_components/abfallkalender/` ist in der Testinstanz installiert. Eine fertige Integration mit frei konfigurierbaren Müllarten und Regeln existiert noch nicht. Der [Projektplan](projektplan.md) beschreibt den Entwicklungsstand und die offenen Arbeiten.
 
 ## Kern lokal testen
 
@@ -53,3 +53,19 @@ docker exec -i abfallkalender-ha sh -c 'cd /tmp/series_probe_test && PYTHONPATH=
 Bei einem absichtlich beschädigten Kalender geben Tests des Coordinators eine erwartete Fehlermeldung aus. Ein erfolgreich berechnetes Fenster ohne Treffer ergibt `unknown`; bei Fehlern oder veraltetem Fenster sind die betreffenden experimentellen Sensoren nicht verfügbar. Die simulierten Tests ersetzen weder einen tatsächlich abgewarteten Tageswechsel noch den Restore-Test mit der späteren vollständigen Integration.
 
 Die echten Dateien unter `ics-files/` enthalten Adressangaben und sind keine anonymisierten Fixtures. Für Tests und öffentliche Beispiele synthetische Daten verwenden; keine Kalenderinhalte oder Zugangsdaten in Logs, Diagnoseexporte, Issues oder Commits übernehmen.
+
+## Erste Testversion „Abfallkalender“
+
+Der Quellcode unter `custom_components/abfallkalender/` basiert auf dem Serienprototyp und ist auf der Testinstanz installiert. Ein isolierter Test prüfte Upload, Serien, Konflikte, dynamische Sensoren und die Gerätezuordnung mit synthetischen Dateien; der praktische GUI-Test mit den Originaldateien steht aus. Die Testversion gruppiert Termine innerhalb eines rollierenden 730-Tage-Fensters automatisch nach normalisiertem Titel und erstellt pro erkanntem Titel ein Gerät mit Datums- und Tageszähler. Weitere ICS-Dateien werden über den Options-Flow hinzugefügt; ein Austausch einzelner Dateien und frei bearbeitbare Regeln sind noch nicht möglich. Zeitgebundene Serienausnahmen sowie `THISANDFUTURE` werden abgelehnt. Ein tatsächlicher Tageswechsel und Backup/Restore dieser Testversion bleiben zu prüfen.
+
+Der folgende Test verwendet temporäre Kopien und synthetische Dateien in der Pythonumgebung der Testinstanz; die echten Konfigurationsdateien bleiben unberührt:
+
+```sh
+docker exec abfallkalender-ha mkdir -p /tmp/abfall_integration_test/custom_components
+docker cp custom_components/abfallkalender abfallkalender-ha:/tmp/abfall_integration_test/custom_components/
+docker cp experiments/series_probe/fixtures/serie.ics abfallkalender-ha:/tmp/abfall_integration_test/serie.ics
+docker cp experiments/series_probe/fixtures/zeitserie.ics abfallkalender-ha:/tmp/abfall_integration_test/zeitserie.ics
+docker exec -i abfallkalender-ha sh -c 'cd /tmp/abfall_integration_test && PYTHONPATH=/tmp/abfall_integration_test python3 -' < experiments/integration_test/test_ha_integration.py
+```
+
+Die Kopie unter `/tmp/abfall_integration_test` anschließend entfernen. Eine Fehlermeldung zu absichtlich beschädigten Kalenderdaten ist Teil des Tests.

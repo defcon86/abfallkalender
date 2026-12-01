@@ -2,7 +2,7 @@
 
 Dieses Projekt entwickelt eine lokale Home-Assistant-Custom-Integration für Abholtermine aus iCalendar-Dateien (`.ics`). Geplant sind eine Zuordnung zu Müllarten sowie Sensoren für den nächsten Abholtag und die verbleibenden Tage.
 
-**Status: frühe Entwicklung.** Ein eigenständiger Parser- und Zuordnungskern sowie mehrere experimentelle Home-Assistant-Integrationen sind vorhanden. In der Testinstanz wurden Import, Sensoren und begrenzte Serienfälle erprobt. Eine fertige, produktiv installierbare Integration, eine Mindestversion und ein Veröffentlichungsweg stehen noch aus; insbesondere sind die Regel-GUI und der sichere Austausch einzelner Jahresdateien nicht fertig.
+**Status: frühe Entwicklung.** Ein eigenständiger Parser- und Zuordnungskern sowie mehrere experimentelle Home-Assistant-Integrationen sind vorhanden. Eine frühe Testversion „Abfallkalender“ unter `custom_components/abfallkalender/` ist in der Testinstanz installiert, aber noch nicht über die GUI eingerichtet. Import, Sensoren und begrenzte Serienfälle wurden bisher mit separaten Prototypen erprobt. Eine fertige, produktiv installierbare Integration, eine Mindestversion und ein Veröffentlichungsweg stehen noch aus; insbesondere sind die Regel-GUI und der sichere Austausch einzelner Jahresdateien nicht fertig.
 
 Der Import ist eine lokale Momentaufnahme. Änderungen beim Entsorger erfordern einen erneuten Import; eine automatische Netzwerkaktualisierung gehört nicht zum MVP.
 

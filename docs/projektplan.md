@@ -113,3 +113,5 @@ Eine feste Zahl einzelner Tests lässt sich vor der Implementierung nicht seriö
 3. **Regel- und Geräte-GUI:** Müllarten, Regeln und Konfliktvorschau implementieren; danach Zuordnung, Umbenennung, stabile IDs, Sensoren und Entfernen prüfen.
 4. **Dateilebenszyklus:** Sicheren Austausch einzelner Jahresdateien umsetzen und Abbruch, fehlerhaften Import, Neustart sowie Backup und Wiederherstellung mit der endgültigen Konfiguration prüfen.
 5. **Veröffentlichung:** Unterstützte HA-Versionen und Installationsarten festlegen und testen; CI, Installations-, Update- und Fehlerdokumentation ergänzen.
+
+Eine frühe Testversion „Abfallkalender“ unter `custom_components/abfallkalender/` ist in der HA-Testinstanz installiert, aber noch nicht per GUI eingerichtet. Sie basiert auf dem Serienprototyp und stellt je automatisch erkanntem Titel ein Gerät mit zwei Sensoren bereit. Isolierte Tests mit synthetischen Dateien und die Verarbeitung der beiden Originalkalender ergaben die erwarteten Ergebnisse. Ein GUI-Test, die frei konfigurierbare Regelzuordnung, der Austausch einzelner Dateien und ein tatsächlicher Tageswechsel stehen noch aus.
