@@ -38,7 +38,7 @@ Die neue Datei wird **hinzugefügt**; vorhandene Dateien bleiben erhalten. So k�
 
 Die Zuordnung gilt je Kalender und Kalendertitel; sie ändert weder die ICS-Datei noch die Berechnung. Ändert sich ein Titel im Kalender, kann eine neue Zuordnung erforderlich sein. Es werden nur Titel aus dem aktuellen Zeitfenster angeboten.
 
-Beide Sensoren des zugeordneten Titels stellen die Grafik als Entitätsbild bereit. Um sie in einer Kachelkarte zu sehen, aktiviere dort **Entitätsbild anzeigen**. Manche Kartentypen zeigen stattdessen weiterhin ihr normales Symbol. Die Gesamtübersicht bekommt keine einzelne Tonnengrafik, da mehrere Abfallarten gleichzeitig abgeholt werden können.
+Beide Sensoren des zugeordneten Titels stellen die Grafik als Entitätsbild bereit. Um sie in einer Kachelkarte zu sehen, aktiviere dort **Entitätsbild anzeigen**. Manche Kartentypen zeigen stattdessen weiterhin ihr normales Symbol. Die Gesamtübersicht enthält die Grafiken für alle Tonnen am nächsten Abholtag im Attribut `abholungen`.
 
 ## Geräte und Entitäten
 
@@ -118,35 +118,35 @@ content: |
 
 Das Datum wird im Beispiel im Format `TT.MM.JJJJ` angezeigt. Ersetze eine Entitäts-ID sowohl in der Liste `entity_id` als auch im jeweiligen `set`-Ausdruck. [Home Assistant dokumentiert die Markdown-Karte und ihre Vorlagen](https://www.home-assistant.io/dashboards/markdown/).
 
-### Eine Tonne mit Grafik in einer Markdown-Karte anzeigen
+### Nächste Tonnen mit Grafik in einer Markdown-Karte
 
-Ordne zunächst dem Kalendertitel wie unter [Tonnengrafik zuordnen](#tonnengrafik-zuordnen) beschrieben eine Grafik zu. Füge dann eine **Markdown-Karte** hinzu und übernimm im **Code-Editor** das folgende Beispiel. Ersetze die beispielhafte Entitäts-ID an beiden Stellen durch die ID des Sensors **Nächste Abholung** der gewünschten Tonne. Den Namen „Gelbe Tonne“ kannst du entsprechend anpassen.
+Diese Karte zeigt automatisch die nächste bekannte Abholung und alle Tonnen, die an diesem Tag geleert werden. Ordne zuerst den Kalendertiteln wie oben beschrieben ihre Tonnengrafiken zu. Wähle **Karte hinzufügen → Markdown → Code-Editor** und füge diese Konfiguration ein:
 
 ```yaml
 type: markdown
-title: Meine Abfalltonne
+title: Nächste Abholung
 entity_id:
-  - sensor.gelbe_tonne_nachste_abholung
+  - sensor.abfallkalender_nachste_abholung_gesamt
 content: |
-  {% set sensor_id = 'sensor.gelbe_tonne_nachste_abholung' %}
-  {% set bild = state_attr(sensor_id, 'entity_picture') %}
+  {% set sensor_id = 'sensor.abfallkalender_nachste_abholung_gesamt' %}
   {% set datum = states(sensor_id) %}
-
-  {% if bild %}
-  ![Gelbe Tonne]({{ bild }})
-  {% endif %}
-
-  **Gelbe Tonne**
-
   {% if datum in ['unknown', 'unavailable'] %}
-  Nächster Termin nicht verfügbar.
+  Keine sichere Aussage möglich. Bitte Kalenderdaten prüfen.
   {% else %}
   {% set datum_de = strptime(datum, '%Y-%m-%d', none) %}
-  Nächste Abholung: **{{ datum_de.strftime('%d.%m.%Y') if datum_de else datum }}**
+  **{{ datum_de.strftime('%d.%m.%Y') if datum_de else datum }}**
+
+  {% for abholung in state_attr(sensor_id, 'abholungen') or [] %}
+  {% if abholung.bild %}
+  ![Tonne]({{ abholung.bild }})
+  {% endif %}
+  **{{ abholung.name }}**
+
+  {% endfor %}
   {% endif %}
 ```
 
-Das Datum erscheint im Format `TT.MM.JJJJ`. Ist keine Grafik zugeordnet, bleibt das Bild aus; Name und Termin werden weiterhin angezeigt. Für eine weitere Tonne kannst du die Karte kopieren und Entitäts-ID und Namen ändern. Die Bildgröße lässt sich mit reinem Markdown nicht zuverlässig festlegen.
+Ersetze `sensor.abfallkalender_nachste_abholung_gesamt` **an beiden Stellen** durch deine tatsächliche Entitäts-ID für **Nächste Abholung gesamt**. Du brauchst keine einzelnen Tonnen-Sensoren in der Karte einzutragen: Datum und Tonnen aktualisieren sich automatisch. Das Datum erscheint als `TT.MM.JJJJ`. Für einen Titel ohne zugeordnete Grafik zeigt die Karte den Namen ohne Bild. Bei unklarer Datenlage erscheint ein Hinweis statt eines geratenen Termins.
 
 ## Verhalten und Fehlerbehebung
 

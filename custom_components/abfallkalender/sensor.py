@@ -8,6 +8,7 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from homeassistant.util import dt as dt_util
 
 from . import DOMAIN, GRAPHICS, GRAPHICS_URL
+from .core.matching import normalize_title
 from .core.summary import next_pickup
 from .overview import CalendarOverviewEntity, UNKNOWN_HINT
 
@@ -79,6 +80,7 @@ class NextCalendarPickup(CalendarOverviewEntity, SensorEntity):
 
     def __init__(self, coordinator, entry):
         super().__init__(coordinator, entry, 'next_pickup_overall')
+        self.entry = entry
 
     @property
     def native_value(self):
@@ -91,4 +93,13 @@ class NextCalendarPickup(CalendarOverviewEntity, SensorEntity):
         if not self.available:
             return None
         day, names = next_pickup(self.coordinator.data)
-        return {'abfallarten': list(names)} if day is not None else {'hinweis': UNKNOWN_HINT}
+        if day is None:
+            return {'hinweis': UNKNOWN_HINT}
+        graphics = self.entry.options.get('graphics', {})
+        pickups = []
+        for name in names:
+            identity = hashlib.sha256(normalize_title(name).encode()).hexdigest()
+            graphic = graphics.get(identity)
+            image = f'{GRAPHICS_URL}/small_{graphic}.png' if graphic in GRAPHICS else None
+            pickups.append({'name': name, 'bild': image})
+        return {'abfallarten': list(names), 'abholungen': pickups}
