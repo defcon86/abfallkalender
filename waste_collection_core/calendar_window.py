@@ -7,7 +7,10 @@ from icalendar import Calendar
 
 from .calendar import CalendarError, MAX_BYTES, MAX_EVENTS, parse_calendar
 from .recurrence import MAX_WINDOW_DAYS, expand_all_day
-from .recurrence_overrides import expand_with_overrides
+from .recurrence_overrides import MAX_OVERRIDES, expand_with_overrides
+
+
+MAX_RECURRING_EVENTS = 128
 
 
 @dataclass(frozen=True)
@@ -33,6 +36,10 @@ def parse_window(data: bytes, local_tz: tzinfo, start: date, end: date) -> list[
     events = list(calendar.walk("VEVENT"))
     if len(events) > MAX_EVENTS:
         raise CalendarError("Zu viele Termine")
+    if sum(any(prop in e for prop in ("RRULE", "RDATE", "EXDATE")) for e in events) > MAX_RECURRING_EVENTS:
+        raise CalendarError("Zu viele Serientermine")
+    if sum("RECURRENCE-ID" in e for e in events) > MAX_OVERRIDES:
+        raise CalendarError("Zu viele Serienausnahmen")
     grouped = {}
     for event in events:
         if event.errors or "EXRULE" in event:

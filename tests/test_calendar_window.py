@@ -60,3 +60,18 @@ def test_orphan_override_and_thisandfuture_are_rejected():
         parse_window(make(orphan), ZONE, date(2027, 1, 1), date(2027, 2, 1))
     with pytest.raises(CalendarError):
         parse_window(make(master, ranged), ZONE, date(2027, 1, 1), date(2027, 2, 1))
+
+
+def test_calendar_recurrence_limits_limitvents_budget_before_expansion():
+    from waste_collection_core.calendar_window import MAX_RECURRING_EVENTS
+    events = [event(str(i), 'DTSTART;VALUE=DATE:20270101', 'RRULE:FREQ=DAILY\n') for i in range(MAX_RECURRING_EVENTS + 1)]
+    with pytest.raises(CalendarError, match='Serientermine'):
+        parse_window(make(*events), ZONE, date(2027, 1, 1), date(2027, 2, 1))
+
+
+def test_override_budget_before_expansion():
+    from waste_collection_core.recurrence_overrides import MAX_OVERRIDES
+    master = event('series', 'DTSTART;VALUE=DATE:20270101', 'RRULE:FREQ=DAILY\n')
+    overrides = [event('series', 'DTSTART;VALUE=DATE:20270101', 'RECURRENCE-ID;VALUE=DATE:20270101\n') for _ in range(MAX_OVERRIDES + 1)]
+    with pytest.raises(CalendarError, match='Serienausnahmen'):
+        parse_window(make(master, *overrides), ZONE, date(2027, 1, 1), date(2027, 2, 1))
