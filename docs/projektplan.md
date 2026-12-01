@@ -140,3 +140,5 @@ Eine experimentelle Fensterabfrage verbindet Einzeltermine und die geprüfte Tei
 Der experimentelle Fensterparser verarbeitet außerdem einzelne ganztägige Verschiebungen und Absagen mit RECURRENCE-ID und lehnt nicht unterstützte Bereichsausnahmen ab. Diese Funktion ist noch nicht mit Dateispeicher oder HA-Sensoren verbunden. Ein synthetischer Leistungslauf und Tests mit beiden Bibliotheksversionen sind in der Wiederholungsdokumentation beschrieben.
 
 Ein experimenteller Mehrdatei-Fensterzugriff führt Serieninstanzen über UID und ursprünglichen Serientag zusammen. Unterschiedliche Definitionen derselben UID in verschiedenen Dateien werden vorsorglich abgelehnt; das Update-Modell muss diese Einschränkung später nutzbar auflösen. Der bestehende Home-Assistant-Prototyp verwendet diesen Zugriff noch nicht.
+
+Der experimentelle Serienkern deckt zusätzlich Verschiebungen ab, deren ursprüngliche Instanz im Stamm per EXDATE ausgenommen ist. Unterschiedliche Definitionen derselben UID über mehrere Dateien hinweg werden vorläufig als Konflikt behandelt. Diese Verfahren sind noch nicht im laufenden Home-Assistant-Import aktiv.

@@ -79,3 +79,15 @@ def test_invalid_window_and_period_rdate_rejected():
     period = Calendar.from_ical('BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//test//EN\nBEGIN:VEVENT\nUID:1\nDTSTAMP:20261201T000000Z\nDTSTART;VALUE=DATE:20270101\nSUMMARY:Bio\nRDATE;VALUE=PERIOD:20270105T120000Z/20270105T130000Z\nEND:VEVENT\nEND:VCALENDAR\n').walk('VEVENT')[0]
     with pytest.raises(CalendarError):
         expand_all_day(period, date(2027, 1, 1), date(2027, 2, 1))
+
+
+def test_weekly_rules_across_boundaries_match_direct_date_arithmetic():
+    from datetime import timedelta
+    for year in (2024, 2025, 2026, 2027, 2028):
+        for month in (1, 2, 3, 10, 12):
+            first = date(year, month, 1)
+            item = event('RRULE:FREQ=WEEKLY;INTERVAL=2;COUNT=8\n', first.strftime('%Y%m%d'))
+            window_start = first + timedelta(days=9)
+            window_end = first + timedelta(days=95)
+            expected = [first + timedelta(days=14*i) for i in range(8) if window_start <= first + timedelta(days=14*i) < window_end]
+            assert expand_all_day(item, window_start, window_end) == expected

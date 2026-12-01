@@ -46,3 +46,16 @@ def test_timed_exception_rejected():
     timed = component('RECURRENCE-ID;VALUE=DATE:20270108\nDTSTART:20270109T120000Z\n')
     with pytest.raises(CalendarError):
         expand(timed)
+
+
+def test_override_of_instance_excluded_by_master():
+    series = component('DTSTART;VALUE=DATE:20270101\nSUMMARY:Bio\nRRULE:FREQ=WEEKLY;COUNT=3\nEXDATE;VALUE=DATE:20270108\n')
+    moved = component('RECURRENCE-ID;VALUE=DATE:20270108\nDTSTART;VALUE=DATE:20270109\nSUMMARY:Bio\n')
+    result = expand_with_overrides(series, [moved], date(2027, 1, 1), date(2027, 2, 1))
+    assert [item.day for item in result] == [date(2027, 1, 1), date(2027, 1, 9), date(2027, 1, 15)]
+
+
+def test_override_with_its_own_rule_is_rejected():
+    nested = component('RECURRENCE-ID;VALUE=DATE:20270108\nDTSTART;VALUE=DATE:20270109\nRRULE:FREQ=DAILY;COUNT=2\n')
+    with pytest.raises(CalendarError):
+        expand(nested)

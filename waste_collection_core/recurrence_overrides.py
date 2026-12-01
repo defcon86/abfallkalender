@@ -1,5 +1,6 @@
 """Experimental all-day recurring-instance overrides; not connected to imports."""
 
+from copy import deepcopy
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 
@@ -26,6 +27,11 @@ def expand_with_overrides(master, overrides, start: date, end: date) -> list[Ser
     if len(overrides) > MAX_OVERRIDES:
         raise CalendarError("Zu viele Serienausnahmen")
     uid = str(master.get("UID", "")).strip()
+    # Some exporters exclude an edited original instance in the master and
+    # provide its replacement separately; validate against the base rule.
+    validation_master = deepcopy(master)
+    if "EXDATE" in validation_master:
+        del validation_master["EXDATE"]
     title = str(master.get("SUMMARY", "")).strip()
     if not uid or not title or master.errors or "RECURRENCE-ID" in master:
         raise CalendarError("Ungültiger Serientermin")
@@ -35,7 +41,7 @@ def expand_with_overrides(master, overrides, start: date, end: date) -> list[Ser
     results = {day: SeriesOccurrence(day, day, title) for day in days}
     seen = set()
     for exception in overrides:
-        if exception.errors or str(exception.get("UID", "")).strip() != uid:
+        if exception.errors or str(exception.get("UID", "")).strip() != uid or any(key in exception for key in ("RRULE", "RDATE", "EXDATE", "EXRULE")):
             raise CalendarError("Ungültige Serienausnahme")
         rid_property = exception.get("RECURRENCE-ID")
         if rid_property is None or isinstance(rid_property, list) or rid_property.params.get("RANGE"):
@@ -49,7 +55,7 @@ def expand_with_overrides(master, overrides, start: date, end: date) -> list[Ser
         if recurrence_id in seen:
             raise CalendarError("Doppelte Serienausnahme")
         seen.add(recurrence_id)
-        if expand_all_day(master, recurrence_id, recurrence_id + timedelta(days=1)) != [recurrence_id]:
+        if expand_all_day(validation_master, recurrence_id, recurrence_id + timedelta(days=1)) != [recurrence_id]:
             raise CalendarError("Serieninstanz nicht vorhanden")
         results.pop(recurrence_id, None)
         if str(exception.get("STATUS", "")).upper() == "CANCELLED":
