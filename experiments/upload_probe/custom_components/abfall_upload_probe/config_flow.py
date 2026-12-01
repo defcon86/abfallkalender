@@ -71,5 +71,9 @@ class UploadProbeFlow(UploadSteps, config_entries.ConfigFlow, domain=DOMAIN):
 class UploadProbeOptionsFlow(UploadSteps, config_entries.OptionsFlow):
     """Test a file upload in the options flow."""
 
+    async def async_step_init(self, user_input: dict[str, Any] | None = None):
+        """Start the options flow at the upload form."""
+        return await self.async_step_user(user_input)
+
     def _entry_title(self) -> str:
         return ""

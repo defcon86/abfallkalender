@@ -24,3 +24,5 @@ Ausstehend: GUI-Versuch mit gültiger und ungültiger Datei, Abbruch, Neuimport 
 ## GUI-Rückmeldung
 
 Der Nutzer hat auf der Testinstanz zwei Test-ICS-Dateien erfolgreich über die Oberfläche hochgeladen. Eine beschädigte Testdatei wurde laut seiner Rückmeldung korrekt erkannt und nicht übernommen. Damit sind der praktische Upload und die Fehleranzeige für diese Fälle bestätigt; konkrete Inhalte und einzelne weitere Prüfschritte wurden nicht aufgezeichnet. Ob der Options-Flow, Abbruch, Neustart und der Erhalt der bestätigten Anzahl geprüft wurden, bleibt offen. Die Ergebnisse belegen keine vollständige ICS-Validierung oder produktive Datenhaltung.
+
+Beim GUI-Test bestätigte der Nutzer, dass der Abbruch in der Vorschau funktioniert. Der Options-Flow scheiterte zunächst, weil der erforderliche Einstiegsschritt `init` fehlte. Dieser Schritt wurde ergänzt; der Einstieg wurde in der HA-Pythonumgebung automatisiert geprüft und die aktualisierte Testintegration nach erfolgreicher Konfigurationsprüfung neu gestartet. Ein erneuter vollständiger GUI-Test des Options-Flows steht noch aus.
