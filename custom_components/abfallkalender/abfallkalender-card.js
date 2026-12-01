@@ -57,6 +57,14 @@ class AbfallkalenderCard extends HTMLElement {
     return `${prefix}, ${day}.${month}.${year}`;
   }
 
+  _isSoon(value) {
+    const today = this._today();
+    if (!today || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+    const tomorrow = new Date(`${today}T00:00:00Z`);
+    tomorrow.setUTCDate(tomorrow.getUTCDate() + 1);
+    return value === today || value === tomorrow.toISOString().slice(0, 10);
+  }
+
   getCardSize() { return 3; }
   getGridOptions() { return { columns: 6, min_columns: 3, rows: 'auto' }; }
 
@@ -71,6 +79,10 @@ class AbfallkalenderCard extends HTMLElement {
       .body { padding: 18px; }
       .title { font-size: 1.15em; font-weight: 600; }
       .date { margin: 8px 0 12px; color: var(--secondary-text-color); }
+      .date-line { display: flex; align-items: center; gap: 8px; margin: 8px 0 12px; }
+      .date-line .date { margin: 0; }
+      .pickup-icon { color: var(--secondary-text-color); }
+      .pickup-icon.soon { color: #d99a00; }
       .items { display: flex; flex-wrap: wrap; gap: 16px; }
       .item { display: flex; flex-direction: column; align-items: center; gap: 4px; max-width: 130px; text-align: center; overflow-wrap: anywhere; }
       .item img { width: auto; height: 80px; object-fit: contain; }
@@ -91,12 +103,21 @@ class AbfallkalenderCard extends HTMLElement {
       message.textContent = !this._config.entity ? 'Bitte den Gesamtsensor auswählen.' : 'Keine sichere Aussage möglich. Bitte Kalenderdaten prüfen.';
       body.append(message);
     } else {
+      const dateLine = document.createElement('div');
+      dateLine.className = 'date-line';
+      const icon = document.createElement('ha-icon');
+      const soon = this._isSoon(state.state);
+      icon.className = soon ? 'pickup-icon soon' : 'pickup-icon';
+      icon.setAttribute('icon', soon ? 'mdi:calendar-alert' : 'mdi:calendar');
+      icon.setAttribute('aria-label', soon ? 'Abholung heute oder morgen' : 'Abholtermin');
+      dateLine.append(icon);
       if (this._config.show_date !== false) {
         const date = document.createElement('div');
         date.className = 'date';
         date.textContent = this._dateLabel(state.state);
-        body.append(date);
+        dateLine.append(date);
       }
+      body.append(dateLine);
       const items = document.createElement('div');
       items.className = 'items';
       const pickups = Array.isArray(state.attributes.abholungen) ? state.attributes.abholungen : [];

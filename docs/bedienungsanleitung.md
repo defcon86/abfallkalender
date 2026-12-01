@@ -80,6 +80,8 @@ Anschließend lässt sich die Karte ohne YAML hinzufügen: Dashboard bearbeiten,
 
 Im Karteneditor kannst du den **Kartentitel** ändern und **Titel anzeigen**, **Datum anzeigen**, **Grafik anzeigen** und **Name anzeigen** unabhängig voneinander ein- oder ausschalten. Standardmäßig sind alle sichtbar und der Titel lautet „Nächste Abholung“. Ein leeres Titelfeld stellt den Standardtitel wieder her; das Ausblenden erfolgt über **Titel anzeigen**. Das Datum erscheint beispielsweise als **Heute, 01.12.2026**, **Morgen, 02.12.2026** oder bei späteren Terminen als **Donnerstag, 03.12.2026**. Maßgeblich ist die in Home Assistant eingestellte Zeitzone. Hinweise zu unbekannten Terminen bleiben auch bei ausgeblendetem Datum sichtbar.
 
+Das Kalendersymbol ist gelb, wenn die nächste Abholung heute oder morgen stattfindet. Bei späteren Terminen ist es neutral; bei unbekanntem oder nicht verfügbarem Termin erscheint stattdessen ein Hinweis. Das Symbol bleibt auch sichtbar, wenn das Datum ausgeblendet ist. Die Farben der Tonnengrafiken ändern sich dadurch nicht.
+
 Bei unklarer oder nicht verfügbarer Kalenderabdeckung zeigt die Karte einen Hinweis. Die Testversion wurde für Home Assistant Container 2026.11.3 entwickelt; die Anzeige im Dashboard-Editor muss noch praktisch geprüft werden. Bei einem YAML-verwalteten Dashboard werden Ressourcen stattdessen in dessen YAML-Konfiguration eingetragen.
 
 ### Einfache Karten ohne Vorlage

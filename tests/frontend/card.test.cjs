@@ -9,6 +9,7 @@ class Element {
   append(...children) { this.children.push(...children); }
   replaceChildren(...children) { this.children = children; }
   addEventListener(name, fn) { this.listeners[name] = fn; }
+  setAttribute(name, value) { (this.attributes ||= {})[name] = value; }
   dispatchEvent(event) { this.event = event; }
 }
 const registry = new Map();
@@ -45,7 +46,21 @@ test('unknown and unavailable states never display a guessed pickup', () => {
     const elements = flatten(makeCard({ state, attributes: {} }));
     assert.ok(elements.some((e) => e.textContent.includes('Keine sichere Aussage')));
     assert.equal(elements.filter((e) => e.tag === 'img').length, 0);
+    assert.equal(elements.filter((e) => e.tag === 'ha-icon').length, 0);
   }
+});
+
+test('highlights today and tomorrow, but not later dates, even with date hidden', () => {
+  const card = makeCard({ state: '2026-12-31', attributes: { abholungen: [] } });
+  card._today = () => '2026-12-31';
+  for (const [state, expected] of [['2026-12-31', true], ['2027-01-01', true], ['2027-01-02', false]]) {
+    card.hass = { states: { 'sensor.next': { state, attributes: { abholungen: [] } } } };
+    const icon = flatten(card).find((element) => element.tag === 'ha-icon');
+    assert.equal(icon.className.includes('soon'), expected);
+    assert.equal(icon.attributes.icon, expected ? 'mdi:calendar-alert' : 'mdi:calendar');
+  }
+  card.setConfig({ entity: 'sensor.next', show_date: false });
+  assert.ok(flatten(card).some((element) => element.tag === 'ha-icon'));
 });
 test('editor emits entity selection and preserves other options', () => {
   const editor = new Editor();
