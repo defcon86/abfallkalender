@@ -118,6 +118,36 @@ content: |
 
 Das Datum wird im Beispiel im Format `TT.MM.JJJJ` angezeigt. Ersetze eine Entitäts-ID sowohl in der Liste `entity_id` als auch im jeweiligen `set`-Ausdruck. [Home Assistant dokumentiert die Markdown-Karte und ihre Vorlagen](https://www.home-assistant.io/dashboards/markdown/).
 
+### Eine Tonne mit Grafik in einer Markdown-Karte anzeigen
+
+Ordne zunächst dem Kalendertitel wie unter [Tonnengrafik zuordnen](#tonnengrafik-zuordnen) beschrieben eine Grafik zu. Füge dann eine **Markdown-Karte** hinzu und übernimm im **Code-Editor** das folgende Beispiel. Ersetze die beispielhafte Entitäts-ID an beiden Stellen durch die ID des Sensors **Nächste Abholung** der gewünschten Tonne. Den Namen „Gelbe Tonne“ kannst du entsprechend anpassen.
+
+```yaml
+type: markdown
+title: Meine Abfalltonne
+entity_id:
+  - sensor.gelbe_tonne_nachste_abholung
+content: |
+  {% set sensor_id = 'sensor.gelbe_tonne_nachste_abholung' %}
+  {% set bild = state_attr(sensor_id, 'entity_picture') %}
+  {% set datum = states(sensor_id) %}
+
+  {% if bild %}
+  ![Gelbe Tonne]({{ bild }})
+  {% endif %}
+
+  **Gelbe Tonne**
+
+  {% if datum in ['unknown', 'unavailable'] %}
+  Nächster Termin nicht verfügbar.
+  {% else %}
+  {% set datum_de = strptime(datum, '%Y-%m-%d', none) %}
+  Nächste Abholung: **{{ datum_de.strftime('%d.%m.%Y') if datum_de else datum }}**
+  {% endif %}
+```
+
+Das Datum erscheint im Format `TT.MM.JJJJ`. Ist keine Grafik zugeordnet, bleibt das Bild aus; Name und Termin werden weiterhin angezeigt. Für eine weitere Tonne kannst du die Karte kopieren und Entitäts-ID und Namen ändern. Die Bildgröße lässt sich mit reinem Markdown nicht zuverlässig festlegen.
+
 ## Verhalten und Fehlerbehebung
 
 - **`unknown` statt `Aus`:** Die Testversion trifft keine negative Aussage, wenn der Kalenderzeitraum erschöpft oder eine Zuordnung unklar ist. Für `Aus` muss ein späterer bekannter Termin im selben Kalenderjahr vorliegen. Liegt der früheste zukünftige Termin erst im Folgejahr, bleibt auch die Gesamtübersicht `unknown`. Prüfe, ob die passende Jahresdatei importiert wurde, und sieh in das Attribut `hinweis`.
