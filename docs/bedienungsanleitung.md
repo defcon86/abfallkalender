@@ -63,6 +63,20 @@ Die **Entitäts-ID** kann von den Beispielen unten abweichen, etwa bei mehreren 
 
 ## Darstellung im Dashboard
 
+### Abfallkalender-Karte mit grafischem Editor
+
+Die mitgelieferte Karte zeigt automatisch die nächste Abholung und die zugeordneten Tonnengrafiken. Wenn mehrere Tonnen am selben Tag geleert werden, erscheinen sie gemeinsam.
+
+Vor der ersten Verwendung muss ein Administrator die Kartenressource einmalig registrieren:
+
+1. Öffne **Einstellungen → Dashboards → Ressourcen** (gegebenenfalls im Menü oben rechts). Falls der Eintrag fehlt, aktiviere in deinem Benutzerprofil den erweiterten Modus.
+2. Wähle **Ressource hinzufügen**, gib als URL `/abfallkalender/abfallkalender-card.js` ein und wähle **JavaScript-Modul**.
+3. Lade Home Assistant im Browser neu.
+
+Anschließend lässt sich die Karte ohne YAML hinzufügen: Dashboard bearbeiten, **Karte hinzufügen** wählen und nach **Abfallkalender – nächste Abholung** suchen. Wähle im Karteneditor den Sensor **Nächste Abholung gesamt** des gewünschten Kalenders aus und speichere die Karte. Eine automatische Vorauswahl ist möglich, wenn der Sensor bereits einen bekannten Termin hat. Die Tonnengrafiken werden wie im Abschnitt [Tonnengrafik zuordnen](#tonnengrafik-zuordnen) festgelegt. Eine Tonne ohne Grafik erscheint mit ihrem Namen.
+
+Bei unklarer oder nicht verfügbarer Kalenderabdeckung zeigt die Karte einen Hinweis. Die Testversion wurde für Home Assistant Container 2026.11.3 entwickelt; die Anzeige im Dashboard-Editor muss noch praktisch geprüft werden. Bei einem YAML-verwalteten Dashboard werden Ressourcen stattdessen in dessen YAML-Konfiguration eingetragen.
+
 ### Einfache Karten ohne Vorlage
 
 1. Öffne dein Dashboard und wähle **Bearbeiten → Karte hinzufügen**.

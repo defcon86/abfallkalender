@@ -37,7 +37,8 @@ GRAPHICS = {
 
 async def async_setup(hass, config):
     await hass.http.async_register_static_paths([
-        StaticPathConfig(GRAPHICS_URL, str(Path(__file__).parent / 'graphics'), True)
+        StaticPathConfig(GRAPHICS_URL, str(Path(__file__).parent / 'graphics'), True),
+        StaticPathConfig('/abfallkalender/abfallkalender-card.js', str(Path(__file__).parent / 'abfallkalender-card.js'), False),
     ])
     return True
 

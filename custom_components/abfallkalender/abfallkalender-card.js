@@ -1,0 +1,121 @@
+class AbfallkalenderCard extends HTMLElement {
+  static getConfigElement() {
+    return document.createElement('abfallkalender-card-editor');
+  }
+
+  static getStubConfig(hass) {
+    const entity = Object.values(hass.states).find(
+      (state) => state.entity_id.startsWith('sensor.') && Array.isArray(state.attributes.abholungen)
+    );
+    return { entity: entity?.entity_id || '' };
+  }
+
+  setConfig(config) {
+    this._config = { ...config };
+    this._render();
+  }
+
+  set hass(hass) {
+    const previous = this._hass?.states[this._config?.entity];
+    this._hass = hass;
+    if (!this._rendered || previous !== hass.states[this._config?.entity]) this._render();
+  }
+
+  getCardSize() { return 3; }
+  getGridOptions() { return { columns: 6, min_columns: 3, rows: 'auto' }; }
+
+  _render() {
+    if (!this._config || !this._hass) return;
+    this._rendered = true;
+    this.replaceChildren();
+    const card = document.createElement('ha-card');
+    const style = document.createElement('style');
+    style.textContent = `
+      .body { padding: 18px; }
+      .title { font-size: 1.15em; font-weight: 600; }
+      .date { margin: 8px 0 12px; color: var(--secondary-text-color); }
+      .items { display: flex; flex-wrap: wrap; gap: 16px; }
+      .item { display: flex; flex-direction: column; align-items: center; gap: 4px; max-width: 130px; text-align: center; overflow-wrap: anywhere; }
+      .item img { width: auto; height: 80px; object-fit: contain; }
+      .message { color: var(--secondary-text-color); margin-top: 12px; }
+    `;
+    const body = document.createElement('div');
+    body.className = 'body';
+    const title = document.createElement('div');
+    title.className = 'title';
+    title.textContent = this._config.title || 'Nächste Abholung';
+    body.append(title);
+    const state = this._hass.states[this._config.entity];
+    if (!state || ['unknown', 'unavailable'].includes(state.state)) {
+      const message = document.createElement('div');
+      message.className = 'message';
+      message.textContent = !this._config.entity ? 'Bitte den Gesamtsensor auswählen.' : 'Keine sichere Aussage möglich. Bitte Kalenderdaten prüfen.';
+      body.append(message);
+    } else {
+      const date = document.createElement('div');
+      date.className = 'date';
+      const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(state.state);
+      date.textContent = match ? `${match[3]}.${match[2]}.${match[1]}` : state.state;
+      body.append(date);
+      const items = document.createElement('div');
+      items.className = 'items';
+      const pickups = Array.isArray(state.attributes.abholungen) ? state.attributes.abholungen : [];
+      if (!pickups.length) {
+        const message = document.createElement('div');
+        message.className = 'message';
+        message.textContent = 'Keine Tonneninformationen verfügbar.';
+        body.append(message);
+      }
+      for (const pickup of pickups) {
+        const item = document.createElement('div');
+        item.className = 'item';
+        if (typeof pickup.bild === 'string' && /^\/abfallkalender\/graphics\/small_[a-z_]+\.png$/.test(pickup.bild)) {
+          const image = document.createElement('img');
+          image.src = pickup.bild;
+          image.alt = '';
+          item.append(image);
+        }
+        const name = document.createElement('span');
+        name.textContent = pickup.name || 'Tonne';
+        item.append(name);
+        items.append(item);
+      }
+      body.append(items);
+    }
+    card.append(style, body);
+    this.append(card);
+  }
+}
+
+class AbfallkalenderCardEditor extends HTMLElement {
+  setConfig(config) { this._config = { ...config }; this._render(); }
+  set hass(hass) { this._hass = hass; this._render(); }
+
+  _render() {
+    if (!this._hass || !this._config) return;
+    if (this._picker) {
+      this._picker.hass = this._hass;
+      this._picker.value = this._config.entity || '';
+      return;
+    }
+    const label = document.createElement('label');
+    label.textContent = 'Gesamtsensor für die nächste Abholung';
+    const picker = document.createElement('ha-entity-picker');
+    picker.hass = this._hass;
+    picker.includeDomains = ['sensor'];
+    picker.value = this._config.entity || '';
+    picker.addEventListener('value-changed', (event) => {
+      const value = event.detail.value || '';
+      if (value === (this._config.entity || '')) return;
+      this._config = { ...this._config, entity: value };
+      this.dispatchEvent(new CustomEvent('config-changed', { detail: { config: this._config }, bubbles: true, composed: true }));
+    });
+    this._picker = picker;
+    this.append(label, picker);
+  }
+}
+
+customElements.define('abfallkalender-card-editor', AbfallkalenderCardEditor);
+customElements.define('abfallkalender-card', AbfallkalenderCard);
+window.customCards = window.customCards || [];
+window.customCards.push({ type: 'abfallkalender-card', name: 'Abfallkalender – nächste Abholung', description: 'Zeigt die nächsten Tonnen mit ihren Grafiken.', preview: true });
