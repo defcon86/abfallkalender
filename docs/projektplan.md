@@ -112,3 +112,5 @@ Ein separater Home-Assistant-Speicherprototyp ist in der Testinstanz installiert
 Für den Speicherprototyp wurden Einrichtung und Hinzufügen einer zweiten Datei vom Nutzer über die GUI bestätigt; zwei Dateien liegen im eintragsspezifischen Speicher. Neustart, Entfernen und Backup/Wiederherstellung bleiben zu prüfen.
 
 Beim Speicherprototyp blieb ein bestehender Eintrag laut Nutzertest nach einem HA-Neustart sichtbar; ein weiterer ICS-Upload gelang. Die Dateien waren danach auf dem Datenträger vorhanden. Das fachliche erneute Einlesen aller Bestandsdateien nach Neustart sowie Backup/Wiederherstellung und Entfernen sind weiterhin offen.
+
+Die gespeicherten Testkalender wurden nach Neustart erfolgreich eingelesen (102 beziehungsweise 12 eindeutige Termine). Der Speicherprototyp lädt nun beim Start und bietet je Eintrag einen Diagnosesensor für die Anzahl. Das Aktualisieren dieses Sensors nach weiterem Upload, Entfernen und Backup/Wiederherstellung bleiben praktisch zu prüfen.

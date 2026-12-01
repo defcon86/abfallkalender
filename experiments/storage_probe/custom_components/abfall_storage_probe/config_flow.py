@@ -73,9 +73,12 @@ class StorageFlow(UploadSteps, config_entries.ConfigFlow, domain=DOMAIN):
 
 
 class StorageOptionsFlow(UploadSteps, config_entries.OptionsFlow):
+    def finish(self):
+        return self.async_create_entry(title="", data={"revision": str(uuid4())})
+
     async def async_step_init(self, user_input=None):
         self.storage_id = self.config_entry.data["storage_id"]
         return await self.async_step_user(user_input)
 
     def finish(self):
-        return self.async_create_entry(title="", data={})
+        return self.async_create_entry(title="", data={"revision": str(uuid4())})
