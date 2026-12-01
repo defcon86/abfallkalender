@@ -114,6 +114,16 @@ class NextPickupDisplay(CalendarOverviewEntity, SensorEntity):
         super().__init__(coordinator, entry, 'next_pickup_display')
 
     @property
+    def entity_picture(self):
+        if not self.available:
+            return None
+        day, _ = next_pickup(self.coordinator.data)
+        if day is None:
+            return None
+        soon = (day - self.coordinator.data.start).days in (0, 1)
+        return f'{GRAPHICS_URL}/calendar_{"soon" if soon else "normal"}.svg'
+
+    @property
     def native_value(self):
         if not self.available:
             return None
