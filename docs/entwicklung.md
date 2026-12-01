@@ -89,7 +89,7 @@ docker exec abfallkalender-ha mkdir -p /tmp/series_probe_test/custom_components
 docker cp experiments/series_probe/custom_components/abfall_series_probe abfallkalender-ha:/tmp/series_probe_test/custom_components/
 docker cp experiments/series_probe/fixtures/serie.ics abfallkalender-ha:/tmp/series_probe_test/serie.ics
 docker cp experiments/series_probe/fixtures/zeitserie.ics abfallkalender-ha:/tmp/series_probe_test/zeitserie.ics
-docker exec -i abfallkalender-ha sh -c 'PYTHONPATH=/tmp/series_probe_test python3 -' < experiments/series_probe/tests/test_series_ha.py
+docker exec -i abfallkalender-ha sh -c 'cd /tmp/series_probe_test && PYTHONPATH=/tmp/series_probe_test python3 -' < experiments/series_probe/tests/test_series_ha.py
 ```
 
 Das Testverzeichnis `/tmp/series_probe_test` im Container anschließend entfernen. Der Fehler bei der absichtlich beschädigten Datei ist Teil des Tests.
