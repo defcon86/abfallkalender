@@ -122,3 +122,5 @@ Das Entfernen eines Speicherprototyp-Eintrags wurde getestet: Sein Verzeichnis w
 Eine isolierte TAR-Sicherung und Wiederherstellung der beiden Kalenderdateien lieferte dieselben 102 Termine. Das ist noch kein Test der Home-Assistant-Backup-/Restore-Funktion einschließlich Config Entries und Entitäten. Die Löschfunktion wurde zusätzlich isoliert mit zwei synthetischen Einträgen geprüft.
 
 Der Speicherprototyp zeigt jetzt je normalisiertem Ereignistitel versuchsweise einen Datums- und einen Tage-bis-Sensor. Erste Zustände wurden anhand der Testdateien geprüft. Konfigurierbare Regeln, Gerätezuordnung und vollständige Behandlung wiederkehrender Termine bleiben offen; der Prototyp ist keine fertige Integration.
+
+Für die experimentellen HA-Sensoren gibt es automatisierte Tests in der Testcontainer-Pythonumgebung: Tagesgrenzen, Jahreswechsel, Sommerzeit als Kalenderdifferenz sowie Registrierung und Aufruf des Mitternachts-Callbacks. Ein echter abgewarteter Tageswechsel bleibt als Integrationstest offen.

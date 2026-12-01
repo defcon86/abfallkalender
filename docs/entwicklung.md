@@ -36,3 +36,13 @@ Die Ergebnisse der ersten Quellcodeprüfung des Uploads in Home Assistant 2026.1
 ## Experimenteller Dateispeicher
 
 `waste_collection_core.storage` kann mehrere getrennte Kalenderdateien pro Eintrag verwalten. `preview` validiert die Daten im Speicher; erst `CalendarStore.save` nach ausdrücklicher Bestätigung schreibt sie atomar unter einer generierten ID. Identische UIDs mit gleichem normalisiertem Termin werden zusammengeführt, widersprüchliche UIDs dateiübergreifend abgelehnt. Die Kernlogik läuft synchron und muss in Home Assistant im Executor ausgeführt werden. Gleichzeitige Schreibzugriffe müssen in der späteren Integration serialisiert werden. Der Speicher ist noch nicht an die Testintegration angeschlossen, und Berechtigungen, Aufräumen, Backup/Wiederherstellung sowie echte Upload- und Neustarttests stehen aus. Die Daten verbleiben lokal und enthalten gegebenenfalls personenbezogene Kalenderinhalte.
+
+### Sensorprüfung in der Testinstanz
+
+Die experimentellen HA-Sensoren benötigen die Home-Assistant-Pythonumgebung. Nach Installation des aktuellen Speicherprototyps in der Testinstanz lassen sich die synthetischen Tests auf dem Docker-Host ausführen:
+
+```sh
+docker exec -i abfallkalender-ha sh -c 'PYTHONPATH=/config python3 -' < experiments/storage_probe/tests/test_sensor_ha.py
+```
+
+Sie prüfen Datumsgrenzen, Sommerzeit als Kalendertagsdifferenz, Titel-Normalisierung und die Registrierung bzw. den Aufruf des Mitternachts-Callbacks. Die Zeit wird dabei simuliert: Ein tatsächlich abgewarteter Tageswechsel und die korrekte Planung durch Home Assistant selbst sind damit noch nicht getestet.
