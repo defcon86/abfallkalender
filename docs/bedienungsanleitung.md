@@ -1,0 +1,119 @@
+# Abfallkalender: Bedienungsanleitung
+
+Diese Anleitung beschreibt die **frühe Testversion** der Home-Assistant-Custom-Integration. Sie wurde mit Home Assistant Container 2026.11.3 erprobt; eine allgemein freigegebene Version, eine festgelegte Mindestversion und ein bestätigter HACS-Installationsweg fehlen noch. Der Funktionsumfang und die Einstellungen können sich ändern.
+
+Die Integration liest lokale iCalendar-Dateien (`.ics`) ein und erstellt Sensoren für kommende Abholtermine. Ein Import ist eine Momentaufnahme: Änderungen beim Entsorger erscheinen nicht automatisch in Home Assistant.
+
+## Voraussetzungen
+
+- Eine laufende Home-Assistant-Installation, auf der die Testintegration installiert ist.
+- Mindestens eine `.ics`-Datei mit Abholterminen, beispielsweise vom Entsorgungsunternehmen.
+- Zugriff auf ein Home-Assistant-Konto, mit dem Integrationen und Dashboards bearbeitet werden können.
+
+Auf der projektspezifischen Testinstanz ist die Integration bereits installiert; siehe [Testinstanz](testinstanz.md). Für eine andere Testinstallation wird das Verzeichnis `custom_components/abfallkalender` aus diesem Repository nach `/config/custom_components/abfallkalender` kopiert und Home Assistant neu gestartet. Danach kann die Integration hinzugefügt werden. Dieser manuelle Weg ist noch kein offiziell freigegebener Installations- oder Updateprozess.
+
+## Kalender einrichten
+
+1. Öffne **Einstellungen → Geräte & Dienste**.
+2. Wähle **Integration hinzufügen** und suche nach **Abfallkalender**.
+3. Wähle deine `.ics`-Datei aus. Die Integration liest sie lokal ein und prüft, ob sie unterstützt wird.
+4. Die Vorschau zeigt die Anzahl der erkannten Termine im aktuellen **730-Tage-Zeitfenster**. Bestätige, um die Datei zu speichern. Bei Abbruch wird sie nicht übernommen.
+5. Home Assistant legt für erkannte Ereignistitel Geräte und Sensoren an. Eine Zuordnung der Geräte zu einem Home-Assistant-Bereich ist optional und beeinflusst die Berechnung nicht.
+
+Die Testversion gruppiert Termine automatisch nach ihrem Titel. Führende und abschließende Leerzeichen sowie Groß- und Kleinschreibung werden beim Vergleich ignoriert. So gehören beispielsweise `Biotonne` und ` biotonne ` zusammen. Eine eigene Zuordnung unterschiedlicher Titel zu einer Müllart oder eine Regelbearbeitung über die GUI ist noch nicht verfügbar. Werden Titel im Kalender geändert, können neue Geräte und Entitäten entstehen; das Umbenennen eines Geräts in Home Assistant ändert den Titel in der ICS-Datei nicht.
+
+## Weitere Datei hinzufügen
+
+1. Gehe zu **Einstellungen → Geräte & Dienste → Abfallkalender**.
+2. Wähle beim gewünschten Eintrag **Konfigurieren**.
+3. Wähle eine weitere `.ics`-Datei aus und bestätige die Vorschau.
+
+Die neue Datei wird **hinzugefügt**; vorhandene Dateien bleiben erhalten. So können beispielsweise Jahresdateien für 2026 und 2027 nebeneinander liegen. Die aktuelle Testversion bietet noch keine Oberfläche, um eine einzelne Datei auszutauschen oder zu entfernen. Widersprechen sich Dateien bei derselben Kalender-UID, wird der Import abgelehnt und der bisherige Stand bleibt erhalten. Das Löschen des gesamten Integrationseintrags entfernt dessen gespeicherte Dateien; eine spätere Neueinrichtung kann andere Entitäts-IDs erzeugen.
+
+## Geräte und Entitäten
+
+Für jeden im aktuellen Zeitfenster erkannten Titel gibt es ein Gerät mit:
+
+| Entität | Bedeutung |
+| --- | --- |
+| **Nächste Abholung** | Datum der nächsten Abholung dieser Abfallart. |
+| **Tage bis Abholung** | Ganze Kalendertage bis dahin: heute `0`, morgen `1`. |
+
+Zusätzlich gibt es pro Integrationseintrag ein gemeinsames Kalendergerät mit:
+
+| Entität | Bedeutung |
+| --- | --- |
+| **Nächste Abholung gesamt** | Nächstes eindeutig bestimmbares Datum über alle Abfallarten. |
+| **Abholung heute** | Binärer Sensor: `Ein`, wenn heute eine Abholung bekannt ist. |
+| **Abholung morgen** | Binärer Sensor: `Ein`, wenn morgen eine Abholung bekannt ist. |
+
+Die drei kalenderweiten Entitäten enthalten bei einem bekannten Ergebnis das Attribut `abfallarten` mit den zugehörigen Titeln. Fallen mehrere Abholungen auf denselben Tag, stehen alle erkannten Abfallarten in der Liste. Bei `unknown` kann stattdessen ein Attribut `hinweis` erklären, dass die Kalenderdaten geprüft werden müssen.
+
+Die **Entitäts-ID** kann von den Beispielen unten abweichen, etwa bei mehreren Kalendern oder wenn eine Entität umbenannt wurde. Du findest sie unter **Einstellungen → Geräte & Dienste → Abfallkalender → Geräte/Entitäten** oder unter **Entwicklerwerkzeuge → Zustände**. Durch Antippen einer Entität lassen sich auch ihre Attribute anzeigen.
+
+## Darstellung im Dashboard
+
+### Einfache Karten ohne Vorlage
+
+1. Öffne dein Dashboard und wähle **Bearbeiten → Karte hinzufügen**.
+2. Wähle eine **Entitätenkarte** oder für einzelne Werte eine **Kachelkarte**.
+3. Füge beispielsweise **Nächste Abholung gesamt**, **Abholung heute**, **Abholung morgen** oder die Sensoren einer einzelnen Müllart hinzu und speichere die Karte.
+
+Binäre Sensoren zeigen dabei zunächst `Ein` oder `Aus`. Beim Antippen der Entität findest du die Liste der Müllarten im Attribut `abfallarten`.
+
+### Müllarten direkt als Text anzeigen
+
+Für eine kompakte Übersicht mit den Namen der Tonnen kannst du eine **Markdown-Karte** verwenden. Wähle im Dashboard **Bearbeiten → Karte hinzufügen → Markdown** und füge im **Code-Editor** die folgende Konfiguration ein. Ersetze die drei Entitäts-IDs, falls sie bei dir anders heißen:
+
+```yaml
+type: markdown
+title: Abfallkalender
+entity_id:
+  - sensor.abfallkalender_nachste_abholung_gesamt
+  - binary_sensor.abfallkalender_abholung_heute
+  - binary_sensor.abfallkalender_abholung_morgen
+content: |
+  {% set naechste_id = 'sensor.abfallkalender_nachste_abholung_gesamt' %}
+  {% set datum = states(naechste_id) %}
+  {% set arten = state_attr(naechste_id, 'abfallarten') or [] %}
+  {% if datum in ['unknown', 'unavailable'] %}
+  **Nächste Abholung:** Keine sichere Aussage möglich.
+  {% else %}
+  **Nächste Abholung:** {{ datum }}{% if arten %} – {{ arten | join(', ') }}{% endif %}
+  {% endif %}
+
+  {% set heute_id = 'binary_sensor.abfallkalender_abholung_heute' %}
+  {% set heute = states(heute_id) %}
+  {% set heute_arten = state_attr(heute_id, 'abfallarten') or [] %}
+  {% if heute == 'on' %}
+  **Heute:** {{ heute_arten | join(', ') if heute_arten else 'Abfallart nicht bekannt' }}
+  {% elif heute == 'off' %}
+  **Heute:** Keine Abholung.
+  {% else %}
+  **Heute:** Keine sichere Aussage möglich.
+  {% endif %}
+
+  {% set morgen_id = 'binary_sensor.abfallkalender_abholung_morgen' %}
+  {% set morgen = states(morgen_id) %}
+  {% set morgen_arten = state_attr(morgen_id, 'abfallarten') or [] %}
+  {% if morgen == 'on' %}
+  **Morgen:** {{ morgen_arten | join(', ') if morgen_arten else 'Abfallart nicht bekannt' }}
+  {% elif morgen == 'off' %}
+  **Morgen:** Keine Abholung.
+  {% else %}
+  **Morgen:** Keine sichere Aussage möglich.
+  {% endif %}
+```
+
+Das Datum wird im Beispiel im ISO-Format `JJJJ-MM-TT` angezeigt. Ersetze eine Entitäts-ID sowohl in der Liste `entity_id` als auch im jeweiligen `set`-Ausdruck. [Home Assistant dokumentiert die Markdown-Karte und ihre Vorlagen](https://www.home-assistant.io/dashboards/markdown/).
+
+## Verhalten und Fehlerbehebung
+
+- **`unknown` statt `Aus`:** Die Testversion trifft keine negative Aussage, wenn der Kalenderzeitraum erschöpft oder eine Zuordnung unklar ist. Für `Aus` muss ein späterer bekannter Termin im selben Kalenderjahr vorliegen. Liegt der früheste zukünftige Termin erst im Folgejahr, bleibt auch die Gesamtübersicht `unknown`. Prüfe, ob die passende Jahresdatei importiert wurde, und sieh in das Attribut `hinweis`.
+- **`unavailable`:** Die gespeicherten Daten konnten nicht zuverlässig geladen werden, eine Aktualisierung ist fehlgeschlagen oder der Schnappschuss ist veraltet. Prüfe den Integrationsstatus und die Home-Assistant-Protokolle; teile dabei keine Adressen oder privaten Kalenderinhalte.
+- **Ungültige oder nicht unterstützte Datei:** Die Vorschau prüft die ICS-Daten. Die Testversion begrenzt die Dateigröße auf 2 MiB und lehnt unter anderem zeitgebundene Serienausnahmen sowie `RANGE=THISANDFUTURE` ab. Mehr Details und weitere Grenzen stehen unter [Wiederholungen](wiederholungen.md).
+- **Konflikt beim Hinzufügen:** Unterschiedliche Definitionen derselben UID in mehreren Dateien werden vorsorglich abgelehnt. Die bestehende Datei bleibt erhalten; ein Austausch einzelner Dateien ist noch nicht implementiert.
+- **Ein Titel fehlt:** Sensoren entstehen erst für Titel, die im aktuellen 730-Tage-Fenster vorkommen. Kontrolliere die Datei und ihren Zeitraum. Ein nicht erkannter Titel beweist nicht, dass außerhalb des Fensters keine Termine existieren.
+- **Anzeige aktualisiert sich nicht:** Die Berechnung wird nach Import und zum lokalen Tageswechsel aktualisiert. Prüfe die Home-Assistant-Zeitzone, den Integrationsstatus und die verwendeten Entitäts-IDs. Ein tatsächlich abgewarteter Tageswechsel ist für diese Testversion noch nicht vollständig geprüft.
+
+Die Kalenderdateien werden lokal im Home-Assistant-Konfigurationsverzeichnis gespeichert und können Adress- oder andere persönliche Daten enthalten. Gib Beispiele nur weiter, wenn sie ausreichend anonymisiert sind.
