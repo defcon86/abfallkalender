@@ -55,3 +55,5 @@ docker exec -i abfallkalender-ha sh -c 'PYTHONPATH=/config python3 -' < experime
 ```
 
 Die Tests verwenden synthetische Dateien und temporäre Verzeichnisse; Upload und Teile des Home-Assistant-Lebenszyklus sind dabei simuliert. Sie prüfen insbesondere Bestätigung, fehlende/fehlerhafte/zu große Dateien, nicht unterstützte Wiederholungen, UID-Konflikte, Options-Flow, Setup und Entfernen. Sie ersetzen keine vollständige Wiederherstellung eines Home-Assistant-Backups.
+
+Die Bibliotheksversuche für Serien, einschließlich einer bekannten RDATE-Abweichung, sind unter [Wiederholungen](wiederholungen.md) dokumentiert. Sie ändern die im Kern weiterhin geltende Ablehnung wiederkehrender Termine nicht.
