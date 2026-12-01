@@ -1,5 +1,7 @@
 # Abfallkalender für Home Assistant
 
+<img src="ak_logo.png" alt="Logo Abfallkalender" width="240">
+
 Dieses Projekt entwickelt eine lokale Home-Assistant-Custom-Integration für Abholtermine aus iCalendar-Dateien (`.ics`). Geplant sind eine Zuordnung zu Müllarten sowie Sensoren für den nächsten Abholtag und die verbleibenden Tage.
 
 **Status: frühe Entwicklung.** Ein eigenständiger Parser- und Zuordnungskern sowie mehrere experimentelle Home-Assistant-Integrationen sind vorhanden. Eine frühe Testversion „Abfallkalender“ unter `custom_components/abfallkalender/` ist in der Testinstanz installiert und über die GUI eingerichtet. Import und Sensoren wurden auch in der Testversion über die Oberfläche erprobt; begrenzte Serienfälle zusätzlich mit separaten Prototypen. Eine fertige, produktiv installierbare Integration, eine Mindestversion und ein Veröffentlichungsweg stehen noch aus; insbesondere sind die Regel-GUI und der sichere Austausch einzelner Jahresdateien nicht fertig.
