@@ -21,12 +21,49 @@ class AbfallkalenderCard extends HTMLElement {
     if (!this._rendered || previous !== hass.states[this._config?.entity]) this._render();
   }
 
+  connectedCallback() {
+    this._clock = setInterval(() => {
+      const today = this._today();
+      if (today !== this._lastToday) this._render();
+    }, 60000);
+  }
+
+  disconnectedCallback() {
+    clearInterval(this._clock);
+  }
+
+  _today() {
+    const timeZone = this._hass?.config?.time_zone;
+    try {
+      const parts = new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+      const value = (type) => parts.find((part) => part.type === type).value;
+      return `${value('year')}-${value('month')}-${value('day')}`;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  _dateLabel(value) {
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+    if (!match) return value;
+    const [, year, month, day] = match;
+    const date = new Date(Date.UTC(Number(year), Number(month) - 1, Number(day)));
+    if (date.toISOString().slice(0, 10) !== value) return value;
+    const today = this._today();
+    const tomorrow = today ? new Date(`${today}T00:00:00Z`) : null;
+    if (tomorrow) tomorrow.setUTCDate(tomorrow.getUTCDate() + 1);
+    const prefix = value === today ? 'Heute' : tomorrow && value === tomorrow.toISOString().slice(0, 10)
+      ? 'Morgen' : new Intl.DateTimeFormat('de-DE', { weekday: 'long', timeZone: 'UTC' }).format(date);
+    return `${prefix}, ${day}.${month}.${year}`;
+  }
+
   getCardSize() { return 3; }
   getGridOptions() { return { columns: 6, min_columns: 3, rows: 'auto' }; }
 
   _render() {
     if (!this._config || !this._hass) return;
     this._rendered = true;
+    this._lastToday = this._today();
     this.replaceChildren();
     const card = document.createElement('ha-card');
     const style = document.createElement('style');
@@ -52,11 +89,12 @@ class AbfallkalenderCard extends HTMLElement {
       message.textContent = !this._config.entity ? 'Bitte den Gesamtsensor auswählen.' : 'Keine sichere Aussage möglich. Bitte Kalenderdaten prüfen.';
       body.append(message);
     } else {
-      const date = document.createElement('div');
-      date.className = 'date';
-      const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(state.state);
-      date.textContent = match ? `${match[3]}.${match[2]}.${match[1]}` : state.state;
-      body.append(date);
+      if (this._config.show_date !== false) {
+        const date = document.createElement('div');
+        date.className = 'date';
+        date.textContent = this._dateLabel(state.state);
+        body.append(date);
+      }
       const items = document.createElement('div');
       items.className = 'items';
       const pickups = Array.isArray(state.attributes.abholungen) ? state.attributes.abholungen : [];
@@ -67,17 +105,20 @@ class AbfallkalenderCard extends HTMLElement {
         body.append(message);
       }
       for (const pickup of pickups) {
+        if (this._config.show_image === false && this._config.show_name === false) break;
         const item = document.createElement('div');
         item.className = 'item';
-        if (typeof pickup.bild === 'string' && /^\/abfallkalender\/graphics\/small_[a-z_]+\.png$/.test(pickup.bild)) {
+        if (this._config.show_image !== false && typeof pickup.bild === 'string' && /^\/abfallkalender\/graphics\/small_[a-z_]+\.png$/.test(pickup.bild)) {
           const image = document.createElement('img');
           image.src = pickup.bild;
           image.alt = '';
           item.append(image);
         }
-        const name = document.createElement('span');
-        name.textContent = pickup.name || 'Tonne';
-        item.append(name);
+        if (this._config.show_name !== false) {
+          const name = document.createElement('span');
+          name.textContent = pickup.name || 'Tonne';
+          item.append(name);
+        }
         items.append(item);
       }
       body.append(items);
@@ -96,6 +137,7 @@ class AbfallkalenderCardEditor extends HTMLElement {
     if (this._picker) {
       this._picker.hass = this._hass;
       this._picker.value = this._config.entity || '';
+      for (const [key, input] of Object.entries(this._switches)) input.checked = this._config[key] !== false;
       return;
     }
     const label = document.createElement('label');
@@ -112,6 +154,21 @@ class AbfallkalenderCardEditor extends HTMLElement {
     });
     this._picker = picker;
     this.append(label, picker);
+    this._switches = {};
+    for (const [key, text] of [['show_date', 'Datum anzeigen'], ['show_image', 'Grafik anzeigen'], ['show_name', 'Name anzeigen']]) {
+      const option = document.createElement('label');
+      option.style.display = 'block';
+      const input = document.createElement('input');
+      input.type = 'checkbox';
+      input.checked = this._config[key] !== false;
+      input.addEventListener('change', () => {
+        this._config = { ...this._config, [key]: input.checked };
+        this.dispatchEvent(new CustomEvent('config-changed', { detail: { config: this._config }, bubbles: true, composed: true }));
+      });
+      this._switches[key] = input;
+      option.append(input, document.createTextNode(` ${text}`));
+      this.append(option);
+    }
   }
 }
 

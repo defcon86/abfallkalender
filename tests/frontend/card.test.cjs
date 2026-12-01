@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 class Element {
-  constructor(tag = '') { this.tag = tag; this.children = []; this.textContent = ''; this.listeners = {}; }
+  constructor(tag = '') { this.tag = tag; this.children = []; this.textContent = ''; this.listeners = {}; this.style = {}; }
   append(...children) { this.children.push(...children); }
   replaceChildren(...children) { this.children = children; }
   addEventListener(name, fn) { this.listeners[name] = fn; }
@@ -14,7 +14,7 @@ class Element {
 const registry = new Map();
 const context = {
   HTMLElement: Element,
-  document: { createElement: (tag) => new Element(tag) },
+  document: { createElement: (tag) => new Element(tag), createTextNode: (text) => { const el = new Element(); el.textContent = text; return el; } },
   customElements: { define: (name, value) => registry.set(name, value) },
   window: {},
   CustomEvent: class { constructor(type, options) { this.type = type; this.detail = options.detail; } },
@@ -35,7 +35,7 @@ test('shows every next pickup, associated image and German date safely', () => {
     { name: 'Papier', bild: null },
   ] } });
   const elements = flatten(card);
-  assert.ok(elements.some((e) => e.textContent === '03.12.2026'));
+  assert.ok(elements.some((e) => e.textContent === 'Donnerstag, 03.12.2026' || e.textContent === 'Morgen, 03.12.2026' || e.textContent === 'Heute, 03.12.2026'));
   assert.ok(elements.some((e) => e.textContent === '<Bio>'));
   assert.ok(elements.some((e) => e.textContent === 'Papier'));
   assert.equal(elements.filter((e) => e.tag === 'img').length, 1);
@@ -56,4 +56,38 @@ test('editor emits entity selection and preserves other options', () => {
   assert.equal(editor.event.type, 'config-changed');
   assert.equal(editor.event.detail.config.entity, 'sensor.next');
   assert.equal(editor.event.detail.config.title, 'Test');
+});
+
+test('formats today, tomorrow and weekdays across year boundaries', () => {
+  const card = new Card();
+  card._today = () => '2026-12-31';
+  assert.equal(card._dateLabel('2026-12-31'), 'Heute, 31.12.2026');
+  assert.equal(card._dateLabel('2027-01-01'), 'Morgen, 01.01.2027');
+  assert.equal(card._dateLabel('2027-01-02'), 'Samstag, 02.01.2027');
+});
+
+test('visibility settings hide the selected parts independently', () => {
+  const card = makeCard({ state: '2026-12-03', attributes: { abholungen: [
+    { name: 'Bio', bild: '/abfallkalender/graphics/small_brown.png' },
+  ] } });
+  card.setConfig({ entity: 'sensor.next', show_date: false, show_image: false, show_name: false });
+  const elements = flatten(card);
+  assert.ok(!elements.some((e) => e.className === 'date'));
+  assert.ok(!elements.some((e) => e.textContent === 'Bio'));
+  assert.equal(elements.filter((e) => e.tag === 'img').length, 0);
+  card.setConfig({ entity: 'sensor.next', show_date: true, show_image: true, show_name: true });
+  assert.ok(flatten(card).some((e) => e.textContent === 'Bio'));
+  assert.equal(flatten(card).filter((e) => e.tag === 'img').length, 1);
+});
+
+test('editor persists visibility choices without losing entity', () => {
+  const editor = new Editor();
+  editor.setConfig({ entity: 'sensor.next' });
+  editor.hass = { states: {} };
+  const checkbox = flatten(editor).find((e) => e.type === 'checkbox');
+  assert.equal(checkbox.checked, true);
+  checkbox.checked = false;
+  checkbox.listeners.change();
+  assert.equal(editor.event.detail.config.show_date, false);
+  assert.equal(editor.event.detail.config.entity, 'sensor.next');
 });

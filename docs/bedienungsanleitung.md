@@ -75,6 +75,8 @@ Vor der ersten Verwendung muss ein Administrator die Kartenressource einmalig re
 
 Anschließend lässt sich die Karte ohne YAML hinzufügen: Dashboard bearbeiten, **Karte hinzufügen** wählen und nach **Abfallkalender – nächste Abholung** suchen. Wähle im Karteneditor den Sensor **Nächste Abholung gesamt** des gewünschten Kalenders aus und speichere die Karte. Eine automatische Vorauswahl ist möglich, wenn der Sensor bereits einen bekannten Termin hat. Die Tonnengrafiken werden wie im Abschnitt [Tonnengrafik zuordnen](#tonnengrafik-zuordnen) festgelegt. Eine Tonne ohne Grafik erscheint mit ihrem Namen.
 
+Im Karteneditor kannst du **Datum anzeigen**, **Grafik anzeigen** und **Name anzeigen** unabhängig voneinander ein- oder ausschalten. Standardmäßig sind alle drei sichtbar. Das Datum erscheint beispielsweise als **Heute, 01.12.2026**, **Morgen, 02.12.2026** oder bei späteren Terminen als **Donnerstag, 03.12.2026**. Maßgeblich ist die in Home Assistant eingestellte Zeitzone. Hinweise zu unbekannten Terminen bleiben auch bei ausgeblendetem Datum sichtbar.
+
 Bei unklarer oder nicht verfügbarer Kalenderabdeckung zeigt die Karte einen Hinweis. Die Testversion wurde für Home Assistant Container 2026.11.3 entwickelt; die Anzeige im Dashboard-Editor muss noch praktisch geprüft werden. Bei einem YAML-verwalteten Dashboard werden Ressourcen stattdessen in dessen YAML-Konfiguration eingetragen.
 
 ### Einfache Karten ohne Vorlage
