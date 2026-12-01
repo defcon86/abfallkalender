@@ -1,0 +1,17 @@
+{
+  "title": "Abfallkalender Serien-Test",
+  "config": {
+    "step": {
+      "user": {"description": "Experiment: ICS-Datei auswählen. Ganztägige Serien werden in einem begrenzten Zeitfenster ausgewertet.", "data": {"file": "ICS-Datei"}},
+      "preview": {"description": "Im Zeitfenster wurden {count} Termine erkannt. Erst die Bestätigung speichert die Datei dauerhaft."}
+    },
+    "error": {"invalid_file": "Die Datei ist ungültig oder enthält nicht unterstützte Termine oder Serien.", "save_failed": "Die Datei konnte nicht gespeichert werden oder widerspricht einem vorhandenen Kalender."}
+  },
+  "options": {
+    "step": {
+      "user": {"description": "Eine weitere ICS-Datei hinzufügen. Bereits gespeicherte Dateien bleiben erhalten.", "data": {"file": "ICS-Datei"}},
+      "preview": {"description": "Im Zeitfenster wurden {count} Termine erkannt. Erst die Bestätigung speichert die Datei zusätzlich."}
+    },
+    "error": {"invalid_file": "Die Datei ist ungültig oder enthält nicht unterstützte Termine oder Serien.", "save_failed": "Die Datei konnte nicht gespeichert werden oder widerspricht einem vorhandenen Kalender."}
+  }
+}

@@ -75,3 +75,20 @@ docker exec -i abfallkalender-ha sh -c 'PYTHONPATH=/tmp/abfall_rolling_probe pyt
 Das Testverzeichnis `/tmp/abfall_rolling_probe` im Container nach dem Test entfernen. Die Tests prüfen die Neuberechnung bei simuliertem Tageswechsel, die Registrierung des täglichen Callbacks und dass ein `CoordinatorEntity` nach fehlgeschlagenem Einlesen `unavailable` meldet. Der Home-Assistant-Coordinator behält intern den letzten Datenschnappschuss bis zur nächsten erfolgreichen Aktualisierung; die Entität darf ihn bei fehlerhafter Aktualisierung nicht als verfügbar anzeigen. Ein echter zeitgesteuerter Tageswechsel und Sensoraktualisierung mit dem Coordinator bleiben offen.
 
 Die zugehörigen experimentellen Sensoren unter `experiments/rolling_probe/sensors.py` wurden isoliert für gültige Daten, Konflikte, ein leeres Fenster und beschädigte Dateien geprüft. Vor der ersten Berechnung, bei einem veralteten Fenster oder nach einem Fehler melden sie sich als nicht verfügbar; ein erfolgreich berechnetes Fenster ohne Treffer ergibt `unknown`. Sie sind noch nicht in Home Assistant installiert.
+
+### Isolierte Home-Assistant-Integration für Serien
+
+Der separate experimentelle Prototyp `Abfallkalender Serien-Test` ist in der Testinstanz installiert. Er nutzt eine eingebettete Momentaufnahme des Fensterkerns; vor Änderungen muss diese mit `waste_collection_core` abgeglichen werden. Über den Config Flow können unterstützte ICS-Dateien nach Bestätigung atomar in einen eigenen Eintrag importiert werden. Weitere Dateien werden vor dem Speichern in einem privaten temporären Verzeichnis zusammen mit dem bisherigen Stand geprüft. Der Prototyp verwendet ein rollierendes Fenster von 730 Kalendertagen, gruppiert dessen Termine automatisch nach normalisiertem Titel und aktualisiert im Test die Datums- und Tagessensoren täglich. Eine Regel-GUI, Austausch einzelner Dateien und echte Geräte fehlen. Zeitgebundene Serien und Bereichsausnahmen wie `THISANDFUTURE` werden abgelehnt; das Experiment ist nicht für produktiven Einsatz freigegeben.
+
+Die Integrationstests verwenden ausschließlich synthetische Dateien, simulierte Flows und eine temporäre HA-Konfiguration. Der Test eines tatsächlichen Tageswechsels und der praktische GUI-Ablauf stehen noch aus. Wenn im gesamten aktuellen Fenster keine Termine vorhanden sind, werden keine Sensoren für darin nicht erkannte Titel angelegt; dies bedeutet nicht, dass außerhalb des Fensters keine Termine existieren. Wird das Fenster oder die Datei ungültig, sind vorhandene Sensoren nicht verfügbar. Ein Absturz nach Dateischreiben und vor Anlegen des Config Entry kann ein verwaistes Verzeichnis hinterlassen.
+
+Für einen wiederholbaren Test in der Testinstanz:
+
+```sh
+docker exec abfallkalender-ha mkdir -p /tmp/series_probe_test/custom_components
+docker cp experiments/series_probe/custom_components/abfall_series_probe abfallkalender-ha:/tmp/series_probe_test/custom_components/
+docker cp experiments/series_probe/fixtures/serie.ics abfallkalender-ha:/tmp/series_probe_test/serie.ics
+docker exec -i abfallkalender-ha sh -c 'PYTHONPATH=/tmp/series_probe_test python3 -' < experiments/series_probe/tests/test_series_ha.py
+```
+
+Das Testverzeichnis `/tmp/series_probe_test` im Container anschließend entfernen. Der Fehler bei der absichtlich beschädigten Datei ist Teil des Tests.
