@@ -110,3 +110,7 @@ Die Dateien enthalten 100 ganztägige Einzelereignisse mit exklusivem Folgetag a
 2. Serienprüfung und rollierende tägliche Aktualisierung zunächst isoliert in Home Assistant erproben, ohne bestehende Testkalender zu verändern. Erst danach sicheren Import und Austausch einzelner Jahresdateien integrieren.
 3. GUI für Abfallarten und Regeln einschließlich Konfliktvorschau sowie stabile Geräte und Sensoren entwickeln; danach Neustart-, Tageswechsel- und Backup-Tests für diese Konfiguration wiederholen.
 4. Installations- und Updateverfahren, Mindestkompatibilität, CI und Veröffentlichung erst anhand einer vollständigen Integration festlegen.
+
+Ein isolierter HA-Coordinator-Prototyp berechnet das Serienfenster im Executor neu. Synthetische Tests prüfen den simulierten Tageswechsel und die Nichtverfügbarkeit einer Coordinator-Entität bei fehlerhaften Daten. Der Prototyp ist nicht installiert; ein echter geplanter Tageswechsel und die Integration mit Sensoren stehen noch aus. Details: [Entwicklung](entwicklung.md).
+
+Ein isolierter HA-Coordinator-Prototyp berechnet das Serienfenster im Executor neu. Synthetische Tests prüfen den simulierten Tageswechsel und die Nichtverfügbarkeit einer Coordinator-Entität bei fehlerhaften Daten. Der Prototyp ist nicht installiert; ein echter geplanter Tageswechsel und die Integration mit Sensoren stehen noch aus. Details: [Entwicklung](entwicklung.md).

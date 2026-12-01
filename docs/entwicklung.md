@@ -59,3 +59,29 @@ Die Tests verwenden synthetische Dateien und temporäre Verzeichnisse; Upload un
 Die Bibliotheksversuche für Serien, einschließlich einer bekannten RDATE-Abweichung, sind unter [Wiederholungen](wiederholungen.md) dokumentiert. Sie ändern die im Kern weiterhin geltende Ablehnung wiederkehrender Termine nicht.
 
 Der isolierte Wiederholungsexperiment-Kern wird mit den regulären `pytest`-Tests geprüft. Er ist nicht an den Import oder an Home Assistant angeschlossen; Details und Einschränkungen stehen in [Wiederholungen](wiederholungen.md).
+
+### Isolierter Coordinator für rollierende Fenster
+
+Ein Coordinator-Prototyp unter `experiments/rolling_probe/` verbindet die experimentelle Fensterabfrage mit Home Assistants `DataUpdateCoordinator`. Er ist nicht installiert und nicht in der laufenden Testintegration registriert. Der Test verwendet nur synthetische Dateien, eine temporäre HA-Konfiguration und simulierte Zeit:
+
+```sh
+docker exec abfallkalender-ha mkdir -p /tmp/abfall_rolling_probe/rolling_probe
+docker cp waste_collection_core abfallkalender-ha:/tmp/abfall_rolling_probe/
+docker cp experiments/rolling_probe/coordinator.py abfallkalender-ha:/tmp/abfall_rolling_probe/rolling_probe/coordinator.py
+docker exec -i abfallkalender-ha sh -c 'PYTHONPATH=/tmp/abfall_rolling_probe python3 -' < experiments/rolling_probe/test_coordinator_ha.py
+```
+
+Das Testverzeichnis `/tmp/abfall_rolling_probe` im Container nach dem Test entfernen. Die Tests prüfen die Neuberechnung bei simuliertem Tageswechsel, die Registrierung des täglichen Callbacks und dass ein `CoordinatorEntity` nach fehlgeschlagenem Einlesen `unavailable` meldet. Der Home-Assistant-Coordinator behält intern den letzten Datenschnappschuss bis zur nächsten erfolgreichen Aktualisierung; die Entität darf ihn bei fehlerhafter Aktualisierung nicht als verfügbar anzeigen. Ein echter zeitgesteuerter Tageswechsel und Sensorplattform-Aktualisierung mit dem Coordinator bleiben offen.
+
+### Isolierter Coordinator für rollierende Fenster
+
+Ein Coordinator-Prototyp unter `experiments/rolling_probe/` verbindet die experimentelle Fensterabfrage mit Home Assistants `DataUpdateCoordinator`. Er ist nicht in der laufenden Testintegration registriert. Der Test verwendet nur synthetische Dateien, eine temporäre HA-Konfiguration und simulierte Zeit:
+
+```sh
+docker exec abfallkalender-ha mkdir -p /tmp/abfall_rolling_probe/rolling_probe
+docker cp waste_collection_core abfallkalender-ha:/tmp/abfall_rolling_probe/
+docker cp experiments/rolling_probe/coordinator.py abfallkalender-ha:/tmp/abfall_rolling_probe/rolling_probe/coordinator.py
+docker exec -i abfallkalender-ha sh -c 'PYTHONPATH=/tmp/abfall_rolling_probe python3 -' < experiments/rolling_probe/test_coordinator_ha.py
+```
+
+Das Testverzeichnis `/tmp/abfall_rolling_probe` im Container nach dem Test entfernen. Die Tests prüfen die Neuberechnung bei simuliertem Tageswechsel, die Registrierung des täglichen Callbacks und dass ein `CoordinatorEntity` nach fehlgeschlagenem Einlesen `unavailable` meldet. Der Home-Assistant-Coordinator behält intern den letzten Datenschnappschuss bis zur nächsten erfolgreichen Aktualisierung; die Entität darf ihn bei fehlerhafter Aktualisierung nicht als verfügbar anzeigen. Ein echter zeitgesteuerter Tageswechsel und Sensoraktualisierung mit dem Coordinator bleiben offen.
