@@ -21,6 +21,7 @@ def event(uid, day, extra=""):
 
 class Hass:
     def __init__(self, base):
+        self.data = {}
         self.config = SimpleNamespace(time_zone="Europe/Berlin", path=lambda *parts: str(Path(base).joinpath(*parts)))
 
     async def async_add_executor_job(self, func, *args):
@@ -89,6 +90,22 @@ class FlowTests(IsolatedAsyncioTestCase):
             result = await options.async_step_preview({})
         self.assertIn("revision", result["data"])
         self.assertEqual(len(self.store().all_pickups()), 2)
+
+    async def test_parallel_conflicting_saves_are_serialized(self):
+        import asyncio
+        second = StorageFlow()
+        second.hass = self.flow.hass
+        second.storage_id = self.flow.storage_id
+        second.async_show_form = Mock(side_effect=lambda **kw: kw)
+        second.async_create_entry = Mock(side_effect=lambda **kw: kw)
+        await self.submit(event("one", "20270101"))
+        with patch(f"{MODULE}.process_uploaded_file", self.fake_upload):
+            self.upload.write_bytes(event("one", "20270102"))
+            await second.async_step_user({"file": "upload"})
+        outcomes = await asyncio.gather(self.flow.async_step_preview({}), second.async_step_preview({}))
+        self.assertEqual(sum(result.get("errors", {}).get("base") == "save_failed" for result in outcomes), 1)
+        self.assertEqual(len(self.store().files()), 1)
+        self.assertEqual(len(self.store().all_pickups()), 1)
 
     async def test_conflict_keeps_previous_data(self):
         await self.submit(event("one", "20270101"))

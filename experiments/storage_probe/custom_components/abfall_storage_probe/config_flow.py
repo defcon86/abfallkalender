@@ -1,5 +1,6 @@
 """Test confirmed, persistent imports with independent calendar files."""
 
+import asyncio
 from typing import Any
 from uuid import uuid4
 from zoneinfo import ZoneInfo
@@ -49,7 +50,10 @@ class UploadSteps:
         errors = {}
         if user_input is not None:
             try:
-                await self.hass.async_add_executor_job(save_candidate, self.hass, self.storage_id, self.candidate, self.hass.config.time_zone)
+                locks = self.hass.data.setdefault(DOMAIN, {})
+                lock = locks.setdefault(self.storage_id, asyncio.Lock())
+                async with lock:
+                    await self.hass.async_add_executor_job(save_candidate, self.hass, self.storage_id, self.candidate, self.hass.config.time_zone)
             except (ValueError, OSError):
                 errors["base"] = "save_failed"
             else:
