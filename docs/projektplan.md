@@ -102,3 +102,5 @@ Die Dateien enthalten 100 ganztägige Einzelereignisse mit exklusivem Folgetag a
 Ein experimenteller, separat testbarer Kern für Einzelereignisse und Regelzuordnung ist vorhanden. Beide bereitgestellten Jahresdateien wurden lokal erfolgreich eingelesen. Wiederholungen werden noch abgelehnt; Upload-Spike, mehrere Dateien pro Eintrag, vollständige ICS-Unterstützung und Home-Assistant-Integration stehen aus. Details und Testbefehle: [Entwicklung](entwicklung.md).
 
 Der Upload-Spike wurde auf Home Assistant 2026.11.3 mit einer isolierten Testintegration begonnen: Zwei GUI-Uploads funktionierten, eine beschädigte Datei wurde nach Nutzerrückmeldung abgelehnt. Details und noch offene Prüfungen: [Upload-Vorprüfung](upload-spike.md). Der Prototyp speichert nur die Ereignisanzahl und ersetzt nicht den produktiven Import.
+
+Nach Nutzertest funktionieren im Upload-Prototyp auch die Neukonfiguration mit einer anderen ICS-Datei und der Abbruch in der Vorschau. Persistenz, Backup und produktive Dateiübernahme bleiben zu prüfen; der Prototyp speichert keine Kalenderdatei.
