@@ -72,7 +72,7 @@ docker exec -i abfallkalender-ha sh -c 'cd /tmp/abfall_integration_test && PYTHO
 
 Die acht Dateiverwaltungstests prüfen mit synthetischen Dateien insbesondere atomaren Austausch, Konflikte, Abbruch vor Bestätigung, parallele Änderungen, Entfernen, Schutz der letzten Datei und die Neuberechnung. Die Kopie unter `/tmp/abfall_integration_test` anschließend entfernen. Eine Fehlermeldung zu absichtlich beschädigten Kalenderdaten ist Teil des Tests.
 
-Für eine abschließende GUI-Prüfung liegen zwei synthetische Dateien unter `experiments/integration_test/fixtures/`: `dateiverwaltung-alt.ics` enthält einen Termin am 08.09.2027, `dateiverwaltung-neu.ics` denselben Termin am 15.09.2027. Die erste Datei hinzufügen, anhand des Datums auswählen und durch die zweite ersetzen; anschließend die Testdatei anhand des neuen Datums entfernen. Die produktiven Jahresdateien nicht auswählen. Die Grafikauswahl vorhandener Titel soll erhalten bleiben.
+Für die GUI-Prüfung liegen zwei synthetische Dateien unter `experiments/integration_test/fixtures/`: `dateiverwaltung-alt.ics` enthält einen Termin am 08.09.2027, `dateiverwaltung-neu.ics` denselben Termin am 15.09.2027. Der Nutzer meldete den manuellen Ablauf auf der Testinstanz als erfolgreich: Testdatei hinzufügen, auswählen und ersetzen sowie die ersetzte Testdatei entfernen. Die Tests verwenden keine produktiven Jahresdateien.
 
 ## Kalenderweite Übersicht
 
