@@ -97,50 +97,16 @@ Die Dateien enthalten 100 ganztägige Einzelereignisse mit exklusivem Folgetag a
 4. **Datenschutz und Metadaten:** Ort, Beschreibung, URL und UID zunächst nicht in Sensorattribute, Logs oder Diagnoseexporte übernehmen; der Titel ist nur für die Zuordnung und gegebenenfalls das dokumentierte Sensorattribut nötig. Eine spätere Anzeige von Ort oder Hinweisen muss bewusst konfigurierbar und datensparsam sein.
 5. **Weiterhin fehlende Testfälle:** Synthetische Serien, Ausnahmen, verschobene/abgesagte Instanzen, weitere zeitbehaftete Ereignisse und Zeitzonen, Mehrfachbelegungen und Überlappungen ergänzen. Die Beispieldateien allein können diese Abnahmekriterien nicht verifizieren.
 
-## Entwicklungsstand
+## Entwicklungsstand (1. Dezember 2026)
 
-Ein experimenteller, separat testbarer Kern für Einzelereignisse und Regelzuordnung ist vorhanden. Beide bereitgestellten Jahresdateien wurden lokal erfolgreich eingelesen. Wiederholungen werden noch abgelehnt; Upload-Spike, mehrere Dateien pro Eintrag, vollständige ICS-Unterstützung und Home-Assistant-Integration stehen aus. Details und Testbefehle: [Entwicklung](entwicklung.md).
+- **Home-Assistant-Testinstanz:** `2026.11.3` läuft getrennt und verwendet den Speicherprototyp. Upload und Options-Flow, Abbruch, ein weiterer Import sowie Neustart und Entfernen wurden praktisch geprüft. Nach Entfernung eines Eintrags blieben der andere und seine Dateien erhalten. Der native Backup-/Restore-Dialog wurde mit dem vom Nutzer erstellten Backup in einer isolierten Instanz geprüft; zwei ICS-Dateien, 102 Termine und die neu aufgezeichneten Sensorwerte waren vorhanden. Die isolierte Restore-Umgebung wurde entfernt. Einzelheiten im [Upload-Testprotokoll](upload-spike.md).
+- **Absensoren:** Der Prototyp erzeugt je erkanntem Titel versuchsweise Datums- und Tageszähler. Die fünf nächsten Abholungen stimmen am 1. Dezember 2026 mit den zwei Originalkalendern überein. Konfigurierbare Regeln, Gerätezuordnung und produktive Sensoren fehlen; ein tatsächlich abgewarteter Tageswechsel ist offen.
+- **Serien:** Der experimentelle Kern kann begrenzte Fenster ganztägiger Einzel- und Serientermine einschließlich ausgewählter Einzelverschiebungen und Absagen aus mehreren Dateien auswerten. Er behandelt unterschiedliche Definitionen derselben UID als Konflikt und meldet unsichere Formen. Ein separater Planungsschnappschuss wertet konfigurierbare Regeln innerhalb des Fensters aus und meldet Konflikte sowie nicht zugeordnete Termine. Er gibt bei Konflikten keine möglicherweise irreführende nächste Abholung für betroffene Müllarten aus. Diese Funktionen sind noch nicht im laufenden Import oder in Home Assistant aktiviert. Zeitgebundene Serien, `THISANDFUTURE`, langfristige Aktualisierung und ein handhabbares Modell für aktualisierte Exporte bleiben offen. Details: [Wiederholungen](wiederholungen.md).
+- **Qualität:** Die automatisierten Kern- und Home-Assistant-Prototyptests stehen in den [Entwicklungshinweisen](entwicklung.md). Sie verwenden synthetische Daten und teilweise simulierte HA-Abläufe. Der Prototyp ist keine veröffentlichungsfertige Integration.
 
-Der Upload-Spike wurde auf Home Assistant 2026.11.3 mit einer isolierten Testintegration begonnen: Zwei GUI-Uploads funktionierten, eine beschädigte Datei wurde nach Nutzerrückmeldung abgelehnt. Details und noch offene Prüfungen: [Upload-Vorprüfung](upload-spike.md). Der Prototyp speichert nur die Ereignisanzahl und ersetzt nicht den produktiven Import.
+## Nächste Schritte
 
-Nach Nutzertest funktionieren im Upload-Prototyp auch die Neukonfiguration mit einer anderen ICS-Datei und der Abbruch in der Vorschau. Persistenz, Backup und produktive Dateiübernahme bleiben zu prüfen; der Prototyp speichert keine Kalenderdatei.
-
-Ein experimenteller Speicherkern kann mehrere Jahresdateien getrennt halten und nach expliziter Bestätigung atomar ersetzen. Identische UIDs werden zusammengeführt, widersprüchliche UID-Inhalte abgelehnt. Er ist noch nicht in Home Assistant eingebunden; Serialisierung gleichzeitiger Änderungen, Datenschutz/Berechtigungen, Entfernen und Backup/Wiederherstellung müssen bei der Integration überprüft werden. Wiederholungen bleiben weiterhin nicht unterstützt.
-
-Ein separater Home-Assistant-Speicherprototyp ist in der Testinstanz installiert und technisch mit synthetischen Daten geprüft. Bestätigter GUI-Import, zusätzlicher Import, Neustart, Entfernen und Backup sind noch nicht vollständig getestet; er ist keine produktive Integration. Siehe [Upload-Vorprüfung](upload-spike.md).
-
-Für den Speicherprototyp wurden Einrichtung und Hinzufügen einer zweiten Datei vom Nutzer über die GUI bestätigt; zwei Dateien liegen im eintragsspezifischen Speicher. Neustart, Entfernen und Backup/Wiederherstellung bleiben zu prüfen.
-
-Beim Speicherprototyp blieb ein bestehender Eintrag laut Nutzertest nach einem HA-Neustart sichtbar; ein weiterer ICS-Upload gelang. Die Dateien waren danach auf dem Datenträger vorhanden. Das fachliche erneute Einlesen aller Bestandsdateien nach Neustart sowie Backup/Wiederherstellung und Entfernen sind weiterhin offen.
-
-Die gespeicherten Testkalender wurden nach Neustart erfolgreich eingelesen (102 beziehungsweise 12 eindeutige Termine). Der Speicherprototyp lädt nun beim Start und bietet je Eintrag einen Diagnosesensor für die Anzahl. Das Aktualisieren dieses Sensors nach weiterem Upload, Entfernen und Backup/Wiederherstellung bleiben praktisch zu prüfen.
-
-Die Aktualisierung des Diagnosesensors nach einem weiteren Import ist laut Nutzertest bestätigt: Der Zähler stieg auf 13. Entfernen eines Eintrags und Backup/Wiederherstellung sind weiterhin offen.
-
-Das Entfernen eines Speicherprototyp-Eintrags wurde getestet: Sein Verzeichnis wurde entfernt, der andere Eintrag und seine zwei ICS-Dateien blieben erhalten. Backup und Wiederherstellung sind noch nicht geprüft.
-
-Eine isolierte TAR-Sicherung und Wiederherstellung der beiden Kalenderdateien lieferte dieselben 102 Termine. Das ist noch kein Test der Home-Assistant-Backup-/Restore-Funktion einschließlich Config Entries und Entitäten. Die Löschfunktion wurde zusätzlich isoliert mit zwei synthetischen Einträgen geprüft.
-
-Der Speicherprototyp zeigt jetzt je normalisiertem Ereignistitel versuchsweise einen Datums- und einen Tage-bis-Sensor. Erste Zustände wurden anhand der Testdateien geprüft. Konfigurierbare Regeln, Gerätezuordnung und vollständige Behandlung wiederkehrender Termine bleiben offen; der Prototyp ist keine fertige Integration.
-
-Für die experimentellen HA-Sensoren gibt es automatisierte Tests in der Testcontainer-Pythonumgebung: Tagesgrenzen, Jahreswechsel, Sommerzeit als Kalenderdifferenz sowie Registrierung und Aufruf des Mitternachts-Callbacks. Ein echter abgewarteter Tageswechsel bleibt als Integrationstest offen.
-
-Der Speicher- und Uploadprototyp ist zusätzlich mit synthetischen Flow- und Lebenszyklustests gegen die HA-Pythonumgebung geprüft. Das native HA-Backup und dessen Wiederherstellung in einer separaten Instanz bleiben als nächster manueller Prüfpunkt offen; Details im [Testprotokoll](upload-spike.md).
-
-Ein verschlüsseltes natives Home-Assistant-Backup wurde mit SecureTar isoliert entpackt und daraus eine netzwerkisolierte Prüfinstanz gestartet. Config Entry, zwei Kalenderdateien, 102 Termine und die Abholsensoren waren vorhanden. Prüfinstanz und extrahierte Kopie wurden entfernt. Der Home-Assistant-Restore-Dialog selbst wurde dabei nicht getestet; siehe [Testprotokoll](upload-spike.md).
-
-Die in Home Assistant 2026.11.3 vorhandene Bibliothek `ical` wurde mit synthetischen Serien getestet. RRULE/EXDATE, eine verschobene und eine abgesagte Instanz sowie ein Sommerzeitwechsel funktionierten in den Beispielen; ein RDATE-Fall lässt DTSTART in der Timeline aus und ist als erwarteter Fehlschlag dokumentiert. Details: [Wiederholungen](wiederholungen.md). Eine produktive Serienunterstützung bleibt offen.
-
-Weitere Bibliothekstests zeigen für `ical==14.3.1` eine Einschränkung bei `RANGE=THISANDFUTURE`; außerdem wurde eine mögliche RDATE-Korrektur ausschließlich experimentell getestet. Zwei synthetische Fälle sind als erwartete Fehlschläge markiert. Wiederholungen bleiben im Parser gesperrt; Details und Grenzen stehen in [Wiederholungen](wiederholungen.md).
-
-Eine separate experimentelle Funktion wertet eine begrenzte Teilmenge ganztägiger RRULE-/RDATE-/EXDATE-Serien in einem expliziten Zeitfenster aus. Sie ist noch nicht in den Parser oder die Testintegration eingebunden; Ausnahmen mit RECURRENCE-ID und zeitgebundene Serien bleiben ausgeschlossen. Details und offene Prüfungen: [Wiederholungen](wiederholungen.md).
-
-Eine experimentelle Fensterabfrage verbindet Einzeltermine und die geprüfte Teilmenge ganztägiger Serien, ohne den laufenden Import zu verändern. Die Kerntests laufen auch mit den Abhängigkeitsversionen der HA-Testinstanz. Bestätigte parallele Imports desselben Eintrags werden im Speicherprototyp serialisiert und ein widersprüchlicher Import wird im isolierten Test abgewiesen. Serienausnahmen, rollierende Aktualisierung und produktiver Import bleiben offen.
-
-Der experimentelle Fensterparser verarbeitet außerdem einzelne ganztägige Verschiebungen und Absagen mit RECURRENCE-ID und lehnt nicht unterstützte Bereichsausnahmen ab. Diese Funktion ist noch nicht mit Dateispeicher oder HA-Sensoren verbunden. Ein synthetischer Leistungslauf und Tests mit beiden Bibliotheksversionen sind in der Wiederholungsdokumentation beschrieben.
-
-Ein experimenteller Mehrdatei-Fensterzugriff führt Serieninstanzen über UID und ursprünglichen Serientag zusammen. Unterschiedliche Definitionen derselben UID in verschiedenen Dateien werden vorsorglich abgelehnt; das Update-Modell muss diese Einschränkung später nutzbar auflösen. Der bestehende Home-Assistant-Prototyp verwendet diesen Zugriff noch nicht.
-
-Der experimentelle Serienkern deckt zusätzlich Verschiebungen ab, deren ursprüngliche Instanz im Stamm per EXDATE ausgenommen ist. Unterschiedliche Definitionen derselben UID über mehrere Dateien hinweg werden vorläufig als Konflikt behandelt. Diese Verfahren sind noch nicht im laufenden Home-Assistant-Import aktiv.
-
-Das native Home-Assistant-Backup wurde anschließend durch den Nutzer über den Restore-Dialog in einer isolierten Instanz wiederhergestellt. Der Eintrag, zwei Dateien, 102 Termine und neu aufgezeichnete Sensorwerte wurden erfolgreich geprüft. Die isolierte Restore-Umgebung wurde danach entfernt; die laufende Testinstanz und das Originalbackup blieben erhalten.
+1. Den Fenstermodell-Kern weiter gegen synthetische Serien, Zeitzonen, Fehler und widersprüchliche Exporte testen. Einen abgelaufenen oder unvollständigen Suchhorizont ausdrücklich als solchen melden.
+2. Serienprüfung und rollierende tägliche Aktualisierung zunächst isoliert in Home Assistant erproben, ohne bestehende Testkalender zu verändern. Erst danach sicheren Import und Austausch einzelner Jahresdateien integrieren.
+3. GUI für Abfallarten und Regeln einschließlich Konfliktvorschau sowie stabile Geräte und Sensoren entwickeln; danach Neustart-, Tageswechsel- und Backup-Tests für diese Konfiguration wiederholen.
+4. Installations- und Updateverfahren, Mindestkompatibilität, CI und Veröffentlichung erst anhand einer vollständigen Integration festlegen.
