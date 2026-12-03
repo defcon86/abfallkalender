@@ -36,9 +36,9 @@ Weitere Jahresdateien kannst du hinzufügen. Eine aktualisierte Datei lässt sic
 ## Dokumentation und Rückmeldung
 
 - [Bedienungsanleitung](docs/bedienungsanleitung.md): Installation, Einrichtung, Dashboard, Dateiverwaltung und Fehlerhilfe
-- [Entwicklung und Tests](docs/entwicklung.md)
+- [Entwicklung und Tests](entwicklung/dokumentation/entwicklung.md)
 - [Aufbau der Entwicklungsressourcen](entwicklung/README.md)
-- [Projektplan](docs/projektplan.md) und [Veröffentlichungsstand](docs/veroeffentlichung.md)
+- [Projektplan](entwicklung/dokumentation/projektplan.md) und [Veröffentlichungsstand](entwicklung/dokumentation/veroeffentlichung.md)
 - [Fehler melden oder Vorschläge einreichen](https://github.com/defcon86/abfallkalender/issues), sofern du Zugriff auf das Projekt hast
 
 Kalenderdateien können Adressen oder andere persönliche Daten enthalten. Bitte entferne solche Angaben, bevor du Dateien, Screenshots oder Protokolle weitergibst. Eine Projektlizenz ist noch nicht festgelegt; Rechte für eine Weiterverbreitung sind daher noch zu klären.
