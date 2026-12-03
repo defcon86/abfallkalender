@@ -2,7 +2,7 @@
   "domain": "abfallkalender",
   "name": "Abfallkalender",
   "version": "0.1.0",
-  "documentation": "https://gitlab.com/dc2c/abfallkalender",
+  "documentation": "https://github.com/defcon86/abfallkalender",
   "codeowners": [],
   "config_flow": true,
   "dependencies": ["file_upload"],

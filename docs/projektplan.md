@@ -84,12 +84,12 @@ Die folgenden Etappen sind Ziel- und Abnahmekriterien, keine Aussage, dass alle 
 
 ## Erkenntnisse aus den bereitgestellten Kalendern (1. Dezember 2026)
 
-Die Dateien unter `ics-files/` wurden anhand ihrer Struktur und Ereignisse untersucht. Sie sind reale, ortsbezogene Beispieldaten und enthalten Adressen; sie dürfen nicht als anonymisiert gelten. Keine Inhalte daraus ungeprüft in Logs, Diagnoseexporte, Screenshots oder öffentliche Beispiele übernehmen. Synthetische Fixtures ohne Adressen und echte URLs erstellen. Die bereitgestellten Dateien bleiben nur lokal als Arbeitsgrundlage und sind von Git ausgeschlossen.
+Die ursprünglich bereitgestellten Kalenderdateien wurden anhand ihrer Struktur und Ereignisse untersucht. Sie enthielten persönliche Angaben und wurden aus dem Projektordner entfernt. Für Tests und öffentliche Beispiele synthetische Daten ohne Adressen und echte URLs verwenden.
 
 | Datei | Ereignisse | Zeitraum | Erkannte Titel nach Trimmen |
 | --- | ---: | --- | --- |
-| `Kalender-2026.ics` | 8 | 02.12.–30.12.2026 | Biotonne 3, Papiertonne 1, Restmuell 2, Gelbe Tonne 2 |
-| `Kalender-2027.ics` | 94 | 02.01.–31.12.2027 | Biotonne 26, Papiertonne 14, Restmuell 26, Problemstoffe 2, Gelbe Tonne 26 |
+| Kalender 2026 | 8 | 02.12.–30.12.2026 | Biotonne 3, Papiertonne 1, Restmuell 2, Gelbe Tonne 2 |
+| Kalender 2027 | 94 | 02.01.–31.12.2027 | Biotonne 26, Papiertonne 14, Restmuell 26, Problemstoffe 2, Gelbe Tonne 26 |
 
 Die Dateien enthalten 100 ganztägige Einzelereignisse mit exklusivem Folgetag als `DTEND` und zwei zeitgebundene Problemstofftermine mit `TZID=Europe/Berlin` (17.06.2027, 11:30–14:00 Uhr; 16.11.2027, 15:30–18:30 Uhr). Die Ereignisse sind nicht chronologisch sortiert. Alle Titel haben ein nachgestelltes Leerzeichen, alle Ereignisse sind als `CONFIRMED` markiert und die UIDs sind innerhalb der jeweiligen Datei eindeutig. Es gibt keine mehrfach belegten Abholtage innerhalb einer Datei. `Europe/Berlin` ist als `VTIMEZONE` mit jährlichen Sommer-/Winterzeitregeln beschrieben; diese `RRULE`s gehören zur Zeitzone, nicht zu Abholterminen. Es gibt in den Ereignissen keine RRULE, RDATE, EXDATE oder RECURRENCE-ID. Beide Dateien enthalten Ort, Beschreibung und URL; 2027 variieren Ort und Beschreibung. Dateiweite Refresh-Hinweise sind vorhanden, begründen aber keine automatische URL-Abfrage. Diese zwei Exporte belegen weder das Verhalten anderer Gemeinden noch die Stabilität von UIDs über neue Exporte hinweg.
 

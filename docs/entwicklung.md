@@ -52,7 +52,7 @@ docker exec -i abfallkalender-ha sh -c 'cd /tmp/series_probe_test && PYTHONPATH=
 
 Bei einem absichtlich beschädigten Kalender geben Tests des Coordinators eine erwartete Fehlermeldung aus. Ein erfolgreich berechnetes Fenster ohne Treffer ergibt `unknown`; bei Fehlern oder veraltetem Fenster sind die betreffenden experimentellen Sensoren nicht verfügbar. Die simulierten Tests ersetzen keine praktische Wiederherstellung; diese wurde laut Nutzer später erfolgreich geprüft (Rückmeldung vom 3. Dezember 2026).
 
-Die echten Dateien unter `ics-files/` enthalten Adressangaben und sind keine anonymisierten Fixtures. Für Tests und öffentliche Beispiele synthetische Daten verwenden; keine Kalenderinhalte oder Zugangsdaten in Logs, Diagnoseexporte, Issues oder Commits übernehmen.
+Echte Kalenderdateien können Adressangaben enthalten und sind keine anonymisierten Fixtures. Für Tests und öffentliche Beispiele synthetische Daten verwenden; keine Kalenderinhalte oder Zugangsdaten in Logs, Diagnoseexporte, Issues oder Commits übernehmen.
 
 ## Erste Testversion „Abfallkalender“
 

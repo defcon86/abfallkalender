@@ -3,5 +3,4 @@ __pycache__/
 .pytest_cache/
 *.egg-info/
 .local/
-/ics-files/*
-!/ics-files/.gitkeep
+/ics-files/
