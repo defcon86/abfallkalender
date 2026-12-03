@@ -42,7 +42,6 @@ Weitere Jahresdateien kannst du hinzufügen. Eine aktualisierte Datei lässt sic
 - [Bedienungsanleitung](docs/bedienungsanleitung.md): Installation, Einrichtung, Dashboard, Dateiverwaltung und Fehlerhilfe
 - [Fehler melden oder Vorschläge einreichen](https://github.com/defcon86/abfallkalender/issues), sofern du Zugriff auf das Projekt hast
 
-Kalenderdateien können Adressen oder andere persönliche Daten enthalten. Bitte entferne solche Angaben, bevor du Dateien, Screenshots oder Protokolle weitergibst.
 
 ## Lizenz
 
