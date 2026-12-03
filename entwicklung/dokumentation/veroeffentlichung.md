@@ -23,7 +23,7 @@ GitLab wird beim dokumentierten Weg „Aus Link hinzufügen“ nicht als Reposit
 
 ## Offene Entscheidungen
 
-- Welche Lizenz soll für Code und die mit ChatGPT erzeugten Grafiken bei der Weitergabe gelten; sind Rechte Dritter betroffen?
+- Der Projektcode steht unter GPLv3; welche Lizenz soll für die mit ChatGPT erzeugten Grafiken bei der Weitergabe gelten, und sind Rechte Dritter betroffen?
 - Wann und in welchem Umfang wird das private GitHub-Repository öffentlich freigegeben?
 - Welche Home-Assistant-Versionen und Installationsarten werden nach Tests unterstützt?
 - Soll die Dashboard-Karte zunächst weiterhin durch einmalige Ressourcenregistrierung eingebunden werden oder erhält sie einen verlässlich getesteten eigenen Bereitstellungsweg?

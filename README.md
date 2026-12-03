@@ -39,3 +39,7 @@ Weitere Jahresdateien kannst du hinzufügen. Eine aktualisierte Datei lässt sic
 - [Fehler melden oder Vorschläge einreichen](https://github.com/defcon86/abfallkalender/issues), sofern du Zugriff auf das Projekt hast
 
 Kalenderdateien können Adressen oder andere persönliche Daten enthalten. Bitte entferne solche Angaben, bevor du Dateien, Screenshots oder Protokolle weitergibst.
+
+## Lizenz
+
+Der Projektcode steht unter der [GNU General Public License Version 3.0](LICENSE) (GPL-3.0-only). Für Grafiken und Logos ist die Lizenzierung noch nicht festgelegt. Eingebundene Abhängigkeiten unterliegen ihren jeweiligen Lizenzen.
