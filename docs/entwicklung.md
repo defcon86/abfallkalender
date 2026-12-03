@@ -17,37 +17,37 @@ Lokal ist `icalendar==7.3.2` festgelegt; `python-dateutil` ist eine direkte Abh�
 
 `parse_calendar` und `CalendarStore` verarbeiten Einzeltermine und lehnen Serien ab. Der separate Fensterparser und `window_store` können eine begrenzte Teilmenge von Serien und Ausnahmen über mehrere Dateien auswerten; `schedule.build_schedule` verwendet explizite Zuordnungsregeln und weist Konflikte aus. Bei einem Konflikt erhalten betroffene Abfallarten keinen möglicherweise falschen nächsten Termin. Das Zeitfenster und die Anzahl möglicher Dateien, Serien, Ausnahmen und Ergebnisse sind begrenzt; ein leerer Ausschnitt bedeutet nicht, dass außerhalb des Fensters keine Abholung existiert. Details und nicht unterstützte Fälle stehen in [Wiederholungen](wiederholungen.md).
 
-Der Serienprototyp enthält eine Momentaufnahme dieses Kerns unter `experiments/series_probe/custom_components/abfall_series_probe/core/`. Änderungen am eigenständigen Kern müssen vor einem Einsatz ausdrücklich abgeglichen und getestet werden; es gibt keine automatische Synchronisierung.
+Der Serienprototyp enthält eine Momentaufnahme dieses Kerns unter `entwicklung/experiments/series_probe/custom_components/abfall_series_probe/core/`. Änderungen am eigenständigen Kern müssen vor einem Einsatz ausdrücklich abgeglichen und getestet werden; es gibt keine automatische Synchronisierung.
 
 ## Prototypen und Tests
 
-Die auf [homeassistant.example.invalid](testinstanz.md) installierten Prototypen sind Testwerkzeuge; die frühe Integration `abfallkalender` ist dort eingerichtet, aber noch nicht produktiv freigegeben. Der Serienprototyp nutzt ein Zeitfenster von 730 Kalendertagen, gruppiert automatisch nach Ereignistiteln und stellt pro Titel einen Datums- und Tageszähler bereit. Neue erkannte Titel werden bei Aktualisierung hinzugefügt; es gibt noch keine Regel-GUI oder Auswahl zum Austausch einzelner Dateien. Zeitgebundene Serienausnahmen sowie `THISANDFUTURE` werden abgelehnt. Praktisch geprüft wurden GUI-Upload, zusätzliche Datei, Fehlerfälle und Neustart; ein echter Tageswechsel steht noch aus. Das [Testprotokoll](upload-spike.md) fasst die Ergebnisse zusammen.
+Die auf der [Testinstanz](testinstanz.md) installierten Prototypen sind Testwerkzeuge; die frühe Integration `abfallkalender` ist dort eingerichtet, aber noch nicht produktiv freigegeben. Der Serienprototyp nutzt ein Zeitfenster von 730 Kalendertagen, gruppiert automatisch nach Ereignistiteln und stellt pro Titel einen Datums- und Tageszähler bereit. Neue erkannte Titel werden bei Aktualisierung hinzugefügt; es gibt noch keine Regel-GUI oder Auswahl zum Austausch einzelner Dateien. Zeitgebundene Serienausnahmen sowie `THISANDFUTURE` werden abgelehnt. Praktisch geprüft wurden GUI-Upload, zusätzliche Datei, Fehlerfälle und Neustart; ein echter Tageswechsel steht noch aus. Das [Testprotokoll](upload-spike.md) fasst die Ergebnisse zusammen.
 
 Die folgenden Tests verwenden Home Assistants Pythonumgebung, synthetische Dateien und teilweise simulierte Abläufe. Sie dürfen keine echten Kalenderdaten in Ausgaben schreiben:
 
 ```sh
-docker exec -i abfallkalender-ha sh -c 'PYTHONPATH=/config python3 -' < experiments/storage_probe/tests/test_sensor_ha.py
-docker exec -i abfallkalender-ha sh -c 'PYTHONPATH=/config python3 -' < experiments/storage_probe/tests/test_flow_ha.py
-docker exec -i abfallkalender-ha sh -c 'PYTHONPATH=/config python3 -' < experiments/storage_probe/tests/test_lifecycle_ha.py
-docker exec -i abfallkalender-ha python3 - < experiments/recurrence/test_ical_ha.py
+docker exec -i abfallkalender-ha sh -c 'PYTHONPATH=/config python3 -' < entwicklung/experiments/storage_probe/tests/test_sensor_ha.py
+docker exec -i abfallkalender-ha sh -c 'PYTHONPATH=/config python3 -' < entwicklung/experiments/storage_probe/tests/test_flow_ha.py
+docker exec -i abfallkalender-ha sh -c 'PYTHONPATH=/config python3 -' < entwicklung/experiments/storage_probe/tests/test_lifecycle_ha.py
+docker exec -i abfallkalender-ha python3 - < entwicklung/experiments/recurrence/test_ical_ha.py
 ```
 
 Der Bibliotheksvergleich enthält zwei bewusst als erwartete Fehlschläge markierte Fälle für `ical==14.3.1`; die separaten HA-Prototypen verwenden `icalendar` und `python-dateutil` und haben eigene Grenzen. Die folgenden Tests kopieren jeweils eine Momentaufnahme des Kerns nach `/tmp` **in den Container**, verwenden dort temporäre synthetische Dateien und sollen anschließend ihre Kopie wieder entfernen:
 
 ```sh
 docker exec abfallkalender-ha mkdir -p /tmp/abfall_rolling_probe/rolling_probe
-docker cp waste_collection_core abfallkalender-ha:/tmp/abfall_rolling_probe/
-docker cp experiments/rolling_probe/coordinator.py abfallkalender-ha:/tmp/abfall_rolling_probe/rolling_probe/coordinator.py
-docker cp experiments/rolling_probe/sensors.py abfallkalender-ha:/tmp/abfall_rolling_probe/rolling_probe/sensors.py
-docker exec -i abfallkalender-ha sh -c 'PYTHONPATH=/tmp/abfall_rolling_probe python3 -' < experiments/rolling_probe/test_coordinator_ha.py
+docker cp entwicklung/waste_collection_core abfallkalender-ha:/tmp/abfall_rolling_probe/
+docker cp entwicklung/experiments/rolling_probe/coordinator.py abfallkalender-ha:/tmp/abfall_rolling_probe/rolling_probe/coordinator.py
+docker cp entwicklung/experiments/rolling_probe/sensors.py abfallkalender-ha:/tmp/abfall_rolling_probe/rolling_probe/sensors.py
+docker exec -i abfallkalender-ha sh -c 'PYTHONPATH=/tmp/abfall_rolling_probe python3 -' < entwicklung/experiments/rolling_probe/test_coordinator_ha.py
 ```
 
 ```sh
 docker exec abfallkalender-ha mkdir -p /tmp/series_probe_test/custom_components
-docker cp experiments/series_probe/custom_components/abfall_series_probe abfallkalender-ha:/tmp/series_probe_test/custom_components/
-docker cp experiments/series_probe/fixtures/serie.ics abfallkalender-ha:/tmp/series_probe_test/serie.ics
-docker cp experiments/series_probe/fixtures/zeitserie.ics abfallkalender-ha:/tmp/series_probe_test/zeitserie.ics
-docker exec -i abfallkalender-ha sh -c 'cd /tmp/series_probe_test && PYTHONPATH=/tmp/series_probe_test python3 -' < experiments/series_probe/tests/test_series_ha.py
+docker cp entwicklung/experiments/series_probe/custom_components/abfall_series_probe abfallkalender-ha:/tmp/series_probe_test/custom_components/
+docker cp entwicklung/experiments/series_probe/fixtures/serie.ics abfallkalender-ha:/tmp/series_probe_test/serie.ics
+docker cp entwicklung/experiments/series_probe/fixtures/zeitserie.ics abfallkalender-ha:/tmp/series_probe_test/zeitserie.ics
+docker exec -i abfallkalender-ha sh -c 'cd /tmp/series_probe_test && PYTHONPATH=/tmp/series_probe_test python3 -' < entwicklung/experiments/series_probe/tests/test_series_ha.py
 ```
 
 Bei einem absichtlich beschädigten Kalender geben Tests des Coordinators eine erwartete Fehlermeldung aus. Ein erfolgreich berechnetes Fenster ohne Treffer ergibt `unknown`; bei Fehlern oder veraltetem Fenster sind die betreffenden experimentellen Sensoren nicht verfügbar. Die simulierten Tests ersetzen keine praktische Wiederherstellung; diese wurde laut Nutzer später erfolgreich geprüft (Rückmeldung vom 3. Dezember 2026).
@@ -63,22 +63,22 @@ Der folgende Test verwendet temporäre Kopien und synthetische Dateien in der Py
 ```sh
 docker exec abfallkalender-ha mkdir -p /tmp/abfall_integration_test/custom_components
 docker cp custom_components/abfallkalender abfallkalender-ha:/tmp/abfall_integration_test/custom_components/
-docker cp experiments/series_probe/fixtures/serie.ics abfallkalender-ha:/tmp/abfall_integration_test/serie.ics
-docker cp experiments/series_probe/fixtures/zeitserie.ics abfallkalender-ha:/tmp/abfall_integration_test/zeitserie.ics
-docker exec -i abfallkalender-ha sh -c 'cd /tmp/abfall_integration_test && PYTHONPATH=/tmp/abfall_integration_test python3 -' < experiments/integration_test/test_ha_integration.py
-docker exec -i abfallkalender-ha sh -c 'cd /tmp/abfall_integration_test && PYTHONPATH=/tmp/abfall_integration_test python3 -' < experiments/integration_test/test_overview_ha.py
-docker exec -i abfallkalender-ha sh -c 'cd /tmp/abfall_integration_test && PYTHONPATH=/tmp/abfall_integration_test python3 -' < experiments/integration_test/test_file_management_ha.py
+docker cp entwicklung/experiments/series_probe/fixtures/serie.ics abfallkalender-ha:/tmp/abfall_integration_test/serie.ics
+docker cp entwicklung/experiments/series_probe/fixtures/zeitserie.ics abfallkalender-ha:/tmp/abfall_integration_test/zeitserie.ics
+docker exec -i abfallkalender-ha sh -c 'cd /tmp/abfall_integration_test && PYTHONPATH=/tmp/abfall_integration_test python3 -' < entwicklung/experiments/integration_test/test_ha_integration.py
+docker exec -i abfallkalender-ha sh -c 'cd /tmp/abfall_integration_test && PYTHONPATH=/tmp/abfall_integration_test python3 -' < entwicklung/experiments/integration_test/test_overview_ha.py
+docker exec -i abfallkalender-ha sh -c 'cd /tmp/abfall_integration_test && PYTHONPATH=/tmp/abfall_integration_test python3 -' < entwicklung/experiments/integration_test/test_file_management_ha.py
 ```
 
 Die acht Dateiverwaltungstests prüfen mit synthetischen Dateien insbesondere atomaren Austausch, Konflikte, Abbruch vor Bestätigung, parallele Änderungen, Entfernen, Schutz der letzten Datei und die Neuberechnung. Die Kopie unter `/tmp/abfall_integration_test` anschließend entfernen. Eine Fehlermeldung zu absichtlich beschädigten Kalenderdaten ist Teil des Tests.
 
-Für die GUI-Prüfung liegen zwei synthetische Dateien unter `experiments/integration_test/fixtures/`: `dateiverwaltung-alt.ics` enthält einen Termin am 08.09.2027, `dateiverwaltung-neu.ics` denselben Termin am 15.09.2027. Der Nutzer meldete den manuellen Ablauf auf der Testinstanz als erfolgreich: Testdatei hinzufügen, auswählen und ersetzen sowie die ersetzte Testdatei entfernen. Die Tests verwenden keine produktiven Jahresdateien.
+Für die GUI-Prüfung liegen zwei synthetische Dateien unter `entwicklung/experiments/integration_test/fixtures/`: `dateiverwaltung-alt.ics` enthält einen Termin am 08.09.2027, `dateiverwaltung-neu.ics` denselben Termin am 15.09.2027. Der Nutzer meldete den manuellen Ablauf auf der Testinstanz als erfolgreich: Testdatei hinzufügen, auswählen und ersetzen sowie die ersetzte Testdatei entfernen. Die Tests verwenden keine produktiven Jahresdateien.
 
 ## Kalenderweite Übersicht
 
 Die frühe Testversion erstellt pro Kalender zusätzlich einen Datumssensor „Nächste Abholung gesamt“, den Textsensor „Nächste Abholung Anzeige“ und die binären Sensoren „Abholung heute“ und „Abholung morgen“. Sie gehören zu einem gemeinsamen Kalendergerät; eine Zuordnung zu einem Home-Assistant-Bereich ist optional. Bei einem bekannten Abholtag enthält das Attribut `abfallarten` alle an diesem Tag betroffenen Titel. Der Gesamtsensor stellt außerdem `abholungen` mit zugeordneten Grafikpfaden für die Dashboard-Karte bereit. Der Textsensor zeigt „Heute“, „Morgen“ oder das deutsche Datum und stellt ein zustandsabhängiges Entitätsbild bereit.
 
-Die eingebundene Dashboard-Karte liegt in `custom_components/abfallkalender/abfallkalender-card.js`, die Tonnengrafiken liegen im selben Integrationsverzeichnis. Die Ressource wird derzeit einmalig manuell registriert. Den Karteneditor, Anzeigeoptionen und Datumsformatierung prüfen simulierte Frontendtests mit `node --test tests/frontend/card.test.cjs` (zuletzt neun bestanden). Sie ersetzen keine Prüfung im angemeldeten Browser oder der Home-Assistant-App.
+Die eingebundene Dashboard-Karte liegt in `custom_components/abfallkalender/abfallkalender-card.js`, die Tonnengrafiken liegen im selben Integrationsverzeichnis. Die Ressource wird derzeit einmalig manuell registriert. Den Karteneditor, Anzeigeoptionen und Datumsformatierung prüfen simulierte Frontendtests mit `node --test entwicklung/tests/frontend/card.test.cjs` (zuletzt neun bestanden). Sie ersetzen keine Prüfung im angemeldeten Browser oder der Home-Assistant-App.
 
 Die Auswertung beruht ausschließlich auf dem importierten, begrenzten Zeitfenster. Eine unklare Zuordnung oder ein erschöpftes Fenster ergibt `unknown`; ein Fehler oder ein veralteter Schnappschuss ergibt `unavailable`. Für eine negative Aussage zu einem Tag wird mindestens ein späterer bekannter Termin im selben Kalenderjahr verlangt. Liegt der früheste zukünftige Termin erst in einem späteren Kalenderjahr, bleibt auch die Gesamtübersicht vorsichtig `unknown`. Dies ist eine konservative Schutzregel, kein Beweis vollständiger Jahresdaten. Bei `unknown` geben die Entitäten einen Hinweis als Attribut aus.
 

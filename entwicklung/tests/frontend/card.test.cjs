@@ -20,7 +20,7 @@ const context = {
   window: {},
   CustomEvent: class { constructor(type, options) { this.type = type; this.detail = options.detail; } },
 };
-vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../../custom_components/abfallkalender/abfallkalender-card.js'), 'utf8'), context);
+vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../../../custom_components/abfallkalender/abfallkalender-card.js'), 'utf8'), context);
 const Card = registry.get('abfallkalender-card');
 const Editor = registry.get('abfallkalender-card-editor');
 function flatten(element) { return [element, ...element.children.flatMap(flatten)]; }

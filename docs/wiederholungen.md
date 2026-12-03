@@ -1,6 +1,6 @@
 # Wiederholungen
 
-Stand: 1. Dezember 2026. Der Serienprototyp ist ein experimenteller Test in Home Assistant 2026.11.3, keine produktiv freigegebene Integration. Sein eingebetteter Kern ist eine Momentaufnahme der Module unter `waste_collection_core/`; nach Änderungen dort muss die Kopie bewusst aktualisiert und getestet werden.
+Stand: 1. Dezember 2026. Der Serienprototyp ist ein experimenteller Test in Home Assistant 2026.11.3, keine produktiv freigegebene Integration. Sein eingebetteter Kern ist eine Momentaufnahme der Module unter `entwicklung/waste_collection_core/`; nach Änderungen dort muss die Kopie bewusst aktualisiert und getestet werden.
 
 ## Aktuell unterstützter Teil
 
@@ -18,6 +18,6 @@ Für die experimentelle Mehrdateiabfrage gelten höchstens 32 Dateien, 128 Serie
 
 Die synthetischen Kerntests prüfen unter anderem Fenstergrenzen, Wiederholungen und Ausnahmen, Konflikte, zeitgebundene Serien sowie den Sommerzeitwechsel. Ein Beispiel für eine mehrdeutige Herbstzeit verwendet das erste Vorkommen. Der GUI-Test mit drei synthetischen zeitgebundenen Terminen war erfolgreich; ein tatsächlich abgewarteter Tageswechsel und zeitgebundene Einzeländerungen bleiben offen. Die Tests liefen lokal mit `icalendar==7.3.2` und auch mit den HA-Versionen `icalendar==6.3.1` sowie `python-dateutil==2.9.0.post0`. Konkrete Befehle stehen in [Entwicklung](entwicklung.md).
 
-Separat wurde die in der HA-Testinstanz für den lokalen Kalender vorhandene Bibliothek `ical==14.3.1` untersucht. In synthetischen Beispielen funktionierten wöchentliche RRULE/EXDATE, eine verschobene und eine abgesagte Serieninstanz sowie ein Sommerzeitwechsel. Zwei dokumentierte Fälle sind in `experiments/recurrence/test_ical_ha.py` erwartete Fehlschläge: Eine reine RDATE-Serie ließ in der Timeline den ursprünglichen DTSTART weg, und `THISANDFUTURE` verschob nur die einzelne Instanz. Eine testweise Ergänzung des DTSTART löste den RDATE-Beispielfall, ist aber keine vollständige RFC-Validierung. Der Serienprototyp nutzt statt dieser `ical`-Timeline seinen eigenen experimentellen Fensterkern auf Basis von `icalendar` und `python-dateutil`.
+Separat wurde die in der HA-Testinstanz für den lokalen Kalender vorhandene Bibliothek `ical==14.3.1` untersucht. In synthetischen Beispielen funktionierten wöchentliche RRULE/EXDATE, eine verschobene und eine abgesagte Serieninstanz sowie ein Sommerzeitwechsel. Zwei dokumentierte Fälle sind in `entwicklung/experiments/recurrence/test_ical_ha.py` erwartete Fehlschläge: Eine reine RDATE-Serie ließ in der Timeline den ursprünglichen DTSTART weg, und `THISANDFUTURE` verschob nur die einzelne Instanz. Eine testweise Ergänzung des DTSTART löste den RDATE-Beispielfall, ist aber keine vollständige RFC-Validierung. Der Serienprototyp nutzt statt dieser `ical`-Timeline seinen eigenen experimentellen Fensterkern auf Basis von `icalendar` und `python-dateutil`.
 
 Quellen: [Home Assistant Local Calendar](https://www.home-assistant.io/integrations/local_calendar/), [ical-Entwurf und Timeline](https://github.com/allenporter/ical/blob/main/DESIGN.md), [RFC 5545](https://www.rfc-editor.org/rfc/rfc5545).

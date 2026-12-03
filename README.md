@@ -17,7 +17,7 @@ Die Integration arbeitet lokal. Ein Import ist eine Momentaufnahme: Wenn der Ent
 
 ## Installation und Einrichtung
 
-1. Lade das Repository über GitLab als Archiv herunter und entpacke es auf deinem Computer.
+1. Lade das [GitHub-Repository](https://github.com/defcon86/abfallkalender) als Archiv herunter und entpacke es auf deinem Computer.
 2. Kopiere den vollständigen Ordner `custom_components/abfallkalender` aus dem Archiv in das Home-Assistant-Konfigurationsverzeichnis nach `custom_components/abfallkalender`. In Home Assistant heißt dieses Verzeichnis häufig `/config`; erstelle `custom_components`, falls es fehlt.
 3. Starte Home Assistant neu. Öffne anschließend **Einstellungen → Geräte & Dienste → Integration hinzufügen** und suche nach **Abfallkalender**.
 4. Wähle die `.ics`-Datei auf deinem Computer aus. Prüfe die Anzahl der erkannten Termine in der Vorschau und bestätige den Import.
@@ -37,7 +37,8 @@ Weitere Jahresdateien kannst du hinzufügen. Eine aktualisierte Datei lässt sic
 
 - [Bedienungsanleitung](docs/bedienungsanleitung.md): Installation, Einrichtung, Dashboard, Dateiverwaltung und Fehlerhilfe
 - [Entwicklung und Tests](docs/entwicklung.md)
+- [Aufbau der Entwicklungsressourcen](entwicklung/README.md)
 - [Projektplan](docs/projektplan.md) und [Veröffentlichungsstand](docs/veroeffentlichung.md)
-- [Fehler melden oder Vorschläge einreichen](https://gitlab.com/dc2c/abfallkalender/-/issues), sofern du Zugriff auf das Projekt hast
+- [Fehler melden oder Vorschläge einreichen](https://github.com/defcon86/abfallkalender/issues), sofern du Zugriff auf das Projekt hast
 
 Kalenderdateien können Adressen oder andere persönliche Daten enthalten. Bitte entferne solche Angaben, bevor du Dateien, Screenshots oder Protokolle weitergibst. Eine Projektlizenz ist noch nicht festgelegt; Rechte für eine Weiterverbreitung sind daher noch zu klären.

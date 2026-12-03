@@ -13,14 +13,14 @@ Die Integration liest lokale iCalendar-Dateien (`.ics`) ein und erstellt Sensore
 
 ## Integration installieren
 
-1. Öffne das Repository auf GitLab und lade den aktuellen Stand über die Download-Funktion als Archiv herunter. Entpacke das Archiv auf deinem Computer.
+1. Öffne das [GitHub-Repository](https://github.com/defcon86/abfallkalender) und lade den aktuellen Stand über die Download-Funktion als Archiv herunter. Entpacke das Archiv auf deinem Computer.
 2. Öffne das Konfigurationsverzeichnis deiner Home-Assistant-Installation. Innerhalb von Home Assistant heißt es häufig `/config`; über eine Dateifreigabe kann es anders heißen. Es enthält typischerweise die Datei `configuration.yaml`.
 3. Erstelle darin bei Bedarf den Ordner `custom_components`.
 4. Kopiere aus dem entpackten Archiv den **gesamten** Ordner `custom_components/abfallkalender` in diesen Ordner. Danach muss beispielsweise die Datei `/config/custom_components/abfallkalender/manifest.json` vorhanden sein. Achte darauf, dass kein zusätzlicher `abfallkalender`-Ordner dazwischenliegt.
 5. Starte Home Assistant über **Einstellungen → System → Neustart** neu. Ein bloßes Neuladen der Browserseite genügt nicht.
 6. Fahre mit [Kalender einrichten](#kalender-einrichten) fort.
 
-Dieser manuelle Installationsweg dient zum Testen. Zugriff auf das Repository setzt voraus, dass es für dein GitLab-Konto erreichbar ist. Die Auswahl der ICS-Datei bei der Einrichtung erfolgt auf dem Gerät, mit dem du die Home-Assistant-Oberfläche geöffnet hast.
+Dieser manuelle Installationsweg dient zum Testen. Zugriff auf das Repository setzt voraus, dass es für dein GitHub-Konto erreichbar ist. Die Auswahl der ICS-Datei bei der Einrichtung erfolgt auf dem Gerät, mit dem du die Home-Assistant-Oberfläche geöffnet hast.
 
 ## Kalender einrichten
 
