@@ -1,16 +1,26 @@
 # Abfallkalender: Bedienungsanleitung
 
-Diese Anleitung beschreibt die **frühe Testversion** der Home-Assistant-Custom-Integration. Sie wurde mit Home Assistant Container 2026.11.3 erprobt; eine allgemein freigegebene Version, eine festgelegte Mindestversion und ein bestätigter HACS-Installationsweg fehlen noch. Der Funktionsumfang und die Einstellungen können sich ändern.
+Diese Anleitung führt von der Installation bis zur Anzeige der Abholtermine im Dashboard. Sie beschreibt eine **frühe Testversion**, die mit Home Assistant Container 2026.11.3 erprobt wurde. Eine Mindestversion und weitere Installationsarten sind noch nicht bestätigt; ein veröffentlichtes Release und ein bestätigter Marketplace- oder HACS-Installationsweg fehlen noch. Der Funktionsumfang und die Einstellungen können sich ändern.
 
 Die Integration liest lokale iCalendar-Dateien (`.ics`) ein und erstellt Sensoren für kommende Abholtermine. Ein Import ist eine Momentaufnahme: Änderungen beim Entsorger erscheinen nicht automatisch in Home Assistant.
 
 ## Voraussetzungen
 
-- Eine laufende Home-Assistant-Installation, auf der die Testintegration installiert ist.
+- Eine laufende Home-Assistant-Installation und Administratorzugriff.
+- Zugriff auf das Home-Assistant-Konfigurationsverzeichnis, beispielsweise über eine eingerichtete Dateifreigabe oder einen Dateimanager.
 - Mindestens eine `.ics`-Datei mit Abholterminen, beispielsweise vom Entsorgungsunternehmen.
-- Zugriff auf ein Home-Assistant-Konto, mit dem Integrationen und Dashboards bearbeitet werden können.
+- Zugriff auf dieses Repository, um die Dateien der Integration herunterzuladen.
 
-Auf der projektspezifischen Testinstanz ist die Integration bereits installiert; siehe [Testinstanz](testinstanz.md). Für eine andere Testinstallation wird das Verzeichnis `custom_components/abfallkalender` aus diesem Repository nach `/config/custom_components/abfallkalender` kopiert und Home Assistant neu gestartet. Danach kann die Integration hinzugefügt werden. Dieser manuelle Weg ist noch kein offiziell freigegebener Installations- oder Updateprozess.
+## Integration installieren
+
+1. Öffne das Repository auf GitLab und lade den aktuellen Stand über die Download-Funktion als Archiv herunter. Entpacke das Archiv auf deinem Computer.
+2. Öffne das Konfigurationsverzeichnis deiner Home-Assistant-Installation. Innerhalb von Home Assistant heißt es häufig `/config`; über eine Dateifreigabe kann es anders heißen. Es enthält typischerweise die Datei `configuration.yaml`.
+3. Erstelle darin bei Bedarf den Ordner `custom_components`.
+4. Kopiere aus dem entpackten Archiv den **gesamten** Ordner `custom_components/abfallkalender` in diesen Ordner. Danach muss beispielsweise die Datei `/config/custom_components/abfallkalender/manifest.json` vorhanden sein. Achte darauf, dass kein zusätzlicher `abfallkalender`-Ordner dazwischenliegt.
+5. Starte Home Assistant über **Einstellungen → System → Neustart** neu. Ein bloßes Neuladen der Browserseite genügt nicht.
+6. Fahre mit [Kalender einrichten](#kalender-einrichten) fort.
+
+Dieser manuelle Installationsweg dient zum Testen. Zugriff auf das Repository setzt voraus, dass es für dein GitLab-Konto erreichbar ist. Die Auswahl der ICS-Datei bei der Einrichtung erfolgt auf dem Gerät, mit dem du die Home-Assistant-Oberfläche geöffnet hast.
 
 ## Kalender einrichten
 
@@ -19,6 +29,8 @@ Auf der projektspezifischen Testinstanz ist die Integration bereits installiert;
 3. Wähle deine `.ics`-Datei aus. Die Integration liest sie lokal ein und prüft, ob sie unterstützt wird.
 4. Die Vorschau zeigt die Anzahl der erkannten Termine im aktuellen **730-Tage-Zeitfenster**. Bestätige, um die Datei zu speichern. Bei Abbruch wird sie nicht übernommen.
 5. Home Assistant legt für erkannte Ereignistitel Geräte und Sensoren an. Eine Zuordnung der Geräte zu einem Home-Assistant-Bereich ist optional und beeinflusst die Berechnung nicht.
+
+Beispiel: Enthält die Datei kommende Termine mit den Titeln `Biotonne` und `Gelbe Tonne`, entstehen dafür getrennte Geräte. Haben beide am selben Tag einen Termin, führt die Gesamtübersicht beide auf. Zum Ausprobieren der mitgelieferten Karte geht es unter [Darstellung im Dashboard](#darstellung-im-dashboard) weiter.
 
 Die Testversion gruppiert Termine automatisch nach ihrem Titel. Führende und abschließende Leerzeichen sowie Groß- und Kleinschreibung werden beim Vergleich ignoriert. So gehören beispielsweise `Biotonne` und ` biotonne ` zusammen. Eine eigene Zuordnung unterschiedlicher Titel zu einer Müllart oder eine Regelbearbeitung über die GUI ist noch nicht verfügbar. Werden Titel im Kalender geändert, können neue Geräte und Entitäten entstehen; das Umbenennen eines Geräts in Home Assistant ändert den Titel in der ICS-Datei nicht.
 
@@ -103,7 +115,7 @@ Im Karteneditor kannst du den **Kartentitel** ändern und **Titel anzeigen**, **
 
 Das Kalendersymbol ist gelb, wenn die nächste Abholung heute oder morgen stattfindet. Bei späteren Terminen ist es neutral; bei unbekanntem oder nicht verfügbarem Termin erscheint stattdessen ein Hinweis. Das Symbol bleibt auch sichtbar, wenn das Datum ausgeblendet ist. Die Farben der Tonnengrafiken ändern sich dadurch nicht.
 
-Bei unklarer oder nicht verfügbarer Kalenderabdeckung zeigt die Karte einen Hinweis. Die Testversion wurde für Home Assistant Container 2026.11.3 entwickelt; die Anzeige im Dashboard-Editor muss noch praktisch geprüft werden. Bei einem YAML-verwalteten Dashboard werden Ressourcen stattdessen in dessen YAML-Konfiguration eingetragen.
+Bei unklarer oder nicht verfügbarer Kalenderabdeckung zeigt die Karte einen Hinweis. Bei einem YAML-verwalteten Dashboard werden Ressourcen stattdessen in dessen YAML-Konfiguration eingetragen.
 
 ### Einfache Karten ohne Vorlage
 
@@ -190,13 +202,21 @@ content: |
 
 Ersetze `sensor.abfallkalender_nachste_abholung_gesamt` **an beiden Stellen** durch deine tatsächliche Entitäts-ID für **Nächste Abholung gesamt**. Du brauchst keine einzelnen Tonnen-Sensoren in der Karte einzutragen: Datum und Tonnen aktualisieren sich automatisch. Das Datum erscheint als `TT.MM.JJJJ`. Für einen Titel ohne zugeordnete Grafik zeigt die Karte den Namen ohne Bild. Bei unklarer Datenlage erscheint ein Hinweis statt eines geratenen Termins.
 
+## Aktualisieren und entfernen
+
+Es gibt derzeit keine automatischen Updates. Sichere vor einer Aktualisierung deine Home-Assistant-Konfiguration und halte eine Kopie der bisher verwendeten Integrationsdateien bereit. Lade den gewünschten neueren Stand des Repositorys herunter, ersetze den gesamten Ordner `custom_components/abfallkalender` durch die neue Version und starte Home Assistant neu. Prüfe danach deine Sensoren, Grafikzuordnungen und die Dashboard-Karte. Gespeicherte Kalender liegen getrennt vom Integrationsordner im Home-Assistant-Konfigurationsverzeichnis; eine Sicherung bleibt trotzdem sinnvoll. Der Updatepfad der Testversion ist noch nicht umfassend geprüft.
+
+Zum Entfernen lösche zunächst unter **Einstellungen → Geräte & Dienste → Abfallkalender** den gewünschten Integrationseintrag. Dabei werden dessen gespeicherte Kalenderdateien gelöscht. Entferne bei Bedarf die zugehörigen Dashboard-Karten und die registrierte Kartenressource. Wenn kein Abfallkalender-Eintrag mehr benötigt wird, kannst du anschließend den Ordner `custom_components/abfallkalender` löschen und Home Assistant neu starten. Bewahre die ursprünglichen ICS-Dateien bei Bedarf unabhängig von Home Assistant auf.
+
 ## Verhalten und Fehlerbehebung
 
+- **Integration wird nicht gefunden:** Prüfe den Pfad `custom_components/abfallkalender/manifest.json` im Home-Assistant-Konfigurationsverzeichnis und starte Home Assistant vollständig neu. Sieh bei anhaltenden Fehlern in die Home-Assistant-Protokolle.
+- **Karte wird nicht angeboten oder geladen:** Kontrolliere die registrierte Ressourcen-URL `/abfallkalender/abfallkalender-card.js` und den Typ **JavaScript-Modul**. Lade anschließend den Browser neu. Prüfe bei einer bestehenden Karte auch, ob der Sensor **Nächste Abholung gesamt** des gewünschten Kalenders ausgewählt ist.
 - **`unknown` statt `Aus`:** Die Testversion trifft keine negative Aussage, wenn der Kalenderzeitraum erschöpft oder eine Zuordnung unklar ist. Für `Aus` muss ein späterer bekannter Termin im selben Kalenderjahr vorliegen. Liegt der früheste zukünftige Termin erst im Folgejahr, bleibt auch die Gesamtübersicht `unknown`. Prüfe, ob die passende Jahresdatei importiert wurde, und sieh in das Attribut `hinweis`.
 - **`unavailable`:** Die gespeicherten Daten konnten nicht zuverlässig geladen werden, eine Aktualisierung ist fehlgeschlagen oder der Schnappschuss ist veraltet. Prüfe den Integrationsstatus und die Home-Assistant-Protokolle; teile dabei keine Adressen oder privaten Kalenderinhalte.
 - **Ungültige oder nicht unterstützte Datei:** Die Vorschau prüft die ICS-Daten. Die Testversion begrenzt die Dateigröße auf 2 MiB und lehnt unter anderem zeitgebundene Serienausnahmen sowie `RANGE=THISANDFUTURE` ab. Mehr Details und weitere Grenzen stehen unter [Wiederholungen](wiederholungen.md).
 - **Konflikt beim Hinzufügen:** Unterschiedliche Definitionen derselben UID in mehreren Dateien werden vorsorglich abgelehnt. Die bestehende Datei bleibt erhalten. Bei einer aktualisierten Jahresdatei verwende **ICS-Datei ersetzen**, statt sie zusätzlich zu importieren.
 - **Ein Titel fehlt:** Sensoren entstehen erst für Titel, die im aktuellen 730-Tage-Fenster vorkommen. Kontrolliere die Datei und ihren Zeitraum. Ein nicht erkannter Titel beweist nicht, dass außerhalb des Fensters keine Termine existieren.
-- **Anzeige aktualisiert sich nicht:** Die Berechnung wird nach Import und zum lokalen Tageswechsel aktualisiert. Prüfe die Home-Assistant-Zeitzone, den Integrationsstatus und die verwendeten Entitäts-IDs. Ein tatsächlich abgewarteter Tageswechsel ist für diese Testversion noch nicht vollständig geprüft.
+- **Anzeige aktualisiert sich nicht:** Die Berechnung wird nach Import und zum lokalen Tageswechsel aktualisiert. Prüfe die Home-Assistant-Zeitzone, den Integrationsstatus und die verwendeten Entitäts-IDs. Änderungen beim Entsorger erscheinen erst nach dem erneuten Import der Datei.
 
 Die Kalenderdateien werden lokal im Home-Assistant-Konfigurationsverzeichnis gespeichert und können Adress- oder andere persönliche Daten enthalten. Gib Beispiele nur weiter, wenn sie ausreichend anonymisiert sind.

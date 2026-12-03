@@ -2,38 +2,42 @@
 
 <img src="ak_logo.png" alt="Logo Abfallkalender" width="240">
 
-Eine lokale Home-Assistant-Custom-Integration für Abholtermine aus iCalendar-Dateien (`.ics`). Sie gruppiert erkannte Kalendertitel automatisch und zeigt kommende Abholungen als Sensoren und auf Wunsch in einer eigenen Dashboard-Karte an.
+**Abfallkalender zeigt deine nächsten Müllabholungen in Home Assistant an.** Du importierst eine Kalenderdatei (`.ics`) deines Entsorgers; die Integration erkennt die Abfallarten anhand ihrer Termine und erstellt passende Sensoren. Eine mitgelieferte Dashboard-Karte zeigt Datum, Namen und auf Wunsch Tonnengrafiken – auch wenn mehrere Tonnen am selben Tag abgeholt werden.
 
-**Status: frühe Testversion.** Die Integration ist auf der Testinstanz mit Home Assistant Container 2026.11.3 eingerichtet. Ein allgemein veröffentlichtes Release, ein bestätigter Installationsweg über den Marketplace und eine unterstützte Mindestversion stehen noch aus. Eine manuelle Testinstallation ist in der [Bedienungsanleitung](docs/bedienungsanleitung.md) beschrieben.
+Die Integration arbeitet lokal. Ein Import ist eine Momentaufnahme: Wenn der Entsorger Termine ändert, musst du eine aktualisierte Datei selbst importieren. Eine automatische Abfrage beim Entsorger findet nicht statt.
 
-Der aktuelle Funktionsumfang:
+**Entwicklungsstand:** frühe Testversion, erprobt mit Home Assistant Container 2026.11.3. Eine Mindestversion und weitere Installationsarten sind noch nicht bestätigt. Es gibt noch kein veröffentlichtes Release und keinen bestätigten Installationsweg über Marketplace oder HACS. Die Installation erfolgt derzeit manuell; Updates müssen ebenfalls manuell eingespielt werden.
 
-- ICS-Dateien lokal per Oberfläche hinzufügen; bestehende Jahresdateien bleiben erhalten. Abgebrochene, ungültige oder widersprüchliche Uploads ersetzen keine vorhandenen Dateien.
-- Je erkanntem Titel ein Gerät mit nächstem Abholdatum und Tageszähler; je Kalender eine Gesamtübersicht, Heute-/Morgen-Sensoren und ein Textsensor mit „Heute“, „Morgen“ oder Datum.
-- Zehn auswählbare Tonnengrafiken für erkannte Titel sowie eine Dashboard-Karte für die nächste Abholung, auch bei mehreren Tonnen am selben Tag. Datum, Grafik, Name und Titel sind dort einstellbar.
-- Bei unklarer Datenlage `unknown`, bei Fehlern oder veralteten Daten `unavailable`, statt eine Abholung zu raten.
+## Was benötigst du?
 
-Der Import ist eine lokale Momentaufnahme; Änderungen beim Entsorger erfordern einen erneuten Import. Einzelne gespeicherte Dateien können über die Oberfläche nach Prüfung ersetzt oder entfernt werden; die letzte Datei eines Eintrags bleibt erhalten. Die freie Zuordnung mehrerer Kalendertitel zu einer Müllart ist noch nicht implementiert. Die unterstützten Serien und Grenzen sind unter [Wiederholungen](docs/wiederholungen.md) beschrieben.
+- Eine laufende Home-Assistant-Installation und Administratorzugriff.
+- Zugriff auf deren Konfigurationsverzeichnis, um Dateien zu kopieren.
+- Eine `.ics`-Datei mit Abholterminen, zum Beispiel als Download von deinem Entsorger. Eine PDF-Datei oder ein Kalenderlink allein genügt nicht.
+- Zugang zu diesem Repository, um die Integrationsdateien herunterzuladen.
 
-## Testversion manuell installieren
+## Installation und Einrichtung
 
-1. Lade das Repository herunter und kopiere den vollständigen Ordner `custom_components/abfallkalender` nach `/config/custom_components/abfallkalender` in deiner Home-Assistant-Installation. Lege `custom_components` bei Bedarf an.
-2. Starte Home Assistant neu.
-3. Öffne **Einstellungen → Geräte & Dienste → Integration hinzufügen**, suche nach **Abfallkalender** und wähle eine ICS-Datei aus. Bestätige die Vorschau, um sie zu importieren.
-4. Ordne bei Bedarf unter **Abfallkalender → Konfigurieren → Tonnengrafik zuordnen** den erkannten Kalendertiteln ihre Grafiken zu.
+1. Lade das Repository über GitLab als Archiv herunter und entpacke es auf deinem Computer.
+2. Kopiere den vollständigen Ordner `custom_components/abfallkalender` aus dem Archiv in das Home-Assistant-Konfigurationsverzeichnis nach `custom_components/abfallkalender`. In Home Assistant heißt dieses Verzeichnis häufig `/config`; erstelle `custom_components`, falls es fehlt.
+3. Starte Home Assistant neu. Öffne anschließend **Einstellungen → Geräte & Dienste → Integration hinzufügen** und suche nach **Abfallkalender**.
+4. Wähle die `.ics`-Datei auf deinem Computer aus. Prüfe die Anzahl der erkannten Termine in der Vorschau und bestätige den Import.
+5. Optional: Öffne beim Integrationseintrag **Konfigurieren → Tonnengrafik zuordnen**, wähle einen Kalendertitel und anschließend eine Grafik.
 
-Für die vorgefertigte Dashboard-Karte muss einmalig die Ressource `/abfallkalender/abfallkalender-card.js` als **JavaScript-Modul** registriert werden. Anschließend lässt sich die Karte über den Dashboard-Editor hinzufügen. Die einzelnen Schritte stehen unter [Abfallkalender-Karte mit grafischem Editor](docs/bedienungsanleitung.md#abfallkalender-karte-mit-grafischem-editor).
+Für die mitgelieferte Dashboard-Karte registrierst du einmalig die Ressource `/abfallkalender/abfallkalender-card.js` als **JavaScript-Modul** und fügst danach die Karte im Dashboard-Editor hinzu. Die [Bedienungsanleitung](docs/bedienungsanleitung.md) erklärt Installation, Einrichtung und Karte Schritt für Schritt.
 
-Dieser manuelle Weg dient zum Testen; ein veröffentlichtes Release, automatische Updates und eine bestätigte Mindestversion stehen noch aus. Die Testversion wurde mit Home Assistant Container 2026.11.3 erprobt.
+## Was wird angezeigt?
 
-## Weitere Dokumentation
+Für jeden erkannten Kalendertitel – etwa „Biotonne“ – erstellt die Integration ein Gerät mit dem nächsten Abholdatum und der Anzahl der Tage bis dahin. Zusätzlich gibt es pro Kalender eine Gesamtübersicht sowie Sensoren für Abholungen heute und morgen. Titel mit unterschiedlicher Schreibweise können als getrennte Abfallarten erscheinen; frei definierbare Zuordnungsregeln gibt es noch nicht.
 
-- [Bedienungsanleitung: Einrichtung, Tonnengrafiken und Dashboard](docs/bedienungsanleitung.md)
-- [Projektplan und nächste Schritte](docs/projektplan.md)
-- [Veröffentlichungswege und Voraussetzungen](docs/veroeffentlichung.md)
+Die Berechnung nutzt ein rollierendes Zeitfenster von 730 Tagen und die in Home Assistant eingestellte Zeitzone. Sind Daten unklar oder nicht verfügbar, zeigen die Sensoren `unknown` beziehungsweise `unavailable` an. Das bedeutet nicht automatisch, dass keine Abholung stattfindet. Einzelheiten und Hilfe stehen in der [Bedienungsanleitung](docs/bedienungsanleitung.md#verhalten-und-fehlerbehebung).
+
+Weitere Jahresdateien kannst du hinzufügen. Eine aktualisierte Datei lässt sich ersetzen, ohne andere Jahresdateien zu entfernen. Die unterstützten Wiederholungen und ihre Grenzen sind unter [Wiederholungen](docs/wiederholungen.md) beschrieben.
+
+## Dokumentation und Rückmeldung
+
+- [Bedienungsanleitung](docs/bedienungsanleitung.md): Installation, Einrichtung, Dashboard, Dateiverwaltung und Fehlerhilfe
 - [Entwicklung und Tests](docs/entwicklung.md)
-- [Testinstanz homeassistant.example.invalid](docs/testinstanz.md)
-- [Upload, Speicher und Backup: Testprotokoll](docs/upload-spike.md)
-- [GitLab-Issues](https://gitlab.com/dc2c/abfallkalender/-/issues)
+- [Projektplan](docs/projektplan.md) und [Veröffentlichungsstand](docs/veroeffentlichung.md)
+- [Fehler melden oder Vorschläge einreichen](https://gitlab.com/dc2c/abfallkalender/-/issues), sofern du Zugriff auf das Projekt hast
 
-**Vor einer Veröffentlichung:** Die Dateien unter `ics-files/` enthalten Adressangaben und sind auch in der Git-Historie vorhanden. Ein öffentliches Repository oder ein Mirror muss aus einem überprüften, bereinigten Stand ohne diese Daten und Historie entstehen. Eine Projektlizenz ist noch nicht festgelegt.
+Kalenderdateien können Adressen oder andere persönliche Daten enthalten. Bitte entferne solche Angaben, bevor du Dateien, Screenshots oder Protokolle weitergibst. Eine Projektlizenz ist noch nicht festgelegt; Rechte für eine Weiterverbreitung sind daher noch zu klären.
