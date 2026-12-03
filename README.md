@@ -31,7 +31,7 @@ Für jeden erkannten Kalendertitel – etwa „Biotonne“ – erstellt die Inte
 
 Die Berechnung nutzt ein rollierendes Zeitfenster von 730 Tagen und die in Home Assistant eingestellte Zeitzone. Sind Daten unklar oder nicht verfügbar, zeigen die Sensoren `unknown` beziehungsweise `unavailable` an. Das bedeutet nicht automatisch, dass keine Abholung stattfindet. Einzelheiten und Hilfe stehen in der [Bedienungsanleitung](docs/bedienungsanleitung.md#verhalten-und-fehlerbehebung).
 
-Weitere Jahresdateien kannst du hinzufügen. Eine aktualisierte Datei lässt sich ersetzen, ohne andere Jahresdateien zu entfernen. Die unterstützten Wiederholungen und ihre Grenzen sind unter [Wiederholungen](docs/wiederholungen.md) beschrieben.
+Weitere Jahresdateien kannst du hinzufügen. Eine aktualisierte Datei lässt sich ersetzen, ohne andere Jahresdateien zu entfernen. Die unterstützten Wiederholungen und ihre Grenzen sind unter [Wiederholungen](entwicklung/dokumentation/wiederholungen.md) beschrieben.
 
 ## Dokumentation und Rückmeldung
 
