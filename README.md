@@ -6,7 +6,7 @@
 
 Die Integration arbeitet lokal. Ein Import ist eine Momentaufnahme: Wenn der Entsorger Termine ändert, musst du eine aktualisierte Datei selbst importieren. Eine automatische Abfrage beim Entsorger findet nicht statt.
 
-**Entwicklungsstand:** frühe Testversion, erprobt mit Home Assistant Container 2026.11.3. Eine Mindestversion und weitere Installationsarten sind noch nicht bestätigt. Es gibt noch kein veröffentlichtes Release und keinen bestätigten Installationsweg über Marketplace oder HACS. Die Installation erfolgt derzeit manuell; Updates müssen ebenfalls manuell eingespielt werden.
+**Entwicklungsstand:** frühe Testversion, erprobt mit Home Assistant Container 2026.11.3. Eine Mindestversion und weitere Installationsarten sind noch nicht bestätigt. Ein Installationsweg über Marketplace oder HACS ist noch nicht bestätigt. Die Installation erfolgt derzeit manuell; Updates müssen ebenfalls manuell eingespielt werden.
 
 ## Was benötigst du?
 
