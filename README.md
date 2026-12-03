@@ -4,6 +4,10 @@
 
 **Abfallkalender zeigt deine nächsten Müllabholungen in Home Assistant an.** Du importierst eine Kalenderdatei (`.ics`) deines Entsorgers; die Integration erkennt die Abfallarten anhand ihrer Termine und erstellt passende Sensoren. Eine mitgelieferte Dashboard-Karte zeigt Datum, Namen und auf Wunsch Tonnengrafiken – auch wenn mehrere Tonnen am selben Tag abgeholt werden.
 
+![Abfallkalender-Karte mit drei Tonnen am selben Abholtag](entwicklung/graphics/card.png)
+
+*Beispiel der Abfallkalender-Karte in Home Assistant.*
+
 Die Integration arbeitet lokal. Ein Import ist eine Momentaufnahme: Wenn der Entsorger Termine ändert, musst du eine aktualisierte Datei selbst importieren. Eine automatische Abfrage beim Entsorger findet nicht statt.
 
 **Entwicklungsstand:** frühe Testversion, erprobt mit Home Assistant Container 2026.11.3. Eine Mindestversion und weitere Installationsarten sind noch nicht bestätigt. Ein Installationsweg über Marketplace oder HACS ist noch nicht bestätigt. Die Installation erfolgt derzeit manuell; Updates müssen ebenfalls manuell eingespielt werden.
