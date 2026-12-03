@@ -1,6 +1,6 @@
 # Abfallkalender für Home Assistant
 
-<img src="ak_logo.png" alt="Logo Abfallkalender" width="240">
+<img src="entwicklung/ak_logo_2.png" alt="Logo Abfallkalender" width="240">
 
 **Abfallkalender zeigt deine nächsten Müllabholungen in Home Assistant an.** Du importierst eine Kalenderdatei (`.ics`) deines Entsorgers; die Integration erkennt die Abfallarten anhand ihrer Termine und erstellt passende Sensoren. Eine mitgelieferte Dashboard-Karte zeigt Datum, Namen und auf Wunsch Tonnengrafiken – auch wenn mehrere Tonnen am selben Tag abgeholt werden.
 
