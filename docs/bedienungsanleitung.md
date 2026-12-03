@@ -103,6 +103,8 @@ Die **Entitäts-ID** kann von den Beispielen unten abweichen, etwa bei mehreren 
 
 Die mitgelieferte Karte zeigt automatisch die nächste Abholung und die zugeordneten Tonnengrafiken. Wenn mehrere Tonnen am selben Tag geleert werden, erscheinen sie gemeinsam.
 
+![Beispiel der Abfallkalender-Karte mit drei Tonnen am selben Abholtag](../entwicklung/graphics/card.png)
+
 Vor der ersten Verwendung muss ein Administrator die Kartenressource einmalig registrieren:
 
 1. Öffne **Einstellungen → Dashboards → Ressourcen** (gegebenenfalls im Menü oben rechts). Falls der Eintrag fehlt, aktiviere in deinem Benutzerprofil den erweiterten Modus.
