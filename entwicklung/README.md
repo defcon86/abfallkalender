@@ -10,3 +10,5 @@ Dieser Ordner enthält Materialien für die Entwicklung und Prüfung. Die instal
 - `graphics/` und `ak_logo_2.png`, `ak_logo_3.png`: Grafikquellen und Logoentwürfe. Die zur Laufzeit benötigten Grafiken liegen in der Integration.
 
 Die Testbefehle und Voraussetzungen stehen in der [Entwicklungsdokumentation](dokumentation/entwicklung.md). `pyproject.toml` bleibt im Projektverzeichnis, damit sich die Python-Umgebung von dort aus installieren und testen lässt. Persönliche Kalenderdateien gehören nicht in dieses Verzeichnis oder ins Git-Repository.
+
+Weitere Informationen stehen im [Projektplan](dokumentation/projektplan.md), im [Veröffentlichungsstand](dokumentation/veroeffentlichung.md) und in der Beschreibung der unterstützten [Wiederholungen](dokumentation/wiederholungen.md). Eine Projektlizenz ist noch nicht festgelegt; Rechte für eine Weiterverbreitung sind vor einer Veröffentlichung zu klären.
