@@ -145,7 +145,7 @@ lovelace:
 
 Wenn eine Tonne an der Straße steht, tippe in der Karte **Abfallkalender – nächste Abholung** auf ihre Grafik. Hinter dem Namen erscheint ✅. Tippe erneut, um die Markierung zu entfernen. Wenn die Grafik ausgeblendet ist oder fehlt, tippe auf den Namen. Bei ausgeblendetem Namen erscheint ✅ unter der Grafik. Die Grafik bleibt beim Umschalten an derselben Stelle.
 
-Du markierst jede Tonne einzeln für ihren angezeigten Abholtermin. Beim Neuladen bleibt die Markierung im selben Browser erhalten. Andere Browser und Geräte haben jeweils ihre eigenen Markierungen.
+Jede Markierung gilt für eine Tonne und den angezeigten Abholtermin. Home Assistant speichert sie und aktualisiert alle geöffneten Karten desselben Kalenders sofort, auch auf anderen Geräten. Beim Neuladen der Seite und beim Neustart von Home Assistant bleibt die Markierung erhalten. Nach dem Wechsel zur Live-Synchronisierung kannst du bisherige Browser-Markierungen einmalig neu setzen.
 
 ### Einfache Karten ohne Vorlage
 

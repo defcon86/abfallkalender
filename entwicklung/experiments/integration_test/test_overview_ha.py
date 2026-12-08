@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 from types import SimpleNamespace
 from unittest import TestCase, main
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from custom_components import abfallkalender
 from custom_components.abfallkalender.binary_sensor import PickupDaySensor
@@ -24,7 +24,10 @@ class OverviewTests(TestCase):
     def setUp(self):
         self.today = date(2027, 1, 1)
         self.tomorrow = date(2027, 1, 2)
-        self.coordinator = SimpleNamespace(last_update_success=True, data=None, texts=translated_texts('de'))
+        self.coordinator = SimpleNamespace(
+            last_update_success=True, data=None, texts=translated_texts('de'),
+            is_bin_ready=Mock(side_effect=lambda day, name: day == self.tomorrow and name == 'Bio'),
+        )
         self.entry = SimpleNamespace(entry_id='test', title='Abfallkalender', options={})
         self.next = NextCalendarPickup(self.coordinator, self.entry)
         self.today_sensor = PickupDaySensor(self.coordinator, self.entry, 0)
@@ -38,6 +41,10 @@ class OverviewTests(TestCase):
         self.coordinator.data = Schedule(self.today, date(2027,2,1), {}, (), (), {self.tomorrow: ('Bio', 'Papier')})
         self.assertEqual(self.next.native_value, self.tomorrow)
         self.assertEqual(self.next.extra_state_attributes['abfallarten'], ['Bio', 'Papier'])
+        self.assertEqual(self.next.extra_state_attributes['abholungen'], [
+            {'name': 'Bio', 'bild': None, 'bereit': True},
+            {'name': 'Papier', 'bild': None, 'bereit': False},
+        ])
         self.assertFalse(self.today_sensor.is_on)
         self.assertTrue(self.tomorrow_sensor.is_on)
         self.assertEqual(self.tomorrow_sensor.extra_state_attributes['abfallarten'], ['Bio', 'Papier'])

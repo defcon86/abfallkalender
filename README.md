@@ -47,7 +47,7 @@ Beim Einrichten des Kalenders registriert Abfallkalender die mitgelieferte Karte
 
 Für jeden erkannten Kalendertitel – etwa „Biotonne“ – erstellt die Integration ein Gerät mit dem nächsten Abholdatum und der Anzahl der Tage bis dahin. Zusätzlich gibt es pro Kalender eine Gesamtübersicht sowie Sensoren für Abholungen heute und morgen. Titel mit unterschiedlicher Schreibweise können als getrennte Abfallarten erscheinen; frei definierbare Zuordnungsregeln gibt es noch nicht.
 
-In der Dashboard-Karte kannst du eine Tonne, die schon an der Straße steht, durch Tippen auf ihre Grafik mit ✅ markieren. Ein zweites Tippen hebt die Markierung auf. Sie gilt für den jeweiligen Abholtermin und bleibt im selben Browser beim Neuladen erhalten. [Anleitung zur Markierung](docs/bedienungsanleitung.md#tonne-als-bereitgestellt-markieren)
+In der Dashboard-Karte kannst du eine Tonne, die schon an der Straße steht, durch Tippen auf ihre Grafik mit ✅ markieren. Ein zweites Tippen hebt die Markierung auf. Home Assistant speichert sie für den jeweiligen Abholtermin und synchronisiert sie live auf allen geöffneten Karten desselben Kalenders. [Anleitung zur Markierung](docs/bedienungsanleitung.md#tonne-als-bereitgestellt-markieren)
 
 Die Berechnung nutzt ein rollierendes Zeitfenster von 730 Tagen und die in Home Assistant eingestellte Zeitzone. Sind Daten unklar oder nicht verfügbar, zeigen die Sensoren `unknown` beziehungsweise `unavailable` an. Das bedeutet nicht automatisch, dass keine Abholung stattfindet. Einzelheiten und Hilfe stehen in der [Bedienungsanleitung](docs/bedienungsanleitung.md#verhalten-und-fehlerbehebung).
 

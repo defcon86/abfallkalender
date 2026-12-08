@@ -5,10 +5,10 @@
   "categories": ["local_services"],
   "codeowners": ["@defcon86"],
   "config_flow": true,
-  "dependencies": ["file_upload", "http"],
+  "dependencies": ["file_upload", "http", "websocket_api"],
   "documentation": "https://github.com/defcon86/abfallkalender",
   "iot_class": "local_polling",
   "issue_tracker": "https://github.com/defcon86/abfallkalender/issues",
   "requirements": ["icalendar>=6.3.1", "python-dateutil==2.9.0.post0"],
-  "version": "0.2.0"
+  "version": "0.3.0"
 }

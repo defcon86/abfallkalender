@@ -7,7 +7,7 @@ from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from homeassistant.util import dt as dt_util
 
-from . import DOMAIN, GRAPHICS, GRAPHICS_URL
+from . import DOMAIN, GRAPHICS, GRAPHICS_URL, NEXT_PICKUP_OVERALL
 from .core.matching import normalize_title
 from .core.summary import next_pickup
 from .overview import CalendarOverviewEntity
@@ -78,7 +78,7 @@ class NextCalendarPickup(CalendarOverviewEntity, SensorEntity):
     _attr_device_class = SensorDeviceClass.DATE
 
     def __init__(self, coordinator, entry):
-        super().__init__(coordinator, entry, 'next_pickup_overall')
+        super().__init__(coordinator, entry, NEXT_PICKUP_OVERALL)
         self.entry = entry
 
     @property
@@ -100,7 +100,11 @@ class NextCalendarPickup(CalendarOverviewEntity, SensorEntity):
             identity = hashlib.sha256(normalize_title(name).encode()).hexdigest()
             graphic = graphics.get(identity)
             image = f'{GRAPHICS_URL}/small_{graphic}.png' if graphic in GRAPHICS else None
-            pickups.append({'name': name, 'bild': image})
+            pickups.append({
+                'name': name,
+                'bild': image,
+                'bereit': self.coordinator.is_bin_ready(day, name),
+            })
         return {'abfallarten': list(names), 'abholungen': pickups}
 
 

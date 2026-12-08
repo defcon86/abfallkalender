@@ -22,7 +22,7 @@ from custom_components.abfallkalender import (
 from custom_components.abfallkalender.config_flow import SeriesFlow, SeriesOptionsFlow, save_candidate
 from custom_components.abfallkalender.core.calendar import CalendarError
 from custom_components.abfallkalender.core.storage import CalendarStore
-from custom_components.abfallkalender.sensor import async_setup_entry
+from custom_components.abfallkalender.sensor import NextCalendarPickup, async_setup_entry
 from homeassistant.util import dt as dt_util
 
 FIXTURE = Path('/tmp/abfall_integration_test/serie.ics')
@@ -225,11 +225,24 @@ class SeriesTest(IsolatedAsyncioTestCase):
                 self.assertEqual(entities[0].device_info, entities[1].device_info)
                 self.assertEqual(entities[0].native_value, date(2026,12,2))
                 self.assertEqual(entities[1].native_value, 1)
+                overview = next(entity for entity in entities if isinstance(entity, NextCalendarPickup))
+                pickup_day = date(2026, 12, 2)
+                later_day = date(2026, 12, 24)
+                self.assertFalse(overview.extra_state_attributes['abholungen'][0]['bereit'])
+                self.assertFalse(await coordinator.async_set_bin_ready(later_day, 'Biotonne', True))
+                self.assertFalse(await coordinator.async_set_bin_ready(pickup_day, 'Papier', True))
+                self.assertTrue(await coordinator.async_set_bin_ready(pickup_day, 'Biotonne', True))
+                self.assertTrue(overview.extra_state_attributes['abholungen'][0]['bereit'])
+                reloaded = SeriesCoordinator(hass, entry, store)
+                reloaded.readiness = await reloaded.readiness_store.async_load()
+                self.assertTrue(reloaded.is_bin_ready(pickup_day, 'Biotonne'))
                 now.return_value.date.return_value = date(2026,12,3)
                 self.assertFalse(entities[0].available)
                 await coordinator.async_refresh()
-                self.assertEqual(entities[0].native_value, date(2026,12,24))
+                self.assertEqual(entities[0].native_value, later_day)
                 self.assertEqual(entities[1].native_value, 21)
+                self.assertFalse(overview.extra_state_attributes['abholungen'][0]['bereit'])
+                self.assertFalse(await coordinator.async_set_bin_ready(pickup_day, 'Biotonne', False))
                 (next(folder.glob('*.ics'))).write_bytes(b'broken')
                 await coordinator.async_refresh()
                 self.assertFalse(entities[0].available)

@@ -12,7 +12,9 @@ const CARD_TEXT = {
     noBins: 'Keine Tonneninformationen verfügbar.',
     bin: 'Tonne',
     markReady: (name) => `${name} als bereitgestellt markieren`,
+    clearReady: (name) => `Markierung für ${name} entfernen`,
     toggleReady: 'Bereitstellung umschalten',
+    readyError: 'Die Markierung konnte nicht gespeichert werden.',
     sensorLabel: 'Gesamtsensor für die nächste Abholung',
     titleLabel: 'Kartentitel',
     show_title: 'Titel anzeigen',
@@ -33,7 +35,9 @@ const CARD_TEXT = {
     noBins: 'No bin information available.',
     bin: 'Bin',
     markReady: (name) => `Mark ${name} as ready for collection`,
+    clearReady: (name) => `Clear the mark for ${name}`,
     toggleReady: 'Toggle readiness for collection',
+    readyError: 'The mark could not be saved.',
     sensorLabel: 'Overall next collection sensor',
     titleLabel: 'Card title',
     show_title: 'Show title',
@@ -134,6 +138,7 @@ class AbfallkalenderCard extends HTMLElement {
     const text = cardText(this._hass);
     this._rendered = true;
     this._lastToday = this._today();
+    const focused = this.querySelector('.bin-button:focus')?.value;
     this.replaceChildren();
     const card = document.createElement('ha-card');
     const style = document.createElement('style');
@@ -200,6 +205,11 @@ class AbfallkalenderCard extends HTMLElement {
     }
     card.append(style, body);
     this.append(card);
+    if (focused) {
+      requestAnimationFrame(() => {
+        Array.from(card.querySelectorAll('.bin-button')).find((button) => button.value === focused)?.focus();
+      });
+    }
   }
 
   _renderBin(pickup, date, text) {
@@ -209,21 +219,16 @@ class AbfallkalenderCard extends HTMLElement {
     if (!showName && !showImage) return null;
 
     const name = pickup.name || text.bin;
-    // Keep the existing storage identity when an unnamed bin is translated.
-    const storageKey = `abfallkalender:bereit:${JSON.stringify([this._config.entity, pickup.name || 'Tonne'])}`;
-    let ready = false;
-    try {
-      ready = window.localStorage.getItem(storageKey) === date;
-    } catch (_) {
-      // The control still works if browser storage is unavailable.
-    }
-
+    const ready = pickup.bereit === true;
+    const entityId = this._config.entity;
     const item = document.createElement('div');
     item.className = 'item';
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'bin-button';
-    button.setAttribute('aria-label', text.markReady(name));
+    button.value = JSON.stringify([entityId, date, name]);
+    button.setAttribute('aria-label', ready ? text.clearReady(name) : text.markReady(name));
+    button.setAttribute('aria-pressed', String(ready));
     button.title = text.toggleReady;
     const label = document.createElement('span');
     if (showName) label.append(document.createTextNode(name));
@@ -231,6 +236,7 @@ class AbfallkalenderCard extends HTMLElement {
     check.className = 'bin-check';
     check.textContent = showName ? '\u00a0✅' : '✅';
     check.setAttribute('aria-hidden', 'true');
+    check.style.visibility = ready ? 'visible' : 'hidden';
     label.append(check);
 
     if (showImage) {
@@ -244,21 +250,32 @@ class AbfallkalenderCard extends HTMLElement {
       item.append(button);
     }
 
-    const update = () => {
-      check.style.visibility = ready ? 'visible' : 'hidden';
-      button.setAttribute('aria-pressed', String(ready));
-    };
-    button.addEventListener('click', () => {
-      ready = !ready;
+    let pending = false;
+    const error = document.createElement('span');
+    error.setAttribute('role', 'status');
+    error.hidden = true;
+    item.append(error);
+    button.addEventListener('click', async () => {
+      if (pending) return;
+      error.hidden = true;
+      pending = true;
+      button.setAttribute('aria-busy', 'true');
       try {
-        if (ready) window.localStorage.setItem(storageKey, date);
-        else if (window.localStorage.getItem(storageKey) === date) window.localStorage.removeItem(storageKey);
+        await this._hass.callWS({
+          type: 'abfallkalender/set_bin_ready',
+          entity_id: entityId,
+          date,
+          name: pickup.name,
+          ready: !ready,
+        });
       } catch (_) {
-        // Keep the visible state for this render even without browser storage.
+        error.hidden = false;
+        error.textContent = text.readyError;
+      } finally {
+        pending = false;
+        button.setAttribute('aria-busy', 'false');
       }
-      update();
     });
-    update();
     return item;
   }
 }

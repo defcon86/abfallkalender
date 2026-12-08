@@ -10,24 +10,31 @@ from urllib.parse import urlsplit
 from uuid import UUID
 
 from aiohttp import web
+import voluptuous as vol
+
+from homeassistant.auth.permissions.const import POLICY_CONTROL
+from homeassistant.components import websocket_api
 from homeassistant.components.frontend import DATA_EXTRA_MODULE_URL
 from homeassistant.components.http import HomeAssistantView, StaticPathConfig
 from homeassistant.components.lovelace import LOVELACE_DATA
 from homeassistant.components.lovelace.resources import ResourceStorageCollection
-from homeassistant.config_entries import ConfigEntry
+from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryNotReady, HomeAssistantError
 from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.event import async_track_time_change
+from homeassistant.helpers.storage import Store
 from homeassistant.helpers.translation import async_get_translations
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
 
 from .core.calendar import CalendarError
-from .core.matching import Rule
+from .core.matching import Rule, normalize_title
 from .core.schedule import build_schedule
 from .core.storage import CalendarStore
+from .core.summary import next_pickup
 from .core.window_store import load_window
 
 DOMAIN = 'abfallkalender'
@@ -35,6 +42,7 @@ CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 _LOGGER = logging.getLogger(__name__)
 PLATFORMS = [Platform.SENSOR, Platform.BINARY_SENSOR]
 WINDOW_DAYS = 730
+NEXT_PICKUP_OVERALL = 'next_pickup_overall'
 CARD_URL = '/abfallkalender/abfallkalender-card.js'
 _MANAGED_CARD_URL = f'{CARD_URL}?managed_by=abfallkalender'
 GRAPHICS_URL = '/abfallkalender/graphics'
@@ -123,6 +131,7 @@ async def async_setup(hass, config):
         StaticPathConfig(GRAPHICS_URL, str(Path(__file__).parent / 'graphics'), True),
     ])
     hass.http.register_view(DashboardCardView(hass))
+    websocket_api.async_register_command(hass, _async_websocket_set_bin_ready)
     return True
 
 
@@ -130,6 +139,46 @@ def storage_path(hass, storage_id):
     if str(UUID(storage_id)) != storage_id:
         raise ValueError('Invalid storage ID')
     return Path(hass.config.path('.storage', DOMAIN, storage_id))
+
+
+def _calendar_lock(hass, entry):
+    return hass.data.setdefault(DOMAIN, {}).setdefault(entry.data['storage_id'], asyncio.Lock())
+
+
+def _readiness_store(hass, entry):
+    return Store(hass, 1, f'{DOMAIN}.{entry.entry_id}.readiness')
+
+
+@websocket_api.websocket_command({
+    vol.Required('type'): f'{DOMAIN}/set_bin_ready',
+    vol.Required('entity_id'): cv.entity_id,
+    vol.Required('date'): cv.date,
+    vol.Required('name'): str,
+    vol.Required('ready'): bool,
+})
+@websocket_api.async_response
+async def _async_websocket_set_bin_ready(hass, connection, msg):
+    entity_id = msg['entity_id']
+    if not connection.user.permissions.check_entity(entity_id, POLICY_CONTROL):
+        connection.send_error(msg['id'], websocket_api.ERR_UNAUTHORIZED, 'Cannot control this entity')
+        return
+
+    entity = er.async_get(hass).async_get(entity_id)
+    if entity is None or entity.disabled or entity.domain != Platform.SENSOR or entity.platform != DOMAIN:
+        connection.send_error(msg['id'], websocket_api.ERR_NOT_FOUND, 'Calendar overview sensor not found')
+        return
+    entry = hass.config_entries.async_get_entry(entity.config_entry_id)
+    if entry is None or entity.unique_id != f'{entry.entry_id}_{NEXT_PICKUP_OVERALL}':
+        connection.send_error(msg['id'], websocket_api.ERR_NOT_FOUND, 'Calendar overview sensor not found')
+        return
+
+    async with _calendar_lock(hass, entry):
+        if entry.state is not ConfigEntryState.LOADED or not await entry.runtime_data.async_set_bin_ready(
+            msg['date'], msg['name'], msg['ready'],
+        ):
+            connection.send_error(msg['id'], websocket_api.ERR_NOT_FOUND, 'Collection is no longer available')
+            return
+    connection.send_result(msg['id'])
 
 
 def rules_for_store(store, today):
@@ -152,6 +201,38 @@ class SeriesCoordinator(DataUpdateCoordinator):
         self.store = store
         self.names = {}
         self.texts: dict[str, str] = {}
+        self.readiness_store = _readiness_store(hass, entry)
+        self.readiness: dict[str, list[str]] = {}
+
+    def is_bin_ready(self, day, name):
+        return normalize_title(name) in self.readiness.get(day.isoformat(), ())
+
+    async def async_set_bin_ready(self, day, name, ready):
+        """Set a mark for the current collection while holding the calendar lock."""
+        today = dt_util.now().date()
+        if not self.last_update_success or self.data is None or self.data.start != today:
+            return False
+        current_day, names = next_pickup(self.data)
+        if day != current_day or name not in names:
+            return False
+        if ready == self.is_bin_ready(day, name):
+            return True
+
+        date_key = day.isoformat()
+        bins = set(self.readiness.get(date_key, ()))
+        if ready:
+            bins.add(normalize_title(name))
+        else:
+            bins.remove(normalize_title(name))
+        marks = {key: value for key, value in self.readiness.items() if key >= today.isoformat()}
+        if bins:
+            marks[date_key] = sorted(bins)
+        else:
+            del marks[date_key]
+        await self.readiness_store.async_save(marks)
+        self.readiness = marks
+        self.async_update_listeners()
+        return True
 
     def _calculate(self, today):
         rules, self.names = rules_for_store(self.store, today)
@@ -159,9 +240,7 @@ class SeriesCoordinator(DataUpdateCoordinator):
 
     async def _async_update_data(self):
         try:
-            locks = self.hass.data.setdefault(DOMAIN, {})
-            lock = locks.setdefault(self.config_entry.data['storage_id'], asyncio.Lock())
-            async with lock:
+            async with _calendar_lock(self.hass, self.config_entry):
                 return await self.hass.async_add_executor_job(self._calculate, dt_util.now().date())
         except (CalendarError, OSError, ValueError) as err:
             raise UpdateFailed(
@@ -175,6 +254,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     try:
         store = CalendarStore(storage_path(hass, entry.data['storage_id']), dt_util.get_time_zone(hass.config.time_zone))
         coordinator = SeriesCoordinator(hass, entry, store)
+        async with _calendar_lock(hass, entry):
+            coordinator.readiness = await coordinator.readiness_store.async_load() or {}
         coordinator.texts = await async_get_translations(hass, hass.config.language, 'common', [DOMAIN])
         await coordinator.async_config_entry_first_refresh()
     except (ValueError, KeyError) as err:
@@ -205,5 +286,7 @@ async def async_unload_entry(hass, entry):
 
 
 async def async_remove_entry(hass, entry):
-    await hass.async_add_executor_job(shutil.rmtree, storage_path(hass, entry.data['storage_id']), True)
+    async with _calendar_lock(hass, entry):
+        await _readiness_store(hass, entry).async_remove()
+        await hass.async_add_executor_job(shutil.rmtree, storage_path(hass, entry.data['storage_id']), True)
     await _async_sync_card_resource(hass)

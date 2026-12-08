@@ -10,6 +10,7 @@ class Element {
   replaceChildren(...children) { this.children = children; }
   addEventListener(name, fn) { this.listeners[name] = fn; }
   setAttribute(name, value) { (this.attributes ||= {})[name] = value; }
+  querySelector() { return null; }
   dispatchEvent(event) { this.event = event; }
 }
 const registry = new Map();
@@ -133,46 +134,64 @@ test('visibility settings hide the selected parts independently', () => {
   assert.equal(flatten(card).filter((e) => e.tag === 'img').length, 1);
 });
 
-test('toggles the check for one bin and keeps it across reloads for the same pickup', () => {
-  const saved = new Map();
-  context.window.localStorage = {
-    getItem: (key) => saved.get(key) ?? null,
-    setItem: (key, value) => saved.set(key, value),
-    removeItem: (key) => saved.delete(key),
+test('sets and clears the check across open cards when the overall sensor updates', async () => {
+  const date = '2026-12-03';
+  const stateFor = (state, ready) => ({ state, attributes: { abholungen: [
+    { name: 'Bio', bild: '/abfallkalender/graphics/small_brown.png', bereit: ready },
+    { name: 'Papier', bild: null, bereit: false },
+  ] } });
+  const cards = [new Card(), new Card()];
+  cards.forEach((card) => card.setConfig({ entity: 'sensor.next' }));
+  const publish = (state) => cards.forEach((card, index) => {
+    card.hass = {
+      locale: { language: ['de', 'en'][index] },
+      states: { 'sensor.next': state },
+      callWS,
+    };
+  });
+  const commands = [];
+  const callWS = (command) => {
+    commands.push({ ...command });
+    publish(stateFor(command.date, command.ready));
   };
-  try {
-    const state = { state: '2026-12-03', attributes: { abholungen: [
-      { name: 'Bio', bild: '/abfallkalender/graphics/small_brown.png' },
-      { name: 'Papier', bild: null },
-    ] } };
-    const card = makeCard(state);
-    const [bio, paper] = flatten(card).filter((e) => e.tag === 'button');
-    const [bioCheck, paperCheck] = flatten(card).filter((e) => e.className === 'bin-check');
-    assert.ok(bio.children.some((e) => e.tag === 'img'));
-    assert.ok(paper.children.some((e) => flatten(e).some((child) => child.textContent === 'Papier')));
-    assert.equal(bioCheck.style.visibility, 'hidden');
-
-    bio.listeners.click();
-    assert.equal(bio.attributes['aria-pressed'], 'true');
-    assert.equal(bioCheck.textContent.trim(), '✅');
-    assert.equal(bioCheck.style.visibility, 'visible');
-    assert.equal(paperCheck.style.visibility, 'hidden');
-    const englishCard = makeCard(state);
-    englishCard.hass = { locale: { language: 'en' }, states: { 'sensor.next': state } };
-    assert.equal(flatten(englishCard).find((e) => e.className === 'bin-check').style.visibility, 'visible');
-    assert.equal(flatten(makeCard(state)).find((e) => e.className === 'bin-check').style.visibility, 'visible');
-    assert.equal(flatten(makeCard({ ...state, state: '2026-12-10' })).find((e) => e.className === 'bin-check').style.visibility, 'hidden');
-
-    bio.listeners.click();
-    assert.equal(bio.attributes['aria-pressed'], 'false');
-    assert.equal(bioCheck.style.visibility, 'hidden');
-    assert.equal(flatten(makeCard(state)).find((e) => e.className === 'bin-check').style.visibility, 'hidden');
-
-    paper.listeners.click();
-    assert.equal(paperCheck.style.visibility, 'visible');
-  } finally {
-    delete context.window.localStorage;
+  const buttons = (card) => flatten(card).filter((el) => el.tag === 'button');
+  const checks = (card) => flatten(card).filter((el) => el.className === 'bin-check');
+  publish(stateFor(date, false));
+  const [bio, paper] = buttons(cards[0]);
+  assert.ok(bio.children.some((el) => el.tag === 'img'));
+  assert.ok(flatten(paper).some((el) => el.textContent === 'Papier'));
+  assert.equal(checks(cards[0])[0].style.visibility, 'hidden');
+  await bio.listeners.click();
+  for (const card of cards) {
+    assert.equal(buttons(card)[0].attributes['aria-pressed'], 'true');
+    assert.equal(checks(card)[0].textContent.trim(), '✅');
+    assert.equal(checks(card)[0].style.visibility, 'visible');
+    assert.equal(checks(card)[1].style.visibility, 'hidden');
   }
+  assert.equal(checks(makeCard(stateFor(date, true)))[0].style.visibility, 'visible');
+  await buttons(cards[1])[0].listeners.click();
+  assert.deepEqual(commands, [true, false].map((ready) => ({
+    type: 'abfallkalender/set_bin_ready', entity_id: 'sensor.next', date, name: 'Bio', ready,
+  })));
+  assert.ok(cards.every((card) => checks(card)[0].style.visibility === 'hidden'));
+  publish(stateFor('2026-12-10', false));
+  assert.ok(cards.every((card) => buttons(card)[0].attributes['aria-pressed'] === 'false'));
+});
+
+test('reports a rejected change and keeps the last state from Home Assistant', async () => {
+  const card = new Card();
+  card.setConfig({ entity: 'sensor.next' });
+  card.hass = {
+    locale: { language: 'en' },
+    states: { 'sensor.next': {
+      state: '2026-12-03', attributes: { abholungen: [{ name: 'Bio', bereit: true }] },
+    } },
+    callWS: async () => { throw new Error('Rejected'); },
+  };
+  const button = flatten(card).find((el) => el.tag === 'button');
+  await button.listeners.click();
+  assert.equal(button.attributes['aria-pressed'], 'true');
+  assert.equal(flatten(card).find((el) => el.attributes?.role === 'status').textContent, 'The mark could not be saved.');
 });
 
 test('editor persists visibility choices without losing entity', () => {

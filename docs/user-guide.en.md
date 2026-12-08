@@ -132,7 +132,7 @@ lovelace:
 
 When a bin is at the curb, tap its graphic in **Abfallkalender – next collection**. A ✅ appears after its name. Tap again to clear it. If the bin has no visible graphic, tap its name. If the name is hidden, the ✅ appears below the graphic. The graphic stays in the same position as you toggle the mark.
 
-Each mark applies to one bin and the collection date shown. Marks survive a reload and are stored separately in each browser and device.
+Each mark applies to one bin and the collection date shown. Home Assistant saves it and updates all open cards for the same calendar immediately, including on other devices. Marks survive page reloads and Home Assistant restarts. After upgrading to live sync, set any marks you previously saved in your browser again.
 
 ### Use standard cards
 
