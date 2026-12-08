@@ -19,9 +19,17 @@ Die Integration arbeitet lokal. Ein Import ist eine Momentaufnahme: Wenn der Ent
 
 ## Installation und Einrichtung
 
+<!-- ha-marketplace:exclude-start -->
+
 ### Über den Marketplace
 
-Öffne **Einstellungen → Marketplace → Aus Link hinzufügen** und gib `https://github.com/defcon86/abfallkalender` ein. Verbinde GitHub, wenn Home Assistant danach fragt, und wähle bei Bedarf **Integration** als Typ. Installiere **Abfallkalender**, starte Home Assistant neu und richte den Kalender unter **Einstellungen → Geräte & Dienste → Integration hinzufügen** ein. [Schritt-für-Schritt-Anleitung](docs/bedienungsanleitung.md#über-den-marketplace-installieren)
+[![Abfallkalender im Home-Assistant-Marketplace öffnen](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=defcon86&repository=abfallkalender&category=integration)
+
+Der Button öffnet Abfallkalender im Marketplace deiner Home-Assistant-Instanz. Bestätige bei Bedarf das Hinzufügen des Repositorys und verbinde GitHub, wenn Home Assistant danach fragt. Wähle **Installieren**, starte Home Assistant neu und richte den Kalender unter **Einstellungen → Geräte & Dienste → Integration hinzufügen** ein.
+
+Du kannst das Repository auch unter **Einstellungen → Marketplace → Aus Link hinzufügen** mit der URL `https://github.com/defcon86/abfallkalender` hinzufügen. [Schritt-für-Schritt-Anleitung](docs/bedienungsanleitung.md#über-den-marketplace-installieren)
+
+<!-- ha-marketplace:exclude-end -->
 
 ### Integrationsdateien manuell kopieren
 
