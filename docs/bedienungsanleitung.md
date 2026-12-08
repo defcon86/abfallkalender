@@ -21,6 +21,8 @@ Die Integration liest lokale iCalendar-Dateien (`.ics`) ein und erstellt Sensore
 
 Die Dashboard-Karte kommt mit der Integration. Ihre Ressource registrierst du anschließend einmalig unter [Darstellung im Dashboard](#darstellung-im-dashboard). [Home-Assistant-Dokumentation zu benutzerdefinierten Repositories](https://www.home-assistant.io/integrations/marketplace/#custom-repositories)
 
+Das mitgelieferte Abfallkalender-Symbol steht Home Assistant nach der Installation zur Verfügung. Für die Marketplace-Vorschau vor der Installation bezieht Home Assistant Symbole über seinen zentralen Katalog. [Home-Assistant-Dokumentation zu Symbolen im Marketplace](https://contributors.home-assistant.io/marketplace/guides/integrations/#brand-images)
+
 ### Integrationsdateien manuell kopieren
 
 1. Öffne das [GitHub-Repository](https://github.com/defcon86/abfallkalender) und lade den aktuellen Stand über die Download-Funktion als Archiv herunter. Entpacke das Archiv auf deinem Computer.
@@ -232,7 +234,7 @@ Zum Entfernen lösche zunächst unter **Einstellungen → Geräte & Dienste → 
 
 - **Integration wird nicht gefunden:** Prüfe den Pfad `custom_components/abfallkalender/manifest.json` im Home-Assistant-Konfigurationsverzeichnis und starte Home Assistant vollständig neu. Sieh bei anhaltenden Fehlern in die Home-Assistant-Protokolle.
 - **Karte wird nicht angeboten oder geladen:** Kontrolliere die registrierte Ressourcen-URL `/abfallkalender/abfallkalender-card.js` und den Typ **JavaScript-Modul**. Lade anschließend den Browser neu. Prüfe bei einer bestehenden Karte auch, ob der Sensor **Nächste Abholung gesamt** des gewünschten Kalenders ausgewählt ist.
-- **Karte zeigt nach einem Update noch den alten Stand.** Lade das Dashboard neu. Wenn es weiterhin die alte Kartenversion anzeigt, ergänze unter **Einstellungen → Dashboards → Ressourcen** eine neue Versionskennung an der vorhandenen Modul-URL, etwa `/abfallkalender/abfallkalender-card.js?v=2`. Lade danach das Dashboard erneut.
+- **Das ✅ fehlt nach einem Update.** Öffne die mitgelieferte Karte `custom:abfallkalender-card` und tippe auf die Grafik oder, falls die Grafik fehlt, auf den Namen. Wenn die Karte noch den alten Stand zeigt, lade das Dashboard vollständig neu. Ergänze bei Bedarf unter **Einstellungen → Dashboards → Ressourcen** eine neue Versionskennung an der vorhandenen Modul-URL, etwa `/abfallkalender/abfallkalender-card.js?v=2`. Lade danach das Dashboard erneut.
 - **`unknown` statt `Aus`:** Die Testversion trifft keine negative Aussage, wenn der Kalenderzeitraum erschöpft oder eine Zuordnung unklar ist. Für `Aus` muss ein späterer bekannter Termin im selben Kalenderjahr vorliegen. Liegt der früheste zukünftige Termin erst im Folgejahr, bleibt auch die Gesamtübersicht `unknown`. Prüfe, ob die passende Jahresdatei importiert wurde, und sieh in das Attribut `hinweis`.
 - **`unavailable`:** Die gespeicherten Daten konnten nicht zuverlässig geladen werden, eine Aktualisierung ist fehlgeschlagen oder der Schnappschuss ist veraltet. Prüfe den Integrationsstatus und die Home-Assistant-Protokolle; teile dabei keine Adressen oder privaten Kalenderinhalte.
 - **Ungültige oder nicht unterstützte Datei:** Die Vorschau prüft die ICS-Daten. Die Testversion begrenzt die Dateigröße auf 2 MiB und lehnt unter anderem zeitgebundene Serienausnahmen sowie `RANGE=THISANDFUTURE` ab. Mehr Details und weitere Grenzen stehen unter [Wiederholungen](../entwicklung/dokumentation/wiederholungen.md).

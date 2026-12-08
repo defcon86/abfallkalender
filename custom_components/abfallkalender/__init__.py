@@ -8,10 +8,11 @@ from pathlib import Path
 from unicodedata import normalize
 from uuid import UUID
 
+from aiohttp import web
+from homeassistant.components.http import HomeAssistantView, StaticPathConfig
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.components.http import StaticPathConfig
 from homeassistant.exceptions import ConfigEntryNotReady
 from homeassistant.helpers.event import async_track_time_change
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
@@ -35,11 +36,25 @@ GRAPHICS = {
 }
 
 
+class DashboardCardView(HomeAssistantView):
+    """Serve the dashboard module with revalidation after updates."""
+
+    url = '/abfallkalender/abfallkalender-card.js'
+    name = 'abfallkalender:dashboard-card'
+    requires_auth = False
+
+    async def get(self, request: web.Request) -> web.FileResponse:
+        return web.FileResponse(
+            Path(__file__).with_name('abfallkalender-card.js'),
+            headers={'Cache-Control': 'no-cache'},
+        )
+
+
 async def async_setup(hass, config):
     await hass.http.async_register_static_paths([
         StaticPathConfig(GRAPHICS_URL, str(Path(__file__).parent / 'graphics'), True),
-        StaticPathConfig('/abfallkalender/abfallkalender-card.js', str(Path(__file__).parent / 'abfallkalender-card.js'), False),
     ])
+    hass.http.register_view(DashboardCardView())
     return True
 
 
