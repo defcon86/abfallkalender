@@ -6,6 +6,8 @@ Diese Anleitung führt von der Installation bis zur Anzeige der Abholtermine im 
 
 Die Integration liest lokale iCalendar-Dateien (`.ics`) ein und erstellt Sensoren für kommende Abholtermine. Ein Import ist eine Momentaufnahme: Änderungen beim Entsorger erscheinen nicht automatisch in Home Assistant.
 
+Einrichtung, Optionen sowie Dashboard-Karte und Karteneditor folgen der Sprache in deinem Home-Assistant-Profil. Die Namen der Sensoren und die Texte des Anzeigesensors folgen der Systemsprache. Namen aus der ICS-Datei und selbst vergebene Titel werden wie eingegeben angezeigt.
+
 ## Voraussetzungen
 
 - Eine laufende Home-Assistant-Installation und Administratorzugriff.
@@ -59,7 +61,7 @@ Die neue Datei wird **hinzugefügt**; vorhandene Dateien bleiben erhalten. So k�
 ## Gespeicherte Datei ersetzen oder entfernen
 
 1. Öffne **Einstellungen → Geräte & Dienste → Abfallkalender → Konfigurieren**.
-2. Wähle **ICS-Datei ersetzen** oder **ICS-Datei entfernen**. Die Dateiauswahl zeigt eine Kurzkennung sowie den ersten und letzten gefundenen Termin und die Anzahl der Termine im aktuellen 730-Tage-Zeitfenster. Fehlen dort Termine, steht ein entsprechender Hinweis. Die ursprünglichen Dateinamen wurden bisher nicht gespeichert und können deshalb nicht angezeigt werden.
+2. Wähle **ICS-Datei ersetzen** oder **ICS-Datei entfernen**. Die Dateiauswahl zeigt eine Kurzkennung, den Datumsbereich im Format `JJJJ-MM-TT` und die Anzahl der Termine im aktuellen 730-Tage-Zeitfenster. Eine `0` steht für ein leeres Zeitfenster, ein Strich für eine nicht lesbare Datei. Die Dateien werden über ihre Kurzkennung identifiziert.
 3. Beim Ersetzen: Wähle die bisherige Datei und anschließend die neue `.ics`-Datei. Kontrolliere die Vorschau und bestätige erst dann den Austausch. Ungültige Dateien oder widersprüchliche UID-Definitionen werden abgelehnt; die alte Datei bleibt dabei erhalten.
 4. Beim Entfernen: Wähle die Datei und bestätige die angezeigte Auswahl. Bis zur Bestätigung bleibt die Datei erhalten. Die übrigen Dateien und Grafikzuordnungen bleiben bestehen. Die letzte Datei eines Eintrags kann nicht einzeln entfernt werden; sie lässt sich ersetzen oder zusammen mit dem gesamten Integrationseintrag löschen.
 
@@ -95,7 +97,7 @@ Zusätzlich gibt es pro Integrationseintrag ein gemeinsames Kalendergerät mit:
 
 Die kalenderweiten Entitäten enthalten bei einem bekannten Ergebnis das Attribut `abfallarten` mit den zugehörigen Titeln. Fallen mehrere Abholungen auf denselben Tag, stehen alle erkannten Abfallarten in der Liste. Bei `unknown` kann stattdessen ein Attribut `hinweis` erklären, dass die Kalenderdaten geprüft werden müssen.
 
-Auch der Anzeigesensor enthält die betroffenen `abfallarten` und das ISO-Datum als `abholdatum`. Sein Attribut `hervorheben` ist bei einem Termin heute oder morgen `true`, bei späteren Terminen `false`. Bei unklarer Datenlage bleibt der Zustand `unknown`; bei Fehlern oder veralteten Daten ist der Sensor `unavailable`.
+Auch der Anzeigesensor enthält die betroffenen `abfallarten` und das ISO-Datum als `abholdatum`. Sein Attribut `hervorheben` ist bei einem Termin heute oder morgen `true`, bei späteren Terminen `false`. Bei unklarer Datenlage bleibt der Zustand `unknown`; bei Fehlern oder veralteten Daten ist der Sensor `unavailable`. In englischer Systemsprache liefert der Anzeigesensor `Today`, `Tomorrow` oder ein Datum im Format `MM/TT/JJJJ`. Für sprachunabhängige Automationen verwende das ISO-Datum `abholdatum` oder die binären Sensoren.
 
 Der Anzeigesensor stellt außerdem ein Kalendersymbol als Entitätsbild bereit: gelb für heute oder morgen, grau für spätere Termine. Um es in einer normalen Home-Assistant-Kachel zu sehen, füge die Entität **Nächste Abholung Anzeige** hinzu und aktiviere im Karteneditor **Entitätsbild anzeigen**. Bei unbekannter Datenlage wird kein gelbes Bild angezeigt.
 

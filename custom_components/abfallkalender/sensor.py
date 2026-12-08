@@ -10,7 +10,7 @@ from homeassistant.util import dt as dt_util
 from . import DOMAIN, GRAPHICS, GRAPHICS_URL
 from .core.matching import normalize_title
 from .core.summary import next_pickup
-from .overview import CalendarOverviewEntity, UNKNOWN_HINT
+from .overview import CalendarOverviewEntity
 
 
 async def async_setup_entry(hass, entry, async_add_entities):
@@ -43,7 +43,7 @@ class PickupSensor(CoordinatorEntity, SensorEntity):
         self.days = days
         self._attr_unique_id = f'{entry.entry_id}_{identity}_{"days" if days else "date"}'
         self._attr_device_info = DeviceInfo(identifiers={(DOMAIN, f'{entry.entry_id}_{identity}')}, name=name)
-        self._attr_name = 'Tage bis Abholung' if days else 'Nächste Abholung'
+        self._attr_translation_key = 'pickup_days' if days else 'pickup_date'
         if days:
             self._attr_native_unit_of_measurement = 'd'
         else:
@@ -75,7 +75,6 @@ class PickupSensor(CoordinatorEntity, SensorEntity):
 class NextCalendarPickup(CalendarOverviewEntity, SensorEntity):
     """Earliest known collection across all waste types."""
 
-    _attr_name = 'Nächste Abholung gesamt'
     _attr_device_class = SensorDeviceClass.DATE
 
     def __init__(self, coordinator, entry):
@@ -94,7 +93,7 @@ class NextCalendarPickup(CalendarOverviewEntity, SensorEntity):
             return None
         day, names = next_pickup(self.coordinator.data)
         if day is None:
-            return {'hinweis': UNKNOWN_HINT}
+            return {'hinweis': self._text('unknown_schedule')}
         graphics = self.entry.options.get('graphics', {})
         pickups = []
         for name in names:
@@ -107,8 +106,6 @@ class NextCalendarPickup(CalendarOverviewEntity, SensorEntity):
 
 class NextPickupDisplay(CalendarOverviewEntity, SensorEntity):
     """Display a relative label or a formatted date for the next pickup."""
-
-    _attr_name = 'Nächste Abholung Anzeige'
 
     def __init__(self, coordinator, entry):
         super().__init__(coordinator, entry, 'next_pickup_display')
@@ -132,10 +129,10 @@ class NextPickupDisplay(CalendarOverviewEntity, SensorEntity):
             return None
         days = (day - self.coordinator.data.start).days
         if days == 0:
-            return 'Heute'
+            return self._text('today')
         if days == 1:
-            return 'Morgen'
-        return day.strftime('%d.%m.%Y')
+            return self._text('tomorrow')
+        return day.strftime(self._text('display_date_format'))
 
     @property
     def extra_state_attributes(self):
@@ -143,7 +140,7 @@ class NextPickupDisplay(CalendarOverviewEntity, SensorEntity):
             return None
         day, names = next_pickup(self.coordinator.data)
         if day is None:
-            return {'hinweis': UNKNOWN_HINT}
+            return {'hinweis': self._text('unknown_schedule')}
         return {
             'abholdatum': day.isoformat(),
             'abfallarten': list(names),

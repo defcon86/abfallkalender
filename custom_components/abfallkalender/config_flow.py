@@ -47,13 +47,13 @@ def file_choices(hass, storage_id, today):
         try:
             occurrences = parse_window(data, store.local_tz, today, today + timedelta(days=WINDOW_DAYS))
         except (ValueError, UnicodeError, TypeError):
-            description = 'nicht lesbar'
+            description = '—'
         else:
             if occurrences:
                 first, last = occurrences[0].day, occurrences[-1].day
-                description = f'{first:%d.%m.%Y}–{last:%d.%m.%Y}, {len(occurrences)} Termine'
+                description = f'{first.isoformat()} – {last.isoformat()} · {len(occurrences)}'
             else:
-                description = 'keine Termine im Zeitfenster'
+                description = '0'
         choices.append((identifier, fingerprint, f'{identifier[:8]} · {description}'))
     return choices
 
@@ -267,11 +267,11 @@ class SeriesOptionsFlow(UploadSteps, config_entries.OptionsFlow):
         }
         saved = self.config_entry.options.get('graphics', {})
         self._initial_graphics = {}
-        choices = [selector.SelectOptionDict(value='none', label='Keine Grafik')]
-        choices.extend(selector.SelectOptionDict(value=key, label=label) for key, label in GRAPHICS.items())
         graphic_selector = selector.SelectSelector(
             selector.SelectSelectorConfig(
-                options=choices, mode=selector.SelectSelectorMode.DROPDOWN, translation_key='bin_graphic'
+                options=['none', *GRAPHICS],
+                mode=selector.SelectSelectorMode.DROPDOWN,
+                translation_key='bin_graphic',
             )
         )
         schema = {}

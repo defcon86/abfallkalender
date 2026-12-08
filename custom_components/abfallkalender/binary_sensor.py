@@ -5,7 +5,7 @@ from datetime import timedelta
 from homeassistant.components.binary_sensor import BinarySensorEntity
 
 from .core.summary import pickup_on
-from .overview import CalendarOverviewEntity, UNKNOWN_HINT
+from .overview import CalendarOverviewEntity
 
 
 async def async_setup_entry(hass, entry, async_add_entities):
@@ -22,7 +22,6 @@ class PickupDaySensor(CalendarOverviewEntity, BinarySensorEntity):
     def __init__(self, coordinator, entry, offset):
         super().__init__(coordinator, entry, 'pickup_today' if offset == 0 else 'pickup_tomorrow')
         self.offset = offset
-        self._attr_name = 'Abholung heute' if offset == 0 else 'Abholung morgen'
 
     def _summary(self):
         return pickup_on(self.coordinator.data, self.coordinator.data.start + timedelta(days=self.offset))
@@ -38,4 +37,7 @@ class PickupDaySensor(CalendarOverviewEntity, BinarySensorEntity):
         if not self.available:
             return None
         result = self._summary()
-        return {'abfallarten': list(result.waste_types)} if result.has_pickup is not None else {'hinweis': UNKNOWN_HINT}
+        return (
+            {'abfallarten': list(result.waste_types)}
+            if result.has_pickup is not None else {'hinweis': self._text('unknown_schedule')}
+        )

@@ -20,6 +20,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryNotReady, HomeAssistantError
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.event import async_track_time_change
+from homeassistant.helpers.translation import async_get_translations
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
 
@@ -37,12 +38,10 @@ WINDOW_DAYS = 730
 CARD_URL = '/abfallkalender/abfallkalender-card.js'
 _MANAGED_CARD_URL = f'{CARD_URL}?managed_by=abfallkalender'
 GRAPHICS_URL = '/abfallkalender/graphics'
-GRAPHICS = {
-    'black': 'Schwarz', 'blue': 'Blau', 'brown': 'Braun',
-    'brown_black': 'Braun / Schwarz', 'green': 'Grün',
-    'green_black': 'Grün / Schwarz', 'orange': 'Orange', 'red': 'Rot', 'yellow': 'Gelb',
-    'yellow_black': 'Gelb / Schwarz',
-}
+GRAPHICS = (
+    'black', 'blue', 'brown', 'brown_black', 'green', 'green_black', 'orange', 'red', 'yellow',
+    'yellow_black',
+)
 
 
 class DashboardCardView(HomeAssistantView):
@@ -152,6 +151,7 @@ class SeriesCoordinator(DataUpdateCoordinator):
         super().__init__(hass, _LOGGER, config_entry=entry, name=DOMAIN, update_interval=None)
         self.store = store
         self.names = {}
+        self.texts: dict[str, str] = {}
 
     def _calculate(self, today):
         rules, self.names = rules_for_store(self.store, today)
@@ -164,16 +164,25 @@ class SeriesCoordinator(DataUpdateCoordinator):
             async with lock:
                 return await self.hass.async_add_executor_job(self._calculate, dt_util.now().date())
         except (CalendarError, OSError, ValueError) as err:
-            raise UpdateFailed('Kalenderdaten konnten nicht aktualisiert werden') from err
+            raise UpdateFailed(
+                'Calendar data could not be updated',
+                translation_domain=DOMAIN,
+                translation_key='calendar_update_failed',
+            ) from err
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     try:
         store = CalendarStore(storage_path(hass, entry.data['storage_id']), dt_util.get_time_zone(hass.config.time_zone))
         coordinator = SeriesCoordinator(hass, entry, store)
+        coordinator.texts = await async_get_translations(hass, hass.config.language, 'common', [DOMAIN])
         await coordinator.async_config_entry_first_refresh()
     except (ValueError, KeyError) as err:
-        raise ConfigEntryNotReady('Gespeicherte Kalender konnten nicht geladen werden') from err
+        raise ConfigEntryNotReady(
+            'Stored calendar files could not be loaded',
+            translation_domain=DOMAIN,
+            translation_key='calendar_load_failed',
+        ) from err
     entry.runtime_data = coordinator
     entry.async_on_unload(entry.add_update_listener(_async_update_listener))
 

@@ -6,9 +6,6 @@ from homeassistant.util import dt as dt_util
 
 from . import DOMAIN
 
-UNKNOWN_HINT = 'Keine sichere Aussage; Kalenderdaten für diesen Zeitraum prüfen.'
-
-
 class CalendarOverviewEntity(CoordinatorEntity):
     """Represent data for one configured calendar."""
 
@@ -18,10 +15,14 @@ class CalendarOverviewEntity(CoordinatorEntity):
     def __init__(self, coordinator, entry, suffix):
         super().__init__(coordinator)
         self._attr_unique_id = f'{entry.entry_id}_{suffix}'
+        self._attr_translation_key = suffix
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, f'{entry.entry_id}_calendar')},
             name=entry.title,
         )
+
+    def _text(self, key: str) -> str:
+        return self.coordinator.texts[f'component.{DOMAIN}.common.{key}']
 
     @property
     def available(self):

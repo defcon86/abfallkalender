@@ -15,7 +15,11 @@ class Element {
 const registry = new Map();
 const context = {
   HTMLElement: Element,
-  document: { createElement: (tag) => new Element(tag), createTextNode: (text) => { const el = new Element(); el.textContent = text; return el; } },
+  document: {
+    createElement: (tag) => new Element(tag),
+    createTextNode: (text) => { const el = new Element(); el.textContent = text; return el; },
+    querySelector: () => null,
+  },
   customElements: { define: (name, value) => registry.set(name, value) },
   window: {},
   CustomEvent: class { constructor(type, options) { this.type = type; this.detail = options.detail; } },
@@ -81,6 +85,40 @@ test('formats today, tomorrow and weekdays across year boundaries', () => {
   assert.equal(card._dateLabel('2027-01-02'), 'Samstag, 02.01.2027');
 });
 
+test('switches the card, date and picker labels to the profile language', () => {
+  const state = { state: '2027-01-02', attributes: { abholungen: [{ name: 'Bio' }] } };
+  const card = makeCard(state);
+  const hass = { locale: { language: 'en-GB' }, states: { 'sensor.next': state } };
+  card._today = () => '2026-12-31';
+  card.hass = hass;
+  const elements = flatten(card);
+  assert.ok(elements.some((e) => e.textContent === 'Next collection'));
+  assert.ok(elements.some((e) => e.textContent === 'Saturday, 02/01/2027'));
+  assert.ok(elements.some((e) => e.textContent === 'Bio'));
+  assert.equal(elements.find((e) => e.tag === 'button').attributes['aria-label'], 'Mark Bio as ready for collection');
+  assert.equal(card._dateLabel('2026-12-31'), 'Today, 31/12/2026');
+  assert.equal(card._dateLabel('2027-01-01'), 'Tomorrow, 01/01/2027');
+
+  const querySelector = context.document.querySelector;
+  try {
+    context.document.querySelector = () => ({ hass });
+    assert.equal(context.window.customCards[0].name, 'Abfallkalender – next collection');
+  } finally {
+    context.document.querySelector = querySelector;
+  }
+});
+
+test('switches editor labels and retains the configured title', () => {
+  const editor = new Editor();
+  editor.setConfig({ title: 'Unsere Tonnen' });
+  editor.hass = { locale: { language: 'de' }, states: {} };
+  editor.hass = { locale: { language: 'en' }, states: {} };
+  const elements = flatten(editor);
+  assert.ok(elements.some((e) => e.textContent === 'Overall next collection sensor'));
+  assert.ok(elements.some((e) => e.textContent.trim() === 'Show date'));
+  assert.equal(elements.find((e) => e.type === 'text').value, 'Unsere Tonnen');
+});
+
 test('visibility settings hide the selected parts independently', () => {
   const card = makeCard({ state: '2026-12-03', attributes: { abholungen: [
     { name: 'Bio', bild: '/abfallkalender/graphics/small_brown.png' },
@@ -119,6 +157,9 @@ test('toggles the check for one bin and keeps it across reloads for the same pic
     assert.equal(bioCheck.textContent.trim(), '✅');
     assert.equal(bioCheck.style.visibility, 'visible');
     assert.equal(paperCheck.style.visibility, 'hidden');
+    const englishCard = makeCard(state);
+    englishCard.hass = { locale: { language: 'en' }, states: { 'sensor.next': state } };
+    assert.equal(flatten(englishCard).find((e) => e.className === 'bin-check').style.visibility, 'visible');
     assert.equal(flatten(makeCard(state)).find((e) => e.className === 'bin-check').style.visibility, 'visible');
     assert.equal(flatten(makeCard({ ...state, state: '2026-12-10' })).find((e) => e.className === 'bin-check').style.visibility, 'hidden');
 

@@ -58,7 +58,7 @@ class FileManagementTest(IsolatedAsyncioTestCase):
 
     async def test_replace_validates_before_commit_and_preserves_id_and_other_file(self):
         _, digest, label = self.choice(self.ident)
-        self.assertIn('02.12.2026', label)
+        self.assertIn('2026-12-02 – 2026-12-02 · 1', label)
         save_candidate(self.hass, self.storage_id, self.replacement, TODAY, self.ident, digest)
         self.assertEqual((self.folder / f'{self.ident}.ics').read_bytes(), self.replacement)
         self.assertEqual((self.folder / f'{self.other_id}.ics').read_bytes(), self.other)
@@ -173,6 +173,7 @@ class FileManagementTest(IsolatedAsyncioTestCase):
             self.assertEqual([(field['name'], field['default']) for field in fields], [
                 ('„Biotonne“', 'brown'), ('„Papier“', 'blue'), ('„Restmüll“', 'none'),
             ])
+            self.assertTrue(all(field['selector']['select']['translation_key'] == 'bin_graphic' for field in fields))
             self.assertEqual(result['step_id'], 'graphics')
             flow.async_create_entry.assert_not_called()
             # Keep an assignment changed elsewhere while the form was open.

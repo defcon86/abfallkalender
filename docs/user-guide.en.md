@@ -4,7 +4,7 @@
 
 Abfallkalender reads local iCalendar files (`.ics`) and creates sensors for upcoming collections. If your collection provider changes the schedule, import an updated file.
 
-This guide covers the early test version tested with Home Assistant Container 2026.11.3. The built-in Marketplace is available starting with Home Assistant 2026.11. The setup and options dialogs are available in English and German. The current entity names and the built-in dashboard card labels are in German, so this guide uses their exact names where you need to search for them.
+This guide covers the early test version tested with Home Assistant Container 2026.11.3. The built-in Marketplace is available starting with Home Assistant 2026.11. Setup, options, the dashboard card, and its editor follow your Home Assistant profile language. Shared sensor names and display states follow the system language. Titles from the imported calendar and titles you enter are shown as supplied.
 
 ## What you need
 
@@ -58,7 +58,7 @@ You can keep separate annual files in one calendar. If two files disagree about 
 ## Replace or remove a stored file
 
 1. Open **Settings → Devices & services → Abfallkalender → Configure**.
-2. Select **Replace an ICS file** or **Remove an ICS file**. Identify the file by its short identifier, first and last event dates, and event count in the current 730-day window. When there are no events in the window, the picker says so. The picker shows stored identifiers in place of the original filenames.
+2. Select **Replace an ICS file** or **Remove an ICS file**. Identify the file by its short identifier, date range in `YYYY-MM-DD` format, and event count in the current 730-day window. A `0` indicates an empty window. A dash indicates an unreadable file.
 3. To replace a file, choose the original and the replacement file, then review and confirm the preview. If the replacement is invalid or contains a conflicting UID, the original stays in place.
 4. To remove a file, select it and confirm. Other files and bin graphic assignments are kept. For the last file, replace it or remove the entire integration entry.
 
@@ -78,23 +78,23 @@ Each title recognized in the current window has a device with these entities.
 
 | Entity | What it shows |
 | --- | --- |
-| **Nächste Abholung** | Next collection date for the waste type. |
-| **Tage bis Abholung** | Whole calendar days until that collection. Today is `0` and tomorrow is `1`. |
+| **Next collection** | Next collection date for the waste type. |
+| **Days until collection** | Whole calendar days until that collection. Today is `0` and tomorrow is `1`. |
 
 Each integration entry also has a shared calendar device with these entities.
 
 | Entity | What it shows |
 | --- | --- |
-| **Nächste Abholung gesamt** | Earliest collection date that can be determined across all waste types. |
-| **Nächste Abholung Anzeige** | `Heute` (Today), `Morgen` (Tomorrow), or the next date in `DD.MM.YYYY` format. |
-| **Abholung heute** | Binary sensor that is on when a collection is known to take place today. |
-| **Abholung morgen** | Binary sensor that is on when a collection is known to take place tomorrow. |
+| **Next collection overall** | Earliest collection date that can be determined across all waste types. |
+| **Next collection display** | `Today`, `Tomorrow`, or the next date in `MM/DD/YYYY` format when the system language is English. |
+| **Collection today** | Binary sensor that is on when a collection is known to take place today. |
+| **Collection tomorrow** | Binary sensor that is on when a collection is known to take place tomorrow. |
 
 The calendar-wide entities expose the affected event titles in `abfallarten` when their result is known. Collections on the same day appear together. A sensor in the `unknown` state may include a `hinweis` attribute explaining what to check.
 
-The display sensor also provides the ISO date in `abholdatum`. Its `hervorheben` attribute is `true` for today or tomorrow and `false` for later dates. The sensor is `unknown` when the next date cannot be determined and `unavailable` when the data is stale or could not be loaded.
+The display sensor also provides the ISO date in `abholdatum`. Its `hervorheben` attribute is `true` for today or tomorrow and `false` for later dates. The sensor is `unknown` when the next date cannot be determined and `unavailable` when the data is stale or could not be loaded. Use `abholdatum` or the binary sensors in automations that should continue to work across changes to the system language.
 
-To show the display sensor's calendar icon in a tile, add **Nächste Abholung Anzeige** and enable **Show entity picture**. The icon is yellow for today or tomorrow and gray for later dates. You can also configure the tile in its code editor.
+To show the display sensor's calendar icon in a tile, add **Next collection display** and enable **Show entity picture**. The icon is yellow for today or tomorrow and gray for later dates. You can also configure the tile in its code editor.
 
 ```yaml
 type: tile
@@ -112,9 +112,9 @@ The card shows the next collection date and the bins collected that day, with gr
 
 ![Example Abfallkalender card showing three bins collected on the same day](../entwicklung/graphics/card.png)
 
-When you set up the calendar, the integration registers the card under **Settings → Dashboards → Resources**, reusing an existing entry for the card if present. Reload Home Assistant in the browser. Edit the dashboard, choose **Add card**, and search for **Abfallkalender – nächste Abholung**. Select **Nächste Abholung gesamt** for the calendar you want, then save. A sensor may be preselected if its next date is already known.
+When you set up the calendar, the integration registers the card under **Settings → Dashboards → Resources**, reusing an existing entry for the card if present. Reload Home Assistant in the browser. Edit the dashboard, choose **Add card**, and search for **Abfallkalender – next collection**. Select **Next collection overall** for the calendar you want, then save. A sensor may be preselected if its next date is already known.
 
-In the card editor, set **Kartentitel** (card title) and choose whether to show the title, date, bin graphic, and bin name using **Titel anzeigen**, **Datum anzeigen**, **Grafik anzeigen**, and **Name anzeigen**. All four are shown by default. Leave the title field empty to use **Nächste Abholung**. Dates appear in German, for example **Heute, 01.12.2026**, **Morgen, 02.12.2026**, or **Donnerstag, 03.12.2026**. The Home Assistant time zone determines today and tomorrow.
+In the card editor, set **Card title** and choose whether to show the title, date, bin graphic, and bin name using **Show title**, **Show date**, **Show graphic**, and **Show name**. All four are shown by default. Leave the title field empty to use **Next collection**. The card formats dates for the profile language and uses the Home Assistant time zone to determine today and tomorrow.
 
 The calendar indicator turns yellow for a collection today or tomorrow and stays neutral for later dates. It is still visible when you hide the date. If the data is unclear or unavailable, the card displays a message. For instructions on setting the bin images, see [Assign bin graphics](#assign-bin-graphics).
 
@@ -130,7 +130,7 @@ lovelace:
 
 #### Mark a bin as ready for collection
 
-When a bin is at the curb, tap its graphic in **Abfallkalender – nächste Abholung**. A ✅ appears after its name. Tap again to clear it. If the bin has no visible graphic, tap its name. If the name is hidden, the ✅ appears below the graphic. The graphic stays in the same position as you toggle the mark.
+When a bin is at the curb, tap its graphic in **Abfallkalender – next collection**. A ✅ appears after its name. Tap again to clear it. If the bin has no visible graphic, tap its name. If the name is hidden, the ✅ appears below the graphic. The graphic stays in the same position as you toggle the mark.
 
 Each mark applies to one bin and the collection date shown. Marks survive a reload and are stored separately in each browser and device.
 
@@ -138,7 +138,7 @@ Each mark applies to one bin and the collection date shown. Marks survive a relo
 
 1. Open your dashboard and choose **Edit → Add card**.
 2. Choose an **Entities** card or a **Tile** card for a single value.
-3. Add entities such as **Nächste Abholung gesamt**, **Abholung heute**, **Abholung morgen**, or the sensors for an individual waste type.
+3. Add entities such as **Next collection overall**, **Collection today**, **Collection tomorrow**, or the sensors for an individual waste type.
 
 Binary sensors display **On** or **Off**. Open the entity to see the list of waste types in `abfallarten`.
 
@@ -230,7 +230,7 @@ To remove a calendar, delete its entry under **Settings → Devices & services �
 ## Behavior and troubleshooting
 
 - **Abfallkalender is missing from Add integration.** Check that `custom_components/abfallkalender/manifest.json` exists under the Home Assistant configuration directory, restart Home Assistant, and look at the Home Assistant logs if the issue persists.
-- **The dashboard card is missing or fails to load.** Check for the resource `/abfallkalender/abfallkalender-card.js` as a **JavaScript module**, then reload the browser. On an existing card, check that it uses **Nächste Abholung gesamt** for the right calendar.
+- **The dashboard card is missing or fails to load.** Check for the resource `/abfallkalender/abfallkalender-card.js` as a **JavaScript module**, then reload the browser. On an existing card, check that it uses **Next collection overall** for the right calendar.
 - **The ✅ is missing after an update.** Reload the dashboard. The registered module URL then loads the current card version. In `custom:abfallkalender-card`, tap the bin graphic or the bin name if there is no graphic.
 - **A sensor shows `unknown` when you expect `off`.** The integration only reports `off` when it can confirm there is no collection on that day. It needs a later known date in the same calendar year. If the next known date is in the following year, the overall collection state also remains `unknown`. Check the imported annual file and the `hinweis` attribute.
 - **A sensor shows `unavailable`.** The integration could not reliably load the data, an update failed, or the snapshot is stale. Check the integration status and the Home Assistant logs. Omit private calendar details from anything you share.

@@ -1,5 +1,54 @@
 {
   "title": "Abfallkalender",
+  "common": {
+    "display_date_format": "%m/%d/%Y",
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "unknown_schedule": "The collection schedule is unclear. Check the calendar data for this period."
+  },
+  "entity": {
+    "sensor": {
+      "pickup_date": { "name": "Next collection" },
+      "pickup_days": { "name": "Days until collection" },
+      "next_pickup_overall": {
+        "name": "Next collection overall",
+        "state_attributes": {
+          "abfallarten": { "name": "Waste types" },
+          "abholungen": { "name": "Collections" },
+          "hinweis": { "name": "Note" }
+        }
+      },
+      "next_pickup_display": {
+        "name": "Next collection display",
+        "state_attributes": {
+          "abfallarten": { "name": "Waste types" },
+          "abholdatum": { "name": "Collection date" },
+          "hervorheben": { "name": "Highlight" },
+          "hinweis": { "name": "Note" }
+        }
+      }
+    },
+    "binary_sensor": {
+      "pickup_today": {
+        "name": "Collection today",
+        "state_attributes": {
+          "abfallarten": { "name": "Waste types" },
+          "hinweis": { "name": "Note" }
+        }
+      },
+      "pickup_tomorrow": {
+        "name": "Collection tomorrow",
+        "state_attributes": {
+          "abfallarten": { "name": "Waste types" },
+          "hinweis": { "name": "Note" }
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "calendar_load_failed": { "message": "Stored calendar files could not be loaded." },
+    "calendar_update_failed": { "message": "Calendar data could not be updated." }
+  },
   "selector": {
     "bin_graphic": {
       "options": {
@@ -58,13 +107,13 @@
         "description": "Each bin shows its current graphic. Choose a different color or select “No graphic.” Confirm to save all changes together."
       },
       "replace_file": {
-        "description": "Choose the file to replace. The short identifier and the event dates in the current time window help identify each file.",
+        "description": "Choose the file to replace. Each entry shows the short identifier, date range (YYYY-MM-DD), and number of events in the current window. A 0 indicates an empty window. A dash indicates an unreadable file.",
         "data": {
           "calendar_file": "Calendar file"
         }
       },
       "remove_file": {
-        "description": "Choose the file to remove. The short identifier and the event dates in the current time window help identify each file.",
+        "description": "Choose the file to remove. Each entry shows the short identifier, date range (YYYY-MM-DD), and number of events in the current window. A 0 indicates an empty window. A dash indicates an unreadable file.",
         "data": {
           "calendar_file": "Calendar file"
         }

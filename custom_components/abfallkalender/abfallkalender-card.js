@@ -1,3 +1,58 @@
+const CARD_TEXT = {
+  de: {
+    pickerName: 'Abfallkalender – nächste Abholung',
+    pickerDescription: 'Zeigt die nächsten Tonnen mit ihren Grafiken.',
+    title: 'Nächste Abholung',
+    today: 'Heute',
+    tomorrow: 'Morgen',
+    selectSensor: 'Bitte den Gesamtsensor auswählen.',
+    unknownSchedule: 'Keine sichere Aussage möglich. Bitte Kalenderdaten prüfen.',
+    pickupSoon: 'Abholung heute oder morgen',
+    pickupDate: 'Abholtermin',
+    noBins: 'Keine Tonneninformationen verfügbar.',
+    bin: 'Tonne',
+    markReady: (name) => `${name} als bereitgestellt markieren`,
+    toggleReady: 'Bereitstellung umschalten',
+    sensorLabel: 'Gesamtsensor für die nächste Abholung',
+    titleLabel: 'Kartentitel',
+    show_title: 'Titel anzeigen',
+    show_date: 'Datum anzeigen',
+    show_image: 'Grafik anzeigen',
+    show_name: 'Name anzeigen',
+  },
+  en: {
+    pickerName: 'Abfallkalender – next collection',
+    pickerDescription: 'Shows the bins due for the next collection.',
+    title: 'Next collection',
+    today: 'Today',
+    tomorrow: 'Tomorrow',
+    selectSensor: 'Select the overall collection sensor.',
+    unknownSchedule: 'The collection schedule is unclear. Check the calendar data.',
+    pickupSoon: 'Collection today or tomorrow',
+    pickupDate: 'Collection date',
+    noBins: 'No bin information available.',
+    bin: 'Bin',
+    markReady: (name) => `Mark ${name} as ready for collection`,
+    toggleReady: 'Toggle readiness for collection',
+    sensorLabel: 'Overall next collection sensor',
+    titleLabel: 'Card title',
+    show_title: 'Show title',
+    show_date: 'Show date',
+    show_image: 'Show graphic',
+    show_name: 'Show name',
+  },
+};
+
+function cardLocale(hass) {
+  const language = hass?.locale?.language || hass?.language || 'de';
+  const locale = language.replaceAll('_', '-');
+  return /^(de|en)(-|$)/i.test(locale) ? locale : 'en';
+}
+
+function cardText(hass) {
+  return CARD_TEXT[cardLocale(hass).split('-')[0].toLowerCase()];
+}
+
 class AbfallkalenderCard extends HTMLElement {
   static getConfigElement() {
     return document.createElement('abfallkalender-card-editor');
@@ -17,8 +72,9 @@ class AbfallkalenderCard extends HTMLElement {
 
   set hass(hass) {
     const previous = this._hass?.states[this._config?.entity];
+    const previousLocale = cardLocale(this._hass);
     this._hass = hass;
-    if (!this._rendered || previous !== hass.states[this._config?.entity]) this._render();
+    if (!this._rendered || previous !== hass.states[this._config?.entity] || previousLocale !== cardLocale(hass)) this._render();
   }
 
   connectedCallback() {
@@ -52,9 +108,14 @@ class AbfallkalenderCard extends HTMLElement {
     const today = this._today();
     const tomorrow = today ? new Date(`${today}T00:00:00Z`) : null;
     if (tomorrow) tomorrow.setUTCDate(tomorrow.getUTCDate() + 1);
-    const prefix = value === today ? 'Heute' : tomorrow && value === tomorrow.toISOString().slice(0, 10)
-      ? 'Morgen' : new Intl.DateTimeFormat('de-DE', { weekday: 'long', timeZone: 'UTC' }).format(date);
-    return `${prefix}, ${day}.${month}.${year}`;
+    const locale = cardLocale(this._hass);
+    const text = cardText(this._hass);
+    const prefix = value === today ? text.today : tomorrow && value === tomorrow.toISOString().slice(0, 10)
+      ? text.tomorrow : new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' }).format(date);
+    const formattedDate = new Intl.DateTimeFormat(locale, {
+      year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'UTC',
+    }).format(date);
+    return `${prefix}, ${formattedDate}`;
   }
 
   _isSoon(value) {
@@ -70,6 +131,7 @@ class AbfallkalenderCard extends HTMLElement {
 
   _render() {
     if (!this._config || !this._hass) return;
+    const text = cardText(this._hass);
     this._rendered = true;
     this._lastToday = this._today();
     this.replaceChildren();
@@ -96,14 +158,14 @@ class AbfallkalenderCard extends HTMLElement {
     if (this._config.show_title !== false) {
       const title = document.createElement('div');
       title.className = 'title';
-      title.textContent = this._config.title || 'Nächste Abholung';
+      title.textContent = this._config.title || text.title;
       body.append(title);
     }
     const state = this._hass.states[this._config.entity];
     if (!state || ['unknown', 'unavailable'].includes(state.state)) {
       const message = document.createElement('div');
       message.className = 'message';
-      message.textContent = !this._config.entity ? 'Bitte den Gesamtsensor auswählen.' : 'Keine sichere Aussage möglich. Bitte Kalenderdaten prüfen.';
+      message.textContent = !this._config.entity ? text.selectSensor : text.unknownSchedule;
       body.append(message);
     } else {
       const dateLine = document.createElement('div');
@@ -112,7 +174,7 @@ class AbfallkalenderCard extends HTMLElement {
       const soon = this._isSoon(state.state);
       icon.className = soon ? 'pickup-icon soon' : 'pickup-icon';
       icon.setAttribute('icon', soon ? 'mdi:calendar-alert' : 'mdi:calendar');
-      icon.setAttribute('aria-label', soon ? 'Abholung heute oder morgen' : 'Abholtermin');
+      icon.setAttribute('aria-label', soon ? text.pickupSoon : text.pickupDate);
       dateLine.append(icon);
       if (this._config.show_date !== false) {
         const date = document.createElement('div');
@@ -127,11 +189,11 @@ class AbfallkalenderCard extends HTMLElement {
       if (!pickups.length) {
         const message = document.createElement('div');
         message.className = 'message';
-        message.textContent = 'Keine Tonneninformationen verfügbar.';
+        message.textContent = text.noBins;
         body.append(message);
       }
       for (const pickup of pickups) {
-        const item = this._renderBin(pickup, state.state);
+        const item = this._renderBin(pickup, state.state, text);
         if (item) items.append(item);
       }
       body.append(items);
@@ -140,14 +202,15 @@ class AbfallkalenderCard extends HTMLElement {
     this.append(card);
   }
 
-  _renderBin(pickup, date) {
+  _renderBin(pickup, date, text) {
     const showName = this._config.show_name !== false;
     const showImage = this._config.show_image !== false && typeof pickup.bild === 'string'
       && /^\/abfallkalender\/graphics\/small_[a-z_]+\.png$/.test(pickup.bild);
     if (!showName && !showImage) return null;
 
-    const name = pickup.name || 'Tonne';
-    const storageKey = `abfallkalender:bereit:${JSON.stringify([this._config.entity, name])}`;
+    const name = pickup.name || text.bin;
+    // Keep the existing storage identity when an unnamed bin is translated.
+    const storageKey = `abfallkalender:bereit:${JSON.stringify([this._config.entity, pickup.name || 'Tonne'])}`;
     let ready = false;
     try {
       ready = window.localStorage.getItem(storageKey) === date;
@@ -160,8 +223,8 @@ class AbfallkalenderCard extends HTMLElement {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'bin-button';
-    button.setAttribute('aria-label', `${name} als bereitgestellt markieren`);
-    button.title = 'Bereitstellung umschalten';
+    button.setAttribute('aria-label', text.markReady(name));
+    button.title = text.toggleReady;
     const label = document.createElement('span');
     if (showName) label.append(document.createTextNode(name));
     const check = document.createElement('span');
@@ -206,15 +269,19 @@ class AbfallkalenderCardEditor extends HTMLElement {
 
   _render() {
     if (!this._hass || !this._config) return;
-    if (this._picker) {
+    const locale = cardLocale(this._hass);
+    if (this._picker && this._lastLocale === locale) {
       this._picker.hass = this._hass;
       this._picker.value = this._config.entity || '';
       if (this._titleInput.value !== (this._config.title || '')) this._titleInput.value = this._config.title || '';
       for (const [key, input] of Object.entries(this._switches)) input.checked = this._config[key] !== false;
       return;
     }
+    this._lastLocale = locale;
+    this.replaceChildren();
+    const text = cardText(this._hass);
     const label = document.createElement('label');
-    label.textContent = 'Gesamtsensor für die nächste Abholung';
+    label.textContent = text.sensorLabel;
     const picker = document.createElement('ha-entity-picker');
     picker.hass = this._hass;
     picker.includeDomains = ['sensor'];
@@ -229,10 +296,10 @@ class AbfallkalenderCardEditor extends HTMLElement {
     this.append(label, picker);
     const titleLabel = document.createElement('label');
     titleLabel.style.display = 'block';
-    titleLabel.textContent = 'Kartentitel';
+    titleLabel.textContent = text.titleLabel;
     const titleInput = document.createElement('input');
     titleInput.type = 'text';
-    titleInput.placeholder = 'Nächste Abholung';
+    titleInput.placeholder = text.title;
     titleInput.value = this._config.title || '';
     titleInput.addEventListener('input', () => {
       this._config = { ...this._config, title: titleInput.value };
@@ -242,7 +309,7 @@ class AbfallkalenderCardEditor extends HTMLElement {
     titleLabel.append(titleInput);
     this.append(titleLabel);
     this._switches = {};
-    for (const [key, text] of [['show_title', 'Titel anzeigen'], ['show_date', 'Datum anzeigen'], ['show_image', 'Grafik anzeigen'], ['show_name', 'Name anzeigen']]) {
+    for (const key of ['show_title', 'show_date', 'show_image', 'show_name']) {
       const option = document.createElement('label');
       option.style.display = 'block';
       const input = document.createElement('input');
@@ -253,7 +320,7 @@ class AbfallkalenderCardEditor extends HTMLElement {
         this.dispatchEvent(new CustomEvent('config-changed', { detail: { config: this._config }, bubbles: true, composed: true }));
       });
       this._switches[key] = input;
-      option.append(input, document.createTextNode(` ${text}`));
+      option.append(input, document.createTextNode(` ${text[key]}`));
       this.append(option);
     }
   }
@@ -262,4 +329,9 @@ class AbfallkalenderCardEditor extends HTMLElement {
 customElements.define('abfallkalender-card-editor', AbfallkalenderCardEditor);
 customElements.define('abfallkalender-card', AbfallkalenderCard);
 window.customCards = window.customCards || [];
-window.customCards.push({ type: 'abfallkalender-card', name: 'Abfallkalender – nächste Abholung', description: 'Zeigt die nächsten Tonnen mit ihren Grafiken.', preview: true });
+window.customCards.push({
+  type: 'abfallkalender-card',
+  get name() { return cardText(document.querySelector('home-assistant')?.hass).pickerName; },
+  get description() { return cardText(document.querySelector('home-assistant')?.hass).pickerDescription; },
+  preview: true,
+});

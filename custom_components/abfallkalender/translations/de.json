@@ -1,5 +1,54 @@
 {
   "title": "Abfallkalender",
+  "common": {
+    "display_date_format": "%d.%m.%Y",
+    "today": "Heute",
+    "tomorrow": "Morgen",
+    "unknown_schedule": "Keine sichere Aussage; Kalenderdaten für diesen Zeitraum prüfen."
+  },
+  "entity": {
+    "sensor": {
+      "pickup_date": { "name": "Nächste Abholung" },
+      "pickup_days": { "name": "Tage bis Abholung" },
+      "next_pickup_overall": {
+        "name": "Nächste Abholung gesamt",
+        "state_attributes": {
+          "abfallarten": { "name": "Abfallarten" },
+          "abholungen": { "name": "Abholungen" },
+          "hinweis": { "name": "Hinweis" }
+        }
+      },
+      "next_pickup_display": {
+        "name": "Nächste Abholung Anzeige",
+        "state_attributes": {
+          "abfallarten": { "name": "Abfallarten" },
+          "abholdatum": { "name": "Abholdatum" },
+          "hervorheben": { "name": "Hervorheben" },
+          "hinweis": { "name": "Hinweis" }
+        }
+      }
+    },
+    "binary_sensor": {
+      "pickup_today": {
+        "name": "Abholung heute",
+        "state_attributes": {
+          "abfallarten": { "name": "Abfallarten" },
+          "hinweis": { "name": "Hinweis" }
+        }
+      },
+      "pickup_tomorrow": {
+        "name": "Abholung morgen",
+        "state_attributes": {
+          "abfallarten": { "name": "Abfallarten" },
+          "hinweis": { "name": "Hinweis" }
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "calendar_load_failed": { "message": "Gespeicherte Kalender konnten nicht geladen werden." },
+    "calendar_update_failed": { "message": "Kalenderdaten konnten nicht aktualisiert werden." }
+  },
   "selector": {
     "bin_graphic": {
       "options": {
@@ -58,13 +107,13 @@
         "description": "Die derzeitige Grafik ist bei jeder Tonne vorausgewählt. Wähle eine andere Farbe oder „Keine Grafik“. Beim Bestätigen werden alle Änderungen gemeinsam gespeichert."
       },
       "replace_file": {
-        "description": "Wähle die gespeicherte Datei, die du ersetzen möchtest. Die Kurzkennung und Termine im aktuellen Zeitfenster helfen bei der Auswahl.",
+        "description": "Wähle die Datei, die du ersetzen möchtest. Jeder Eintrag zeigt die Kurzkennung, den Datumsbereich (JJJJ-MM-TT) und die Anzahl der Termine im aktuellen Zeitfenster. Eine 0 bedeutet, dass es in diesem Zeitraum keine Termine gibt. Ein Strich steht für eine nicht lesbare Datei.",
         "data": {
           "calendar_file": "Kalenderdatei"
         }
       },
       "remove_file": {
-        "description": "Wähle die gespeicherte Datei, die du entfernen möchtest. Die Kurzkennung und Termine im aktuellen Zeitfenster helfen bei der Auswahl.",
+        "description": "Wähle die Datei, die du entfernen möchtest. Jeder Eintrag zeigt die Kurzkennung, den Datumsbereich (JJJJ-MM-TT) und die Anzahl der Termine im aktuellen Zeitfenster. Eine 0 bedeutet, dass es in diesem Zeitraum keine Termine gibt. Ein Strich steht für eine nicht lesbare Datei.",
         "data": {
           "calendar_file": "Kalenderdatei"
         }
