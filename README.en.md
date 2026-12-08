@@ -60,4 +60,6 @@ You can add annual files or replace a file with an updated copy. [Supported recu
 
 ## License
 
-The project code is licensed under the [GNU General Public License Version 3.0](LICENSE) (GPL-3.0-only). A license for the graphics and logos has yet to be specified. Dependencies are subject to their own licenses.
+The project code is licensed under the [GNU General Public License Version 3.0](LICENSE) (GPL-3.0-only). Dependencies are subject to their own licenses.
+
+The bin artwork and logos created by defcon86 are licensed under CC BY 4.0. [Artwork license and covered files](custom_components/abfallkalender/ASSETS-LICENSE.md)

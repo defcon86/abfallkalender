@@ -61,4 +61,6 @@ Weitere Jahresdateien kannst du hinzufügen. Eine aktualisierte Datei lässt sic
 
 ## Lizenz
 
-Der Projektcode steht unter der [GNU General Public License Version 3.0](LICENSE) (GPL-3.0-only). Für Grafiken und Logos ist die Lizenzierung noch nicht festgelegt. Eingebundene Abhängigkeiten unterliegen ihren jeweiligen Lizenzen.
+Der Projektcode steht unter der [GNU General Public License Version 3.0](LICENSE) (GPL-3.0-only). Eingebundene Abhängigkeiten unterliegen ihren jeweiligen Lizenzen.
+
+Die von defcon86 erstellten Tonnengrafiken und Logos stehen unter CC BY 4.0. [Bildlizenz und erfasste Dateien](custom_components/abfallkalender/ASSETS-LICENSE.md)

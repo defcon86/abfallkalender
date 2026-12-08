@@ -11,4 +11,4 @@ Dieser Ordner enthält Materialien für die Entwicklung und Prüfung. Die instal
 
 Die Testbefehle und Voraussetzungen stehen in der [Entwicklungsdokumentation](dokumentation/entwicklung.md). `pyproject.toml` bleibt im Projektverzeichnis, damit sich die Python-Umgebung von dort aus installieren und testen lässt. Persönliche Kalenderdateien gehören nicht in dieses Verzeichnis oder ins Git-Repository.
 
-Weitere Informationen stehen im [Projektplan](dokumentation/projektplan.md), im [Veröffentlichungsstand](dokumentation/veroeffentlichung.md) und in der Beschreibung der unterstützten [Wiederholungen](dokumentation/wiederholungen.md). Der Projektcode steht unter [GPLv3](../LICENSE); die Lizenzierung der Grafiken und Logos ist noch zu klären.
+Weitere Informationen stehen im [Projektplan](dokumentation/projektplan.md), im [Veröffentlichungsstand](dokumentation/veroeffentlichung.md) und in der Beschreibung der unterstützten [Wiederholungen](dokumentation/wiederholungen.md). Für den Projektcode gilt [GPL-3.0-only](../LICENSE). Die erfassten Tonnengrafiken und Logos stehen unter CC BY 4.0. [Bildlizenz](../custom_components/abfallkalender/ASSETS-LICENSE.md)
