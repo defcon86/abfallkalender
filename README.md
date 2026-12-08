@@ -10,16 +10,20 @@
 
 Die Integration arbeitet lokal. Ein Import ist eine Momentaufnahme: Wenn der Entsorger Termine ändert, musst du eine aktualisierte Datei selbst importieren. Eine automatische Abfrage beim Entsorger findet nicht statt.
 
-**Entwicklungsstand:** frühe Testversion, erprobt mit Home Assistant Container 2026.11.3. Eine Mindestversion und weitere Installationsarten sind noch nicht bestätigt. Ein Installationsweg über Marketplace oder HACS ist noch nicht bestätigt. Die Installation erfolgt derzeit manuell; Updates müssen ebenfalls manuell eingespielt werden.
+**Entwicklungsstand:** frühe Testversion, erprobt mit Home Assistant Container 2026.11.3. Der integrierte Marketplace steht ab Home Assistant 2026.11 zur Verfügung.
 
 ## Was benötigst du?
 
 - Eine laufende Home-Assistant-Installation und Administratorzugriff.
-- Zugriff auf deren Konfigurationsverzeichnis, um Dateien zu kopieren.
 - Eine `.ics`-Datei mit Abholterminen, zum Beispiel als Download von deinem Entsorger. Eine PDF-Datei oder ein Kalenderlink allein genügt nicht.
-- Zugang zu diesem Repository, um die Integrationsdateien herunterzuladen.
 
 ## Installation und Einrichtung
+
+### Über den Marketplace
+
+Öffne **Einstellungen → Marketplace → Aus Link hinzufügen** und gib `https://github.com/defcon86/abfallkalender` ein. Verbinde GitHub, wenn Home Assistant danach fragt, und wähle bei Bedarf **Integration** als Typ. Installiere **Abfallkalender**, starte Home Assistant neu und richte den Kalender unter **Einstellungen → Geräte & Dienste → Integration hinzufügen** ein. [Schritt-für-Schritt-Anleitung](docs/bedienungsanleitung.md#über-den-marketplace-installieren)
+
+### Integrationsdateien manuell kopieren
 
 1. Lade das [GitHub-Repository](https://github.com/defcon86/abfallkalender) als Archiv herunter und entpacke es auf deinem Computer.
 2. Kopiere den vollständigen Ordner `custom_components/abfallkalender` aus dem Archiv in das Home-Assistant-Konfigurationsverzeichnis nach `custom_components/abfallkalender`. In Home Assistant heißt dieses Verzeichnis häufig `/config`; erstelle `custom_components`, falls es fehlt.
@@ -27,7 +31,7 @@ Die Integration arbeitet lokal. Ein Import ist eine Momentaufnahme: Wenn der Ent
 4. Wähle die `.ics`-Datei auf deinem Computer aus. Prüfe die Anzahl der erkannten Termine in der Vorschau und bestätige den Import.
 5. Optional: Öffne beim Integrationseintrag **Konfigurieren → Tonnengrafik zuordnen**, wähle einen Kalendertitel und anschließend eine Grafik.
 
-Für die mitgelieferte Dashboard-Karte registrierst du einmalig die Ressource `/abfallkalender/abfallkalender-card.js` als **JavaScript-Modul** und fügst danach die Karte im Dashboard-Editor hinzu. Die [Bedienungsanleitung](docs/bedienungsanleitung.md) erklärt Installation, Einrichtung und Karte Schritt für Schritt.
+Bei beiden Installationswegen registrierst du für die mitgelieferte Dashboard-Karte einmalig die Ressource `/abfallkalender/abfallkalender-card.js` als **JavaScript-Modul** und fügst danach die Karte im Dashboard-Editor hinzu. Die [Bedienungsanleitung](docs/bedienungsanleitung.md) erklärt Installation, Einrichtung und Karte Schritt für Schritt.
 
 ## Was wird angezeigt?
 

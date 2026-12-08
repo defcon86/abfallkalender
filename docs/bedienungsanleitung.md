@@ -1,17 +1,27 @@
 # Abfallkalender: Bedienungsanleitung
 
-Diese Anleitung führt von der Installation bis zur Anzeige der Abholtermine im Dashboard. Sie beschreibt eine **frühe Testversion**, die mit Home Assistant Container 2026.11.3 erprobt wurde. Eine Mindestversion, weitere Installationsarten und ein Marketplace- oder HACS-Installationsweg sind noch nicht bestätigt. Der Funktionsumfang und die Einstellungen können sich ändern.
+Diese Anleitung führt von der Installation bis zur Anzeige der Abholtermine im Dashboard. Sie beschreibt eine **frühe Testversion**, die mit Home Assistant Container 2026.11.3 erprobt wurde. Der integrierte Marketplace steht ab Home Assistant 2026.11 zur Verfügung. Der Funktionsumfang und die Einstellungen können sich ändern.
 
 Die Integration liest lokale iCalendar-Dateien (`.ics`) ein und erstellt Sensoren für kommende Abholtermine. Ein Import ist eine Momentaufnahme: Änderungen beim Entsorger erscheinen nicht automatisch in Home Assistant.
 
 ## Voraussetzungen
 
 - Eine laufende Home-Assistant-Installation und Administratorzugriff.
-- Zugriff auf das Home-Assistant-Konfigurationsverzeichnis, beispielsweise über eine eingerichtete Dateifreigabe oder einen Dateimanager.
 - Mindestens eine `.ics`-Datei mit Abholterminen, beispielsweise vom Entsorgungsunternehmen.
-- Zugriff auf dieses Repository, um die Dateien der Integration herunterzuladen.
+- Für die Marketplace-Installation eine GitHub-Verbindung in Home Assistant. Wenn du die Dateien manuell kopierst, brauchst du Zugriff auf das Home-Assistant-Konfigurationsverzeichnis.
 
 ## Integration installieren
+
+### Über den Marketplace installieren
+
+1. Öffne **Einstellungen → Marketplace → Aus Link hinzufügen**.
+2. Gib `https://github.com/defcon86/abfallkalender` ein und wähle **Hinzufügen**. Verbinde auf Aufforderung dein GitHub-Konto. Falls Home Assistant nach dem Typ fragt, wähle **Integration**.
+3. Öffne den Eintrag **Abfallkalender** und wähle **Installieren**. Verwende den angebotenen Stand von `main`. Die ältere Vorabversion `v0.1.0` wurde vor der Marketplace-Unterstützung veröffentlicht.
+4. Starte Home Assistant neu und fahre mit [Kalender einrichten](#kalender-einrichten) fort.
+
+Die Dashboard-Karte kommt mit der Integration. Ihre Ressource registrierst du anschließend einmalig unter [Darstellung im Dashboard](#darstellung-im-dashboard). [Home-Assistant-Dokumentation zu benutzerdefinierten Repositories](https://www.home-assistant.io/integrations/marketplace/#custom-repositories)
+
+### Integrationsdateien manuell kopieren
 
 1. Öffne das [GitHub-Repository](https://github.com/defcon86/abfallkalender) und lade den aktuellen Stand über die Download-Funktion als Archiv herunter. Entpacke das Archiv auf deinem Computer.
 2. Öffne das Konfigurationsverzeichnis deiner Home-Assistant-Installation. Innerhalb von Home Assistant heißt es häufig `/config`; über eine Dateifreigabe kann es anders heißen. Es enthält typischerweise die Datei `configuration.yaml`.
@@ -20,7 +30,7 @@ Die Integration liest lokale iCalendar-Dateien (`.ics`) ein und erstellt Sensore
 5. Starte Home Assistant über **Einstellungen → System → Neustart** neu. Ein bloßes Neuladen der Browserseite genügt nicht.
 6. Fahre mit [Kalender einrichten](#kalender-einrichten) fort.
 
-Dieser manuelle Installationsweg dient zum Testen. Zugriff auf das Repository setzt voraus, dass es für dein GitHub-Konto erreichbar ist. Die Auswahl der ICS-Datei bei der Einrichtung erfolgt auf dem Gerät, mit dem du die Home-Assistant-Oberfläche geöffnet hast.
+Die Auswahl der ICS-Datei bei der Einrichtung erfolgt auf dem Gerät, mit dem du die Home-Assistant-Oberfläche geöffnet hast.
 
 ## Kalender einrichten
 
@@ -212,7 +222,9 @@ Ersetze `sensor.abfallkalender_nachste_abholung_gesamt` **an beiden Stellen** du
 
 ## Aktualisieren und entfernen
 
-Es gibt derzeit keine automatischen Updates. Sichere vor einer Aktualisierung deine Home-Assistant-Konfiguration und halte eine Kopie der bisher verwendeten Integrationsdateien bereit. Lade den gewünschten neueren Stand des Repositorys herunter, ersetze den gesamten Ordner `custom_components/abfallkalender` durch die neue Version und starte Home Assistant neu. Prüfe danach deine Sensoren, Grafikzuordnungen und die Dashboard-Karte. Gespeicherte Kalender liegen getrennt vom Integrationsordner im Home-Assistant-Konfigurationsverzeichnis; eine Sicherung bleibt trotzdem sinnvoll. Der Updatepfad der Testversion ist noch nicht umfassend geprüft.
+Bei einer Marketplace-Installation findest du verfügbare Aktualisierungen unter **Einstellungen → Updates**. Für ein per Link hinzugefügtes Repository braucht Home Assistant weiterhin die GitHub-Verbindung. [Home-Assistant-Dokumentation zu Marketplace-Updates](https://www.home-assistant.io/integrations/marketplace/)
+
+Wenn du die Integrationsdateien manuell kopiert hast, sichere vor einer Aktualisierung deine Home-Assistant-Konfiguration. Lade den neueren Stand herunter, ersetze den gesamten Ordner `custom_components/abfallkalender` und starte Home Assistant neu. Prüfe anschließend Sensoren, Grafikzuordnungen und Dashboard-Karte. Gespeicherte Kalender liegen getrennt vom Integrationsordner im Home-Assistant-Konfigurationsverzeichnis.
 
 Zum Entfernen lösche zunächst unter **Einstellungen → Geräte & Dienste → Abfallkalender** den gewünschten Integrationseintrag. Dabei werden dessen gespeicherte Kalenderdateien gelöscht. Entferne bei Bedarf die zugehörigen Dashboard-Karten und die registrierte Kartenressource. Wenn kein Abfallkalender-Eintrag mehr benötigt wird, kannst du anschließend den Ordner `custom_components/abfallkalender` löschen und Home Assistant neu starten. Bewahre die ursprünglichen ICS-Dateien bei Bedarf unabhängig von Home Assistant auf.
 
