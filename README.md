@@ -29,7 +29,7 @@ Die Integration arbeitet lokal. Ein Import ist eine Momentaufnahme: Wenn der Ent
 2. Kopiere den vollständigen Ordner `custom_components/abfallkalender` aus dem Archiv in das Home-Assistant-Konfigurationsverzeichnis nach `custom_components/abfallkalender`. In Home Assistant heißt dieses Verzeichnis häufig `/config`; erstelle `custom_components`, falls es fehlt.
 3. Starte Home Assistant neu. Öffne anschließend **Einstellungen → Geräte & Dienste → Integration hinzufügen** und suche nach **Abfallkalender**.
 4. Wähle die `.ics`-Datei auf deinem Computer aus. Prüfe die Anzahl der erkannten Termine in der Vorschau und bestätige den Import.
-5. Optional: Öffne beim Integrationseintrag **Konfigurieren → Tonnengrafik zuordnen**, wähle einen Kalendertitel und anschließend eine Grafik.
+5. Optional kannst du unter **Konfigurieren → Tonnengrafiken bearbeiten** die Grafiken aller erkannten Tonnen in einem Formular zuordnen.
 
 Bei beiden Installationswegen registrierst du für die mitgelieferte Dashboard-Karte einmalig die Ressource `/abfallkalender/abfallkalender-card.js` als **JavaScript-Modul** und fügst danach die Karte im Dashboard-Editor hinzu. Die [Bedienungsanleitung](docs/bedienungsanleitung.md) erklärt Installation, Einrichtung und Karte Schritt für Schritt.
 

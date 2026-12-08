@@ -2,13 +2,16 @@
 
 from contextlib import contextmanager
 from datetime import date
+import hashlib
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 from unittest import IsolatedAsyncioTestCase, main
 from unittest.mock import Mock, PropertyMock, patch
 
+import probatio
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers.config_validation import custom_serializer
 from custom_components.abfallkalender import SeriesCoordinator, storage_path
 from custom_components.abfallkalender.config_flow import SeriesOptionsFlow, file_choices, remove_file, save_candidate
 from custom_components.abfallkalender.core.calendar import CalendarError
@@ -150,11 +153,40 @@ class FileManagementTest(IsolatedAsyncioTestCase):
             menu = await flow.async_step_init()
             self.assertIn('replace_file', menu['menu_options'])
             self.assertIn('remove_file', menu['menu_options'])
+            self.assertIn('graphics', menu['menu_options'])
             result = await flow.async_step_replace_file()
             self.assertEqual(result['step_id'], 'replace_file')
             self.assertEqual(result['data_schema']({'calendar_file': self.ident})['calendar_file'], self.ident)
             selected = await flow.async_step_replace_file({'calendar_file': self.ident})
             self.assertEqual(selected['step_id'], 'replacement')
+
+    async def test_graphics_form_displays_and_updates_all_assignments_together(self):
+        names = {'biotonne': 'Biotonne', 'papier': 'Papier', 'restmüll': 'Restmüll'}
+        bio, paper, residual = (hashlib.sha256(key.encode()).hexdigest() for key in names)
+        self.entry.runtime_data = SimpleNamespace(names=names)
+        self.entry.options['graphics'] = {bio: 'brown', paper: 'blue', 'past-title': 'orange'}
+        flow = self.flow()
+
+        with patch.object(SeriesOptionsFlow, 'config_entry', new_callable=PropertyMock, return_value=self.entry):
+            result = await flow.async_step_graphics()
+            fields = probatio.to_field_list(result['data_schema'], custom_serializer=custom_serializer)
+            self.assertEqual([(field['name'], field['default']) for field in fields], [
+                ('„Biotonne“', 'brown'), ('„Papier“', 'blue'), ('„Restmüll“', 'none'),
+            ])
+            self.assertEqual(result['step_id'], 'graphics')
+            flow.async_create_entry.assert_not_called()
+            # Keep an assignment changed elsewhere while the form was open.
+            self.entry.options['graphics'][bio] = 'green'
+            submitted = result['data_schema']({
+                '„Biotonne“': 'brown', '„Papier“': 'none', '„Restmüll“': 'black',
+            })
+            updated = await flow.async_step_graphics(submitted)
+
+        self.assertEqual(updated['data'], {
+            'graphics': {bio: 'green', residual: 'black', 'past-title': 'orange'},
+            'revision': 'old',
+        })
+        self.assertEqual(self.entry.options['graphics'][paper], 'blue')
 
 
 if __name__ == '__main__':

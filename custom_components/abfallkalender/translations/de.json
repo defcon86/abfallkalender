@@ -31,22 +31,14 @@
       "init": {
         "menu_options": {
           "user": "ICS-Datei hinzufügen",
-          "graphic_title": "Tonnengrafik zuordnen",
+          "graphics": "Tonnengrafiken bearbeiten",
           "replace_file": "ICS-Datei ersetzen",
           "remove_file": "ICS-Datei entfernen"
         }
       },
-      "graphic_title": {
-        "description": "Wähle den Titel aus dem Kalender, dem du eine Grafik zuordnen möchtest.",
-        "data": {
-          "title": "Kalendertitel"
-        }
-      },
-      "graphic": {
-        "description": "Wähle die passende Tonnengrafik. Die Zuordnung gilt für diesen Kalendertitel.",
-        "data": {
-          "graphic": "Tonnengrafik"
-        }
+      "graphics": {
+        "title": "Tonnengrafiken bearbeiten",
+        "description": "Die derzeitige Grafik ist bei jeder Tonne vorausgewählt. Wähle eine andere Farbe oder „Keine Grafik“. Beim Bestätigen werden alle Änderungen gemeinsam gespeichert."
       },
       "replace_file": {
         "description": "Wähle die gespeicherte Datei, die du ersetzen möchtest. Die Kurzkennung und Termine im aktuellen Zeitfenster helfen bei der Auswahl.",

@@ -163,7 +163,7 @@ class SeriesFlow(UploadSteps, config_entries.ConfigFlow, domain=DOMAIN):
 class SeriesOptionsFlow(UploadSteps, config_entries.OptionsFlow):
     async def async_step_init(self, user_input=None):
         self.storage_id = self.config_entry.data['storage_id']
-        return self.async_show_menu(step_id='init', menu_options=['user', 'replace_file', 'remove_file', 'graphic_title'])
+        return self.async_show_menu(step_id='init', menu_options=['user', 'replace_file', 'remove_file', 'graphics'])
 
     async def _select_file(self, step_id, user_input):
         if user_input is not None:
@@ -233,35 +233,51 @@ class SeriesOptionsFlow(UploadSteps, config_entries.OptionsFlow):
                 return self.finish()
         return self.async_show_form(step_id='remove_confirm', data_schema=probatio.Schema({}), errors=errors, description_placeholders={'file': self.selected_label})
 
-    async def async_step_graphic_title(self, user_input=None):
-        if user_input is not None:
-            self.graphic_identity = user_input['title']
-            return await self.async_step_graphic()
-        names = self.config_entry.runtime_data.names
-        choices = [selector.SelectOptionDict(value=hashlib.sha256(key.encode()).hexdigest(), label=name)
-                   for key, name in sorted(names.items())]
-        if not choices:
-            return self.async_abort(reason='no_titles')
-        schema = probatio.Schema({probatio.Required('title'): selector.SelectSelector(
-            selector.SelectSelectorConfig(options=choices, mode=selector.SelectSelectorMode.DROPDOWN))})
-        return self.async_show_form(step_id='graphic_title', data_schema=schema)
+    async def async_step_graphics(self, user_input=None):
+        if user_input is None:
+            return self._show_graphics()
 
-    async def async_step_graphic(self, user_input=None):
-        graphics = dict(self.config_entry.options.get('graphics', {}))
-        if user_input is not None:
-            graphic = user_input['graphic']
+        valid_graphics = ('none', *GRAPHICS)
+        if not user_input.keys() <= self._graphic_fields.keys() or any(
+            graphic not in valid_graphics for graphic in user_input.values()
+        ):
+            return self.async_abort(reason='invalid_graphic')
+
+        options = self.config_entry.options
+        graphics = dict(options.get('graphics', {}))
+        for field, graphic in user_input.items():
+            if graphic == self._initial_graphics[field]:
+                continue
+            identity = self._graphic_fields[field]
             if graphic == 'none':
-                graphics.pop(self.graphic_identity, None)
-            elif graphic in GRAPHICS:
-                graphics[self.graphic_identity] = graphic
+                graphics.pop(identity, None)
             else:
-                return self.async_abort(reason='invalid_graphic')
-            return self.async_create_entry(title='', data={**self.config_entry.options, 'graphics': graphics})
+                graphics[identity] = graphic
+        return self.async_create_entry(title='', data={**options, 'graphics': graphics})
+
+    def _show_graphics(self):
+        names = self.config_entry.runtime_data.names
+        if not names:
+            return self.async_abort(reason='no_titles')
+
+        # Home Assistant uses the field name as the label for dynamic fields.
+        self._graphic_fields = {
+            f'„{name}“': hashlib.sha256(key.encode()).hexdigest()
+            for key, name in sorted(names.items())
+        }
+        saved = self.config_entry.options.get('graphics', {})
+        self._initial_graphics = {}
         choices = [selector.SelectOptionDict(value='none', label='Keine Grafik')]
         choices.extend(selector.SelectOptionDict(value=key, label=label) for key, label in GRAPHICS.items())
-        schema = probatio.Schema({probatio.Required('graphic', default=graphics.get(self.graphic_identity, 'none')):
-            selector.SelectSelector(selector.SelectSelectorConfig(options=choices, mode=selector.SelectSelectorMode.DROPDOWN))})
-        return self.async_show_form(step_id='graphic', data_schema=schema)
+        graphic_selector = selector.SelectSelector(
+            selector.SelectSelectorConfig(options=choices, mode=selector.SelectSelectorMode.DROPDOWN)
+        )
+        schema = {}
+        for field, identity in self._graphic_fields.items():
+            graphic = saved.get(identity)
+            self._initial_graphics[field] = graphic if graphic in GRAPHICS else 'none'
+            schema[probatio.Required(field, default=self._initial_graphics[field])] = graphic_selector
+        return self.async_show_form(step_id='graphics', data_schema=probatio.Schema(schema), last_step=True)
 
     def finish(self):
         return self.async_create_entry(title='', data={**self.config_entry.options, 'revision': str(uuid4())})
