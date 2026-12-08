@@ -1,5 +1,7 @@
 # Wiederholungen
 
+**Deutsch** · [English](recurring-events.en.md)
+
 Stand: 1. Dezember 2026. Der Serienprototyp ist ein experimenteller Test in Home Assistant 2026.11.3, keine produktiv freigegebene Integration. Sein eingebetteter Kern ist eine Momentaufnahme der Module unter `entwicklung/waste_collection_core/`; nach Änderungen dort muss die Kopie bewusst aktualisiert und getestet werden.
 
 ## Aktuell unterstützter Teil

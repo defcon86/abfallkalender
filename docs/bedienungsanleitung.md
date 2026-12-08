@@ -1,5 +1,7 @@
 # Abfallkalender: Bedienungsanleitung
 
+**Deutsch** · [English](user-guide.en.md)
+
 Diese Anleitung führt von der Installation bis zur Anzeige der Abholtermine im Dashboard. Sie beschreibt eine **frühe Testversion**, die mit Home Assistant Container 2026.11.3 erprobt wurde. Der integrierte Marketplace steht ab Home Assistant 2026.11 zur Verfügung. Der Funktionsumfang und die Einstellungen können sich ändern.
 
 Die Integration liest lokale iCalendar-Dateien (`.ics`) ein und erstellt Sensoren für kommende Abholtermine. Ein Import ist eine Momentaufnahme: Änderungen beim Entsorger erscheinen nicht automatisch in Home Assistant.
