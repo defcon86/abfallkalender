@@ -6,14 +6,18 @@ import logging
 import shutil
 from pathlib import Path
 from unicodedata import normalize
+from urllib.parse import urlsplit
 from uuid import UUID
 
 from aiohttp import web
+from homeassistant.components.frontend import DATA_EXTRA_MODULE_URL
 from homeassistant.components.http import HomeAssistantView, StaticPathConfig
+from homeassistant.components.lovelace import LOVELACE_DATA
+from homeassistant.components.lovelace.resources import ResourceStorageCollection
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.exceptions import ConfigEntryNotReady
+from homeassistant.exceptions import ConfigEntryNotReady, HomeAssistantError
 from homeassistant.helpers.event import async_track_time_change
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
@@ -25,8 +29,11 @@ from .core.storage import CalendarStore
 from .core.window_store import load_window
 
 DOMAIN = 'abfallkalender'
+_LOGGER = logging.getLogger(__name__)
 PLATFORMS = [Platform.SENSOR, Platform.BINARY_SENSOR]
 WINDOW_DAYS = 730
+CARD_URL = '/abfallkalender/abfallkalender-card.js'
+_MANAGED_CARD_URL = f'{CARD_URL}?managed_by=abfallkalender'
 GRAPHICS_URL = '/abfallkalender/graphics'
 GRAPHICS = {
     'black': 'Schwarz', 'blue': 'Blau', 'brown': 'Braun',
@@ -39,7 +46,7 @@ GRAPHICS = {
 class DashboardCardView(HomeAssistantView):
     """Redirect the stable resource URL to the current module revision."""
 
-    url = '/abfallkalender/abfallkalender-card.js'
+    url = CARD_URL
     name = 'abfallkalender:dashboard-card'
     requires_auth = False
     _module_path = Path(__file__).with_name('abfallkalender-card.js')
@@ -63,6 +70,50 @@ class DashboardCardView(HomeAssistantView):
             content_type='text/javascript',
             charset='utf-8',
             headers={'Cache-Control': 'public, max-age=31536000, immutable'},
+        )
+
+
+def _is_card_url(url: str) -> bool:
+    try:
+        return urlsplit(url).path == CARD_URL
+    except ValueError:
+        return False
+
+
+async def _async_sync_card_resource(hass: HomeAssistant) -> None:
+    """Keep the shared module registered while the integration has entries."""
+    lovelace = hass.data.get(LOVELACE_DATA)
+    if lovelace is None or not isinstance(lovelace.resources, ResourceStorageCollection):
+        return
+    resources = lovelace.resources
+    lock = hass.data.setdefault(DOMAIN, {}).setdefault('card_resource_lock', asyncio.Lock())
+    try:
+        async with lock:
+            if not resources.loaded:
+                await resources.async_load()
+                resources.loaded = True
+
+            extra_modules = hass.data.get(DATA_EXTRA_MODULE_URL)
+            already_loaded = extra_modules is not None and any(map(_is_card_url, extra_modules.urls))
+            managed_id = None
+            for resource in resources.async_items():
+                if resource['type'] == 'module' and _is_card_url(resource['url']):
+                    if resource['url'] == _MANAGED_CARD_URL:
+                        managed_id = resource['id']
+                    else:
+                        already_loaded = True
+
+            needs_resource = not already_loaded and bool(
+                hass.config_entries.async_entries(DOMAIN, include_ignore=False)
+            )
+            if needs_resource and managed_id is None:
+                await resources.async_create_item({'res_type': 'module', 'url': _MANAGED_CARD_URL})
+            elif not needs_resource and managed_id is not None:
+                await resources.async_delete_item(managed_id)
+    except (HomeAssistantError, OSError):
+        _LOGGER.warning(
+            'Die Dashboard-Ressource für Abfallkalender konnte nicht aktualisiert werden',
+            exc_info=True,
         )
 
 
@@ -96,7 +147,7 @@ def rules_for_store(store, today):
 
 class SeriesCoordinator(DataUpdateCoordinator):
     def __init__(self, hass, entry, store):
-        super().__init__(hass, logging.getLogger(__name__), config_entry=entry, name=DOMAIN, update_interval=None)
+        super().__init__(hass, _LOGGER, config_entry=entry, name=DOMAIN, update_interval=None)
         self.store = store
         self.names = {}
 
@@ -130,6 +181,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     entry.async_on_unload(async_track_time_change(hass, refresh_at_midnight, hour=0, minute=0, second=0))
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    await _async_sync_card_resource(hass)
     return True
 
 
@@ -143,3 +195,4 @@ async def async_unload_entry(hass, entry):
 
 async def async_remove_entry(hass, entry):
     await hass.async_add_executor_job(shutil.rmtree, storage_path(hass, entry.data['storage_id']), True)
+    await _async_sync_card_resource(hass)

@@ -19,7 +19,7 @@ Die Integration liest lokale iCalendar-Dateien (`.ics`) ein und erstellt Sensore
 3. Öffne den Eintrag **Abfallkalender** und wähle **Installieren**. Verwende den angebotenen Stand von `main`. Die ältere Vorabversion `v0.1.0` wurde vor der Marketplace-Unterstützung veröffentlicht.
 4. Starte Home Assistant neu und fahre mit [Kalender einrichten](#kalender-einrichten) fort.
 
-Die Dashboard-Karte kommt mit der Integration. Ihre Ressource registrierst du anschließend einmalig unter [Darstellung im Dashboard](#darstellung-im-dashboard). [Home-Assistant-Dokumentation zu benutzerdefinierten Repositories](https://www.home-assistant.io/integrations/marketplace/#custom-repositories)
+Die Dashboard-Karte kommt mit der Integration. Nach der Kalendereinrichtung kannst du sie wie unter [Darstellung im Dashboard](#darstellung-im-dashboard) beschrieben hinzufügen. [Home-Assistant-Dokumentation zu benutzerdefinierten Repositories](https://www.home-assistant.io/integrations/marketplace/#custom-repositories)
 
 Das mitgelieferte Abfallkalender-Symbol steht Home Assistant nach der Installation zur Verfügung. Für die Marketplace-Vorschau vor der Installation bezieht Home Assistant Symbole über seinen zentralen Katalog. [Home-Assistant-Dokumentation zu Symbolen im Marketplace](https://contributors.home-assistant.io/marketplace/guides/integrations/#brand-images)
 
@@ -117,11 +117,7 @@ Die mitgelieferte Karte zeigt automatisch die nächste Abholung und die zugeordn
 
 ![Beispiel der Abfallkalender-Karte mit drei Tonnen am selben Abholtag](../entwicklung/graphics/card.png)
 
-Vor der ersten Verwendung muss ein Administrator die Kartenressource einmalig registrieren:
-
-1. Öffne **Einstellungen → Dashboards → Ressourcen** (gegebenenfalls im Menü oben rechts). Falls der Eintrag fehlt, aktiviere in deinem Benutzerprofil den erweiterten Modus.
-2. Wähle **Ressource hinzufügen**, gib als URL `/abfallkalender/abfallkalender-card.js` ein und wähle **JavaScript-Modul**.
-3. Lade Home Assistant im Browser neu.
+Nach dem Einrichten des Kalenders registriert die Integration die Karte automatisch unter **Einstellungen → Dashboards → Ressourcen**. Eine vorhandene Registrierung für die Karte wird weiterverwendet. Lade Home Assistant im Browser neu, damit die Karte im Karteneditor erscheint.
 
 Anschließend lässt sich die Karte ohne YAML hinzufügen: Dashboard bearbeiten, **Karte hinzufügen** wählen und nach **Abfallkalender – nächste Abholung** suchen. Wähle im Karteneditor den Sensor **Nächste Abholung gesamt** des gewünschten Kalenders aus und speichere die Karte. Eine automatische Vorauswahl ist möglich, wenn der Sensor bereits einen bekannten Termin hat. Die Tonnengrafiken werden wie im Abschnitt [Tonnengrafik zuordnen](#tonnengrafik-zuordnen) festgelegt. Eine Tonne ohne Grafik erscheint mit ihrem Namen.
 
@@ -129,7 +125,17 @@ Im Karteneditor kannst du den **Kartentitel** ändern und **Titel anzeigen**, **
 
 Das Kalendersymbol ist gelb, wenn die nächste Abholung heute oder morgen stattfindet. Bei späteren Terminen ist es neutral; bei unbekanntem oder nicht verfügbarem Termin erscheint stattdessen ein Hinweis. Das Symbol bleibt auch sichtbar, wenn das Datum ausgeblendet ist. Die Farben der Tonnengrafiken ändern sich dadurch nicht.
 
-Bei unklarer oder nicht verfügbarer Kalenderabdeckung zeigt die Karte einen Hinweis. Bei einem YAML-verwalteten Dashboard werden Ressourcen stattdessen in dessen YAML-Konfiguration eingetragen.
+Bei unklarer oder nicht verfügbarer Kalenderabdeckung zeigt die Karte einen Hinweis.
+
+Wenn du Dashboard-Ressourcen ausdrücklich per YAML verwaltest, ergänze unter dem vorhandenen `lovelace:`-Block in der `configuration.yaml` folgenden Eintrag und lade die Dashboard-Ressourcen neu. [Home-Assistant-Dokumentation zu Dashboard-Ressourcen](https://www.home-assistant.io/dashboards/dashboards/)
+
+```yaml
+lovelace:
+  resource_mode: yaml
+  resources:
+    - url: /abfallkalender/abfallkalender-card.js
+      type: module
+```
 
 #### Tonne als bereitgestellt markieren
 
@@ -228,7 +234,7 @@ Bei einer Marketplace-Installation findest du verfügbare Aktualisierungen unter
 
 Wenn du die Integrationsdateien manuell kopiert hast, sichere vor einer Aktualisierung deine Home-Assistant-Konfiguration. Lade den neueren Stand herunter, ersetze den gesamten Ordner `custom_components/abfallkalender` und starte Home Assistant neu. Prüfe anschließend Sensoren, Grafikzuordnungen und Dashboard-Karte. Gespeicherte Kalender liegen getrennt vom Integrationsordner im Home-Assistant-Konfigurationsverzeichnis.
 
-Zum Entfernen lösche zunächst unter **Einstellungen → Geräte & Dienste → Abfallkalender** den gewünschten Integrationseintrag. Dabei werden dessen gespeicherte Kalenderdateien gelöscht. Entferne bei Bedarf die zugehörigen Dashboard-Karten und die registrierte Kartenressource. Wenn kein Abfallkalender-Eintrag mehr benötigt wird, kannst du anschließend den Ordner `custom_components/abfallkalender` löschen und Home Assistant neu starten. Bewahre die ursprünglichen ICS-Dateien bei Bedarf unabhängig von Home Assistant auf.
+Zum Entfernen lösche zunächst unter **Einstellungen → Geräte & Dienste → Abfallkalender** den gewünschten Integrationseintrag. Dabei werden dessen gespeicherte Kalenderdateien gelöscht. Beim Entfernen des letzten Integrationseintrags entfernt Abfallkalender auch die automatisch registrierte Ressourcen-URL. Manuell eingetragene Ressourcen und Karten kannst du bei Bedarf im Dashboard entfernen. Wenn kein Abfallkalender-Eintrag mehr benötigt wird, kannst du anschließend den Ordner `custom_components/abfallkalender` löschen und Home Assistant neu starten. Bewahre die ursprünglichen ICS-Dateien bei Bedarf unabhängig von Home Assistant auf.
 
 ## Verhalten und Fehlerbehebung
 

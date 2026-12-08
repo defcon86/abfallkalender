@@ -1,5 +1,6 @@
 """Exercise the isolated flow and sensors with synthetic files dates in HA."""
 
+import asyncio
 from contextlib import contextmanager
 from datetime import date
 from pathlib import Path
@@ -10,8 +11,14 @@ from unittest.mock import Mock, PropertyMock, patch
 
 from aiohttp import web
 from aiohttp.test_utils import TestClient, TestServer
+from homeassistant.components.frontend import DATA_EXTRA_MODULE_URL, UrlManager
+from homeassistant.components.lovelace import LOVELACE_DATA
+from homeassistant.components.lovelace.dashboard import LovelaceStorage
+from homeassistant.components.lovelace.resources import ResourceStorageCollection, ResourceYAMLCollection
 from homeassistant.core import HomeAssistant
-from custom_components.abfallkalender import DashboardCardView, SeriesCoordinator, storage_path
+from custom_components.abfallkalender import (
+    DashboardCardView, SeriesCoordinator, _async_sync_card_resource, storage_path,
+)
 from custom_components.abfallkalender.config_flow import SeriesFlow, SeriesOptionsFlow, save_candidate
 from custom_components.abfallkalender.core.calendar import CalendarError
 from custom_components.abfallkalender.core.storage import CalendarStore
@@ -22,6 +29,50 @@ FIXTURE = Path('/tmp/abfall_integration_test/serie.ics')
 
 
 class DashboardCardTest(IsolatedAsyncioTestCase):
+    async def test_resource_is_shared_and_only_automatic_registration_is_removed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            hass = HomeAssistant(tmp)
+            resources = ResourceStorageCollection(hass, LovelaceStorage(hass, None))
+            hass.data[LOVELACE_DATA] = SimpleNamespace(resources=resources)
+            hass.config_entries = SimpleNamespace(async_entries=Mock(return_value=[object(), object()]))
+            await asyncio.gather(_async_sync_card_resource(hass), _async_sync_card_resource(hass))
+            [automatic] = resources.async_items()
+            self.assertEqual(automatic['type'], 'module')
+            self.assertTrue(automatic['url'].startswith(DashboardCardView.url + '?'))
+
+            hass.config_entries.async_entries.return_value = [object()]
+            await _async_sync_card_resource(hass)
+            self.assertEqual(resources.async_items(), [automatic])
+
+            hass.config_entries.async_entries.return_value = []
+            await _async_sync_card_resource(hass)
+            self.assertEqual(resources.async_items(), [])
+
+            manual = await resources.async_create_item({
+                'res_type': 'module', 'url': f'https://ha.example{DashboardCardView.url}?v=old',
+            })
+            hass.config_entries.async_entries.return_value = [object()]
+            await _async_sync_card_resource(hass)
+            hass.config_entries.async_entries.return_value = []
+            await _async_sync_card_resource(hass)
+            self.assertEqual(resources.async_items(), [manual])
+            await hass.async_stop(force=True)
+
+    async def test_yaml_resources_and_extra_modules_are_respected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            hass = HomeAssistant(tmp)
+            hass.config_entries = SimpleNamespace(async_entries=Mock(return_value=[object()]))
+            hass.data[LOVELACE_DATA] = SimpleNamespace(resources=ResourceYAMLCollection([]))
+            await _async_sync_card_resource(hass)
+            self.assertEqual(hass.data[LOVELACE_DATA].resources.async_items(), [])
+
+            resources = ResourceStorageCollection(hass, LovelaceStorage(hass, None))
+            hass.data[LOVELACE_DATA].resources = resources
+            hass.data[DATA_EXTRA_MODULE_URL] = UrlManager(Mock(), [DashboardCardView.url])
+            await _async_sync_card_resource(hass)
+            self.assertEqual(resources.async_items(), [])
+            await hass.async_stop(force=True)
+
     async def test_registered_urls_follow_module_updates(self):
         with tempfile.TemporaryDirectory() as tmp:
             hass = HomeAssistant(tmp)

@@ -31,7 +31,7 @@ Die Integration arbeitet lokal. Ein Import ist eine Momentaufnahme: Wenn der Ent
 4. Wähle die `.ics`-Datei auf deinem Computer aus. Prüfe die Anzahl der erkannten Termine in der Vorschau und bestätige den Import.
 5. Optional kannst du unter **Konfigurieren → Tonnengrafiken bearbeiten** die Grafiken aller erkannten Tonnen in einem Formular zuordnen.
 
-Bei beiden Installationswegen registrierst du für die mitgelieferte Dashboard-Karte einmalig die Ressource `/abfallkalender/abfallkalender-card.js` als **JavaScript-Modul** und fügst danach die Karte im Dashboard-Editor hinzu. Die [Bedienungsanleitung](docs/bedienungsanleitung.md) erklärt Installation, Einrichtung und Karte Schritt für Schritt.
+Beim Einrichten des Kalenders registriert Abfallkalender die mitgelieferte Karte automatisch als Dashboard-Ressource. Lade danach das Dashboard neu und füge die Karte im Editor hinzu. Für Installationen mit Ressourcenverwaltung per YAML steht der Eintrag in der [Bedienungsanleitung](docs/bedienungsanleitung.md#darstellung-im-dashboard).
 
 ## Was wird angezeigt?
 
