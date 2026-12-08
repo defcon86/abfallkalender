@@ -2,6 +2,7 @@
   "domain": "abfallkalender",
   "name": "Abfallkalender",
   "after_dependencies": ["frontend", "lovelace"],
+  "categories": ["local_services"],
   "codeowners": ["@defcon86"],
   "config_flow": true,
   "dependencies": ["file_upload", "http"],
