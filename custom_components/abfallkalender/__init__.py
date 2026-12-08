@@ -37,16 +37,32 @@ GRAPHICS = {
 
 
 class DashboardCardView(HomeAssistantView):
-    """Serve the dashboard module with revalidation after updates."""
+    """Redirect the stable resource URL to the current module revision."""
 
     url = '/abfallkalender/abfallkalender-card.js'
     name = 'abfallkalender:dashboard-card'
     requires_auth = False
+    _module_path = Path(__file__).with_name('abfallkalender-card.js')
 
-    async def get(self, request: web.Request) -> web.FileResponse:
-        return web.FileResponse(
-            Path(__file__).with_name('abfallkalender-card.js'),
-            headers={'Cache-Control': 'no-cache'},
+    def __init__(self, hass: HomeAssistant) -> None:
+        self._hass = hass
+
+    async def get(self, request: web.Request) -> web.Response:
+        try:
+            module = await self._hass.async_add_executor_job(self._module_path.read_bytes)
+        except FileNotFoundError as err:
+            raise web.HTTPNotFound() from err
+        revision = hashlib.sha256(module).hexdigest()
+        if request.query.get('rev') != revision:
+            raise web.HTTPFound(
+                location=f'{self.url}?rev={revision}',
+                headers={'Cache-Control': 'no-store'},
+            )
+        return web.Response(
+            body=module,
+            content_type='text/javascript',
+            charset='utf-8',
+            headers={'Cache-Control': 'public, max-age=31536000, immutable'},
         )
 
 
@@ -54,7 +70,7 @@ async def async_setup(hass, config):
     await hass.http.async_register_static_paths([
         StaticPathConfig(GRAPHICS_URL, str(Path(__file__).parent / 'graphics'), True),
     ])
-    hass.http.register_view(DashboardCardView())
+    hass.http.register_view(DashboardCardView(hass))
     return True
 
 

@@ -8,8 +8,10 @@ from types import SimpleNamespace
 from unittest import IsolatedAsyncioTestCase, main
 from unittest.mock import Mock, PropertyMock, patch
 
+from aiohttp import web
+from aiohttp.test_utils import TestClient, TestServer
 from homeassistant.core import HomeAssistant
-from custom_components.abfallkalender import SeriesCoordinator, storage_path
+from custom_components.abfallkalender import DashboardCardView, SeriesCoordinator, storage_path
 from custom_components.abfallkalender.config_flow import SeriesFlow, SeriesOptionsFlow, save_candidate
 from custom_components.abfallkalender.core.calendar import CalendarError
 from custom_components.abfallkalender.core.storage import CalendarStore
@@ -17,6 +19,36 @@ from custom_components.abfallkalender.sensor import async_setup_entry
 from homeassistant.util import dt as dt_util
 
 FIXTURE = Path('/tmp/abfall_integration_test/serie.ics')
+
+
+class DashboardCardTest(IsolatedAsyncioTestCase):
+    async def test_registered_urls_follow_module_updates(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            hass = HomeAssistant(tmp)
+            module_path = Path(tmp) / 'abfallkalender-card.js'
+            module_path.write_bytes(b'export const revision = 1;')
+            view = DashboardCardView(hass)
+            app = web.Application()
+            app.router.add_get(view.url, view.get)
+
+            with patch.object(view, '_module_path', module_path):
+                async with TestClient(TestServer(app)) as client:
+                    async with client.get(view.url, allow_redirects=False) as response:
+                        self.assertEqual(response.status, 302)
+                        self.assertEqual(response.headers['Cache-Control'], 'no-store')
+                        first_revision = response.headers['Location']
+                    async with client.get(first_revision) as response:
+                        self.assertIn('immutable', response.headers['Cache-Control'])
+                        self.assertEqual(await response.read(), b'export const revision = 1;')
+
+                    module_path.write_bytes(b'export const revision = 2;')
+                    async with client.get(f'{view.url}?v=manual-version') as response:
+                        self.assertNotEqual(response.url.raw_path_qs, first_revision)
+                        self.assertEqual(await response.read(), b'export const revision = 2;')
+                        latest_revision = response.url.raw_path_qs
+                    async with client.get(view.url) as response:
+                        self.assertEqual(response.url.raw_path_qs, latest_revision)
+            await hass.async_stop(force=True)
 
 
 class SeriesTest(IsolatedAsyncioTestCase):
