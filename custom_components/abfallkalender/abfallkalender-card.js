@@ -85,7 +85,10 @@ class AbfallkalenderCard extends HTMLElement {
       .pickup-icon.soon { color: #d99a00; }
       .items { display: flex; flex-wrap: wrap; gap: 16px; }
       .item { display: flex; flex-direction: column; align-items: center; gap: 4px; max-width: 130px; text-align: center; overflow-wrap: anywhere; }
-      .item img { width: auto; height: 80px; object-fit: contain; }
+      .item img { display: block; width: auto; height: 80px; object-fit: contain; }
+      .bin-button { max-width: 100%; padding: 0; border: 0; border-radius: 4px; background: transparent; color: inherit; font: inherit; overflow-wrap: inherit; cursor: pointer; }
+      .bin-button:focus-visible { outline: 2px solid var(--primary-color, currentColor); outline-offset: 3px; }
+      .bin-check { white-space: nowrap; }
       .message { color: var(--secondary-text-color); margin-top: 12px; }
     `;
     const body = document.createElement('div');
@@ -128,26 +131,72 @@ class AbfallkalenderCard extends HTMLElement {
         body.append(message);
       }
       for (const pickup of pickups) {
-        if (this._config.show_image === false && this._config.show_name === false) break;
-        const item = document.createElement('div');
-        item.className = 'item';
-        if (this._config.show_image !== false && typeof pickup.bild === 'string' && /^\/abfallkalender\/graphics\/small_[a-z_]+\.png$/.test(pickup.bild)) {
-          const image = document.createElement('img');
-          image.src = pickup.bild;
-          image.alt = '';
-          item.append(image);
-        }
-        if (this._config.show_name !== false) {
-          const name = document.createElement('span');
-          name.textContent = pickup.name || 'Tonne';
-          item.append(name);
-        }
-        items.append(item);
+        const item = this._renderBin(pickup, state.state);
+        if (item) items.append(item);
       }
       body.append(items);
     }
     card.append(style, body);
     this.append(card);
+  }
+
+  _renderBin(pickup, date) {
+    const showName = this._config.show_name !== false;
+    const showImage = this._config.show_image !== false && typeof pickup.bild === 'string'
+      && /^\/abfallkalender\/graphics\/small_[a-z_]+\.png$/.test(pickup.bild);
+    if (!showName && !showImage) return null;
+
+    const name = pickup.name || 'Tonne';
+    const storageKey = `abfallkalender:bereit:${JSON.stringify([this._config.entity, name])}`;
+    let ready = false;
+    try {
+      ready = window.localStorage.getItem(storageKey) === date;
+    } catch (_) {
+      // The control still works if browser storage is unavailable.
+    }
+
+    const item = document.createElement('div');
+    item.className = 'item';
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'bin-button';
+    button.setAttribute('aria-label', `${name} als bereitgestellt markieren`);
+    button.title = 'Bereitstellung umschalten';
+    const label = document.createElement('span');
+    if (showName) label.append(document.createTextNode(name));
+    const check = document.createElement('span');
+    check.className = 'bin-check';
+    check.textContent = showName ? '\u00a0✅' : '✅';
+    check.setAttribute('aria-hidden', 'true');
+    label.append(check);
+
+    if (showImage) {
+      const image = document.createElement('img');
+      image.src = pickup.bild;
+      image.alt = '';
+      button.append(image);
+      item.append(button, label);
+    } else {
+      button.append(label);
+      item.append(button);
+    }
+
+    const update = () => {
+      check.style.visibility = ready ? 'visible' : 'hidden';
+      button.setAttribute('aria-pressed', String(ready));
+    };
+    button.addEventListener('click', () => {
+      ready = !ready;
+      try {
+        if (ready) window.localStorage.setItem(storageKey, date);
+        else if (window.localStorage.getItem(storageKey) === date) window.localStorage.removeItem(storageKey);
+      } catch (_) {
+        // Keep the visible state for this render even without browser storage.
+      }
+      update();
+    });
+    update();
+    return item;
   }
 }
 

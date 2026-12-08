@@ -95,6 +95,45 @@ test('visibility settings hide the selected parts independently', () => {
   assert.equal(flatten(card).filter((e) => e.tag === 'img').length, 1);
 });
 
+test('toggles the check for one bin and keeps it across reloads for the same pickup', () => {
+  const saved = new Map();
+  context.window.localStorage = {
+    getItem: (key) => saved.get(key) ?? null,
+    setItem: (key, value) => saved.set(key, value),
+    removeItem: (key) => saved.delete(key),
+  };
+  try {
+    const state = { state: '2026-12-03', attributes: { abholungen: [
+      { name: 'Bio', bild: '/abfallkalender/graphics/small_brown.png' },
+      { name: 'Papier', bild: null },
+    ] } };
+    const card = makeCard(state);
+    const [bio, paper] = flatten(card).filter((e) => e.tag === 'button');
+    const [bioCheck, paperCheck] = flatten(card).filter((e) => e.className === 'bin-check');
+    assert.ok(bio.children.some((e) => e.tag === 'img'));
+    assert.ok(paper.children.some((e) => flatten(e).some((child) => child.textContent === 'Papier')));
+    assert.equal(bioCheck.style.visibility, 'hidden');
+
+    bio.listeners.click();
+    assert.equal(bio.attributes['aria-pressed'], 'true');
+    assert.equal(bioCheck.textContent.trim(), '✅');
+    assert.equal(bioCheck.style.visibility, 'visible');
+    assert.equal(paperCheck.style.visibility, 'hidden');
+    assert.equal(flatten(makeCard(state)).find((e) => e.className === 'bin-check').style.visibility, 'visible');
+    assert.equal(flatten(makeCard({ ...state, state: '2026-12-10' })).find((e) => e.className === 'bin-check').style.visibility, 'hidden');
+
+    bio.listeners.click();
+    assert.equal(bio.attributes['aria-pressed'], 'false');
+    assert.equal(bioCheck.style.visibility, 'hidden');
+    assert.equal(flatten(makeCard(state)).find((e) => e.className === 'bin-check').style.visibility, 'hidden');
+
+    paper.listeners.click();
+    assert.equal(paperCheck.style.visibility, 'visible');
+  } finally {
+    delete context.window.localStorage;
+  }
+});
+
 test('editor persists visibility choices without losing entity', () => {
   const editor = new Editor();
   editor.setConfig({ entity: 'sensor.next' });

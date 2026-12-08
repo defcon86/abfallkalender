@@ -119,6 +119,12 @@ Das Kalendersymbol ist gelb, wenn die nächste Abholung heute oder morgen stattf
 
 Bei unklarer oder nicht verfügbarer Kalenderabdeckung zeigt die Karte einen Hinweis. Bei einem YAML-verwalteten Dashboard werden Ressourcen stattdessen in dessen YAML-Konfiguration eingetragen.
 
+#### Tonne als bereitgestellt markieren
+
+Wenn eine Tonne an der Straße steht, tippe in der Karte **Abfallkalender – nächste Abholung** auf ihre Grafik. Hinter dem Namen erscheint ✅. Tippe erneut, um die Markierung zu entfernen. Wenn die Grafik ausgeblendet ist oder fehlt, tippe auf den Namen. Bei ausgeblendetem Namen erscheint ✅ unter der Grafik. Die Grafik bleibt beim Umschalten an derselben Stelle.
+
+Du markierst jede Tonne einzeln für ihren angezeigten Abholtermin. Beim Neuladen bleibt die Markierung im selben Browser erhalten. Andere Browser und Geräte haben jeweils ihre eigenen Markierungen.
+
 ### Einfache Karten ohne Vorlage
 
 1. Öffne dein Dashboard und wähle **Bearbeiten → Karte hinzufügen**.
@@ -214,6 +220,7 @@ Zum Entfernen lösche zunächst unter **Einstellungen → Geräte & Dienste → 
 
 - **Integration wird nicht gefunden:** Prüfe den Pfad `custom_components/abfallkalender/manifest.json` im Home-Assistant-Konfigurationsverzeichnis und starte Home Assistant vollständig neu. Sieh bei anhaltenden Fehlern in die Home-Assistant-Protokolle.
 - **Karte wird nicht angeboten oder geladen:** Kontrolliere die registrierte Ressourcen-URL `/abfallkalender/abfallkalender-card.js` und den Typ **JavaScript-Modul**. Lade anschließend den Browser neu. Prüfe bei einer bestehenden Karte auch, ob der Sensor **Nächste Abholung gesamt** des gewünschten Kalenders ausgewählt ist.
+- **Karte zeigt nach einem Update noch den alten Stand.** Lade das Dashboard neu. Wenn es weiterhin die alte Kartenversion anzeigt, ergänze unter **Einstellungen → Dashboards → Ressourcen** eine neue Versionskennung an der vorhandenen Modul-URL, etwa `/abfallkalender/abfallkalender-card.js?v=2`. Lade danach das Dashboard erneut.
 - **`unknown` statt `Aus`:** Die Testversion trifft keine negative Aussage, wenn der Kalenderzeitraum erschöpft oder eine Zuordnung unklar ist. Für `Aus` muss ein späterer bekannter Termin im selben Kalenderjahr vorliegen. Liegt der früheste zukünftige Termin erst im Folgejahr, bleibt auch die Gesamtübersicht `unknown`. Prüfe, ob die passende Jahresdatei importiert wurde, und sieh in das Attribut `hinweis`.
 - **`unavailable`:** Die gespeicherten Daten konnten nicht zuverlässig geladen werden, eine Aktualisierung ist fehlgeschlagen oder der Schnappschuss ist veraltet. Prüfe den Integrationsstatus und die Home-Assistant-Protokolle; teile dabei keine Adressen oder privaten Kalenderinhalte.
 - **Ungültige oder nicht unterstützte Datei:** Die Vorschau prüft die ICS-Daten. Die Testversion begrenzt die Dateigröße auf 2 MiB und lehnt unter anderem zeitgebundene Serienausnahmen sowie `RANGE=THISANDFUTURE` ab. Mehr Details und weitere Grenzen stehen unter [Wiederholungen](../entwicklung/dokumentation/wiederholungen.md).
