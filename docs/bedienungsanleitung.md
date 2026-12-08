@@ -16,7 +16,7 @@ Die Integration liest lokale iCalendar-Dateien (`.ics`) ein und erstellt Sensore
 
 1. Öffne **Einstellungen → Marketplace → Aus Link hinzufügen**.
 2. Gib `https://github.com/defcon86/abfallkalender` ein und wähle **Hinzufügen**. Verbinde auf Aufforderung dein GitHub-Konto. Falls Home Assistant nach dem Typ fragt, wähle **Integration**.
-3. Öffne den Eintrag **Abfallkalender** und wähle **Installieren**. Verwende den angebotenen Stand von `main`. Die ältere Vorabversion `v0.1.0` wurde vor der Marketplace-Unterstützung veröffentlicht.
+3. Öffne den Eintrag **Abfallkalender** und wähle **Installieren**. Verwende die angebotene aktuelle Version. Die ältere Vorabversion `v0.1.0` wurde vor der Marketplace-Unterstützung veröffentlicht.
 4. Starte Home Assistant neu und fahre mit [Kalender einrichten](#kalender-einrichten) fort.
 
 Die Dashboard-Karte kommt mit der Integration. Nach der Kalendereinrichtung kannst du sie wie unter [Darstellung im Dashboard](#darstellung-im-dashboard) beschrieben hinzufügen. [Home-Assistant-Dokumentation zu benutzerdefinierten Repositories](https://www.home-assistant.io/integrations/marketplace/#custom-repositories)

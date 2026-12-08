@@ -1,0 +1,100 @@
+{
+  "title": "Abfallkalender",
+  "selector": {
+    "bin_graphic": {
+      "options": {
+        "black": "Black",
+        "blue": "Blue",
+        "brown": "Brown",
+        "brown_black": "Brown / black",
+        "green": "Green",
+        "green_black": "Green / black",
+        "none": "No graphic",
+        "orange": "Orange",
+        "red": "Red",
+        "yellow": "Yellow",
+        "yellow_black": "Yellow / black"
+      }
+    }
+  },
+  "config": {
+    "step": {
+      "user": {
+        "description": "Choose an ICS file. Collection events are grouped by their titles.",
+        "data": {
+          "file": "ICS file"
+        }
+      },
+      "preview": {
+        "description": "Found {count} collection events in the current time window. Confirm to save the file."
+      }
+    },
+    "error": {
+      "invalid_file": "The file is invalid or contains unsupported collection events or recurring events.",
+      "save_failed": "The file could not be saved or it conflicts with a calendar that is already stored."
+    }
+  },
+  "options": {
+    "step": {
+      "user": {
+        "description": "Add another ICS file. Your existing files are kept.",
+        "data": {
+          "file": "ICS file"
+        }
+      },
+      "preview": {
+        "description": "Found {count} collection events in the current time window. Confirm to add the file."
+      },
+      "init": {
+        "menu_options": {
+          "user": "Add an ICS file",
+          "graphics": "Edit bin graphics",
+          "replace_file": "Replace an ICS file",
+          "remove_file": "Remove an ICS file"
+        }
+      },
+      "graphics": {
+        "title": "Edit bin graphics",
+        "description": "Each bin shows its current graphic. Choose a different color or select “No graphic.” Confirm to save all changes together."
+      },
+      "replace_file": {
+        "description": "Choose the file to replace. The short identifier and the event dates in the current time window help identify each file.",
+        "data": {
+          "calendar_file": "Calendar file"
+        }
+      },
+      "remove_file": {
+        "description": "Choose the file to remove. The short identifier and the event dates in the current time window help identify each file.",
+        "data": {
+          "calendar_file": "Calendar file"
+        }
+      },
+      "replacement": {
+        "description": "Choose a replacement for {file}. The original file is kept until you confirm.",
+        "data": {
+          "file": "New ICS file"
+        }
+      },
+      "replace_preview": {
+        "description": "Replace {file} with the new file containing {count} collection events in the current time window?"
+      },
+      "remove_confirm": {
+        "description": "Remove {file}? Your other files are kept."
+      }
+    },
+    "error": {
+      "invalid_file": "The file is invalid or contains unsupported collection events or recurring events.",
+      "save_failed": "The file could not be saved or it conflicts with a calendar that is already stored.",
+      "replace_failed": "The file could not be replaced. Check for conflicting events or recent changes. The original file was kept.",
+      "remove_failed": "The file could not be removed. Check whether it was changed or is the last file."
+    },
+    "abort": {
+      "no_titles": "No calendar titles were found in the current time window.",
+      "invalid_graphic": "The selected graphic is unavailable.",
+      "no_files": "There are no calendar files.",
+      "last_file": "The last calendar file cannot be removed individually. Replace it or remove the integration entry.",
+      "files_unavailable": "The calendar files could not be read.",
+      "file_changed": "The selection is invalid. Open the file management menu again."
+    }
+  }
+}

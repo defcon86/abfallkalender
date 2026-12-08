@@ -1,5 +1,22 @@
 {
   "title": "Abfallkalender",
+  "selector": {
+    "bin_graphic": {
+      "options": {
+        "black": "Schwarz",
+        "blue": "Blau",
+        "brown": "Braun",
+        "brown_black": "Braun / Schwarz",
+        "green": "Grün",
+        "green_black": "Grün / Schwarz",
+        "none": "Keine Grafik",
+        "orange": "Orange",
+        "red": "Rot",
+        "yellow": "Gelb",
+        "yellow_black": "Gelb / Schwarz"
+      }
+    }
+  },
   "config": {
     "step": {
       "user": {

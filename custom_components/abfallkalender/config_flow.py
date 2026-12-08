@@ -270,7 +270,9 @@ class SeriesOptionsFlow(UploadSteps, config_entries.OptionsFlow):
         choices = [selector.SelectOptionDict(value='none', label='Keine Grafik')]
         choices.extend(selector.SelectOptionDict(value=key, label=label) for key, label in GRAPHICS.items())
         graphic_selector = selector.SelectSelector(
-            selector.SelectSelectorConfig(options=choices, mode=selector.SelectSelectorMode.DROPDOWN)
+            selector.SelectSelectorConfig(
+                options=choices, mode=selector.SelectSelectorMode.DROPDOWN, translation_key='bin_graphic'
+            )
         )
         schema = {}
         for field, identity in self._graphic_fields.items():

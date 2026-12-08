@@ -1,13 +1,13 @@
 {
   "domain": "abfallkalender",
   "name": "Abfallkalender",
-  "version": "0.1.0",
-  "documentation": "https://github.com/defcon86/abfallkalender",
-  "codeowners": ["@defcon86"],
-  "issue_tracker": "https://github.com/defcon86/abfallkalender/issues",
-  "config_flow": true,
-  "dependencies": ["file_upload"],
   "after_dependencies": ["frontend", "lovelace"],
-  "requirements": ["icalendar==6.3.1", "python-dateutil==2.9.0.post0"],
-  "iot_class": "local_polling"
+  "codeowners": ["@defcon86"],
+  "config_flow": true,
+  "dependencies": ["file_upload", "http"],
+  "documentation": "https://github.com/defcon86/abfallkalender",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/defcon86/abfallkalender/issues",
+  "requirements": ["icalendar>=6.3.1", "python-dateutil==2.9.0.post0"],
+  "version": "0.2.0"
 }
