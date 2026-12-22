@@ -34,7 +34,7 @@ from .core.calendar import CalendarError
 from .core.matching import Rule, normalize_title
 from .core.schedule import build_schedule
 from .core.storage import CalendarStore
-from .core.summary import next_pickup
+from .core.summary import pickup_preview
 from .core.window_store import load_window
 
 DOMAIN = 'abfallkalender'
@@ -208,12 +208,12 @@ class SeriesCoordinator(DataUpdateCoordinator):
         return normalize_title(name) in self.readiness.get(day.isoformat(), ())
 
     async def async_set_bin_ready(self, day, name, ready):
-        """Set a mark for the current collection while holding the calendar lock."""
+        """Set a mark for a published collection while holding the calendar lock."""
         today = dt_util.now().date()
         if not self.last_update_success or self.data is None or self.data.start != today:
             return False
-        current_day, names = next_pickup(self.data)
-        if day != current_day or name not in names:
+        collection = pickup_preview(self.data).get(day)
+        if collection is None or name not in collection.waste_types:
             return False
         if ready == self.is_bin_ready(day, name):
             return True

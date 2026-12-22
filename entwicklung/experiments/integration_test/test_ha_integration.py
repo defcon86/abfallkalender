@@ -236,11 +236,26 @@ class SeriesTest(IsolatedAsyncioTestCase):
                 reloaded = SeriesCoordinator(hass, entry, store)
                 reloaded.readiness = await reloaded.readiness_store.async_load()
                 self.assertTrue(reloaded.is_bin_ready(pickup_day, 'Biotonne'))
+                # On pickup day the second collection joins the preview, even
+                # though it falls outside the seven-day window.
+                now.return_value.date.return_value = pickup_day
+                self.assertFalse(await coordinator.async_set_bin_ready(later_day, 'Biotonne', True))
+                await coordinator.async_refresh()
+                self.assertTrue(await coordinator.async_set_bin_ready(later_day, 'Biotonne', True))
+                self.assertTrue(await coordinator.async_set_bin_ready(pickup_day, 'Biotonne', False))
+                preview = overview.extra_state_attributes['vorschau']
+                self.assertEqual([item['datum'] for item in preview], ['2026-12-02', '2026-12-24'])
+                self.assertEqual([item['abholungen'][0]['bereit'] for item in preview], [False, True])
+                reloaded.readiness = await reloaded.readiness_store.async_load()
+                self.assertTrue(reloaded.is_bin_ready(later_day, 'Biotonne'))
+                self.assertFalse(reloaded.is_bin_ready(pickup_day, 'Biotonne'))
                 now.return_value.date.return_value = date(2026,12,3)
                 self.assertFalse(entities[0].available)
                 await coordinator.async_refresh()
                 self.assertEqual(entities[0].native_value, later_day)
                 self.assertEqual(entities[1].native_value, 21)
+                self.assertTrue(overview.extra_state_attributes['abholungen'][0]['bereit'])
+                self.assertTrue(await coordinator.async_set_bin_ready(later_day, 'Biotonne', False))
                 self.assertFalse(overview.extra_state_attributes['abholungen'][0]['bereit'])
                 self.assertFalse(await coordinator.async_set_bin_ready(pickup_day, 'Biotonne', False))
                 (next(folder.glob('*.ics'))).write_bytes(b'broken')

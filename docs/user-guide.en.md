@@ -92,6 +92,8 @@ Each integration entry also has a shared calendar device with these entities.
 
 The calendar-wide entities expose the affected event titles in `abfallarten` when their result is known. Collections on the same day appear together. A sensor in the `unknown` state may include a `hinweis` attribute explaining what to check.
 
+The **Next collection overall** sensor exposes known collection days for today and the following six days in its `vorschau` attribute. The list also includes the first known collection day after today if it falls outside those seven days. Each entry contains an ISO date (`YYYY-MM-DD`) under `datum` and an `abholungen` list with one entry per bin. Each bin entry contains `name`, `bild` (image) and `bereit` (ready). The `vorschau_unbekannt` list contains ISO dates within the seven-day window for which the schedule is uncertain. The sensor state, `abfallarten` and `abholungen` still refer to the next collection day.
+
 The display sensor also provides the ISO date in `abholdatum`. Its `hervorheben` attribute is `true` for today or tomorrow and `false` for later dates. The sensor is `unknown` when the next date cannot be determined and `unavailable` when the data is stale or could not be loaded. Use `abholdatum` or the binary sensors in automations that should continue to work across changes to the system language.
 
 To show the display sensor's calendar icon in a tile, add **Next collection display** and enable **Show entity picture**. The icon is yellow for today or tomorrow and gray for later dates. You can also configure the tile in its code editor.
@@ -108,15 +110,39 @@ Tile cards use the ordinary Home Assistant icon when the entity picture setting 
 
 ### Included Abfallkalender card
 
-The card shows the next collection date and the bins collected that day, with graphics where assigned.
+By default, the card shows the next collection date and the bins collected that day, with graphics where assigned.
 
 ![Example Abfallkalender card showing three bins collected on the same day](../entwicklung/graphics/card.png)
 
-When you set up the calendar, the integration registers the card under **Settings → Dashboards → Resources**, reusing an existing entry for the card if present. Reload Home Assistant in the browser. Edit the dashboard, choose **Add card**, and search for **Abfallkalender – next collection**. Select **Next collection overall** for the calendar you want, then save. A sensor may be preselected if its next date is already known.
+When you set up the calendar, the integration registers the card under **Settings → Dashboards → Resources**, reusing an existing entry for the card if present. Reload Home Assistant in the browser. Edit the dashboard, choose **Add card**, and search for **Abfallkalender**. Select **Next collection overall** for the calendar you want, then save. A sensor may be preselected if its next date is already known.
 
-In the card editor, set **Card title** and choose whether to show the title, date, bin graphic, and bin name using **Show title**, **Show date**, **Show graphic**, and **Show name**. All four are shown by default. Leave the title field empty to use **Next collection**. The card formats dates for the profile language and uses the Home Assistant time zone to determine today and tomorrow.
+In the card editor, set **Card title** and choose whether to show the title, date, bin graphic, and bin name using **Show title**, **Show date**, **Show graphic**, and **Show name**. All four are shown by default. Leave the title field empty to use the selected period as the title. The card formats dates for the profile language and uses the Home Assistant time zone to determine today and tomorrow.
 
-The calendar indicator turns yellow for a collection today or tomorrow and stays neutral for later dates. It is still visible when you hide the date. If the data is unclear or unavailable, the card displays a message. For instructions on setting the bin images, see [Assign bin graphics](#assign-bin-graphics).
+Choose **Period** and **Layout** separately for each card. In the card’s YAML code editor, use `period` to choose which collections to display.
+
+| Value | Collections shown |
+| --- | --- |
+| `next` (default) | Next collection day, including today if applicable |
+| `today` | Today |
+| `today_tomorrow` | Today and tomorrow |
+| `today_next` | Today and the first collection day after today |
+| `week` | Today and the following six days |
+
+Selecting **Next 7 days** reveals **Show next collection if the week is empty** (`show_next_if_empty: true`). This option is off by default. If the next confirmed collection is ten days away, enabling the option shows that date with a note.
+
+**Automatic** (`auto`, the default) adapts to the card width. **Side by side** (`horizontal`) lets you scroll sideways when needed. **Stacked** (`vertical`) places each day in its own section. **Compact list** (`compact`) uses smaller bin images.
+
+For a compact weekly view, use this YAML example with your overall sensor’s entity ID.
+
+```yaml
+type: custom:abfallkalender-card
+entity: sensor.abfallkalender_nachste_abholung_gesamt
+period: week
+layout: compact
+show_next_if_empty: true
+```
+
+The calendar indicator turns yellow for a collection today or tomorrow and stays neutral for later dates. It is still visible when you hide the date. If the data is unclear or unavailable, the card displays a message. An empty preview alone does not confirm that there are no collections. For instructions on setting the bin images, see [Assign bin graphics](#assign-bin-graphics).
 
 If you manage dashboard resources in YAML, add the resource to your existing `lovelace:` block in `configuration.yaml` and reload the dashboard resources. [Home Assistant documentation on dashboard resources](https://www.home-assistant.io/dashboards/dashboards/)
 
@@ -130,9 +156,9 @@ lovelace:
 
 #### Mark a bin as ready for collection
 
-When a bin is at the curb, tap its graphic in **Abfallkalender – next collection**. A ✅ appears after its name. Tap again to clear it. If the bin has no visible graphic, tap its name. If the name is hidden, the ✅ appears below the graphic. The graphic stays in the same position as you toggle the mark.
+When a bin is at the curb, tap its graphic in **Abfallkalender**. A ✅ appears after its name. Tap again to clear it. If the bin has no visible graphic, tap its name. If the name is hidden, the ✅ appears below the graphic. The graphic stays in the same position as you toggle the mark.
 
-Each mark applies to one bin and the collection date shown. Home Assistant saves it and updates all open cards for the same calendar immediately, including on other devices. Marks survive page reloads and Home Assistant restarts. After upgrading to live sync, set any marks you previously saved in your browser again.
+You can mark each bin on each displayed collection date individually. Each mark applies to that bin and date. Home Assistant saves it and updates all open cards for the same calendar immediately, including on other devices. Marks survive page reloads and Home Assistant restarts. After upgrading to live sync, set any marks you previously saved in your browser again.
 
 ### Use standard cards
 

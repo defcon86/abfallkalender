@@ -1,6 +1,6 @@
 # Projektplan: Abfallkalender für Home Assistant
 
-Stand: 1. Dezember 2026 · Status: frühe Entwicklung
+Stand: 22. Dezember 2026 · Version 0.4.0 vorbereitet
 
 ## Bewertung und Ziel
 
@@ -110,16 +110,12 @@ Diese Liste hält die damaligen Erkenntnisse fest; mehrere Dateien pro Eintrag, 
 - **Serien:** Der separate Serienprototyp unterstützt im begrenzten rollierenden Fenster unter anderem ganztägige Serien mit einzelnen Verschiebungen und Absagen sowie zeitgebundene Stammserien. GUI-Tests für Ersteinrichtung, weitere Datei, Fehlerfälle und eine synthetische zeitgebundene Serie waren erfolgreich. Drei Dateien und sechs Sensoren blieben vorhanden; die Problemstoff-Sensoren zeigten am 1. Dezember den 21. März 2027 und 110 Tage. Zeitgebundene Einzeländerungen und Bereichsausnahmen wie `THISANDFUTURE` werden weiterhin abgelehnt.
 - **Qualität und Grenzen:** 63 Kerntests laufen mit beiden geprüften Bibliotheksversionen; isolierte HA-Prototyptests prüfen unter anderem Imports, Sensoren und Fehlerverhalten. Ein echter Tageswechsel, die freie Regelkonfiguration und Tests der späteren vollständigen Integration stehen noch aus. Die Dateiverwaltung ist implementiert und wurde mit synthetischen Dateien automatisiert sowie laut Nutzerrückmeldung manuell erfolgreich geprüft. Details: [Entwicklung](entwicklung.md), [Wiederholungen](wiederholungen.md) und [Upload-Testprotokoll](upload-spike.md).
 
-## Nächste Schritte und offene Prüfbereiche
+## Stand 0.4.0 und offene Prüfbereiche
 
-Die Reihenfolge priorisiert ein vorzeigbares, nutzbares erstes Release bei begrenztem manuellem Testaufwand:
+Die Karte unterstützt fünf Zeiträume, vier Anordnungen und bei einer leeren Sieben-Tage-Ansicht die optionale nächste Abholung. Die Vorschau des Gesamtsensors ermöglicht getrennte Markierungen pro Datum und Tonne. Dateiverwaltung, Backup und Wiederherstellung wurden bereits in früheren Projektphasen geprüft. Die Ergebnisse für 0.4.0 stehen im [Prüfprotokoll](entwicklung.md#prüfstand-040-am-22-dezember-2026) und die Änderungen in den [Release Notes](release-notes-0.4.0.md).
 
-**Stand zur Fortsetzung:** Die Dateiverwaltung und Backup/Wiederherstellung wurden laut Nutzer erfolgreich geprüft. Das Integrationsicon verwendet `entwicklung/ak_logo_3.png`. Als Nächstes den Updatepfad der vollständigen Integration und die Vorbereitung einer datenschutzgeprüften Vorabversion angehen. Die manuellen Tests weiterhin auf notwendige abschließende Prüfungen begrenzen; vorher selbstständig testen. Die persönlichen ICS-Dateien liegen nur lokal; die erreichbare Git-Historie wurde bereinigt. Vor einer Veröffentlichung sind Inhalt und Historie trotzdem erneut zu prüfen.
-
-1. **Karte und Bedienung:** Die Anzeige von zwei Tonnen am selben Tag wurde mit der synthetischen Testdatei `zwei-tonnen-2026-12-04.ics` laut Nutzerrückmeldung erfolgreich geprüft (3. Dezember 2026). Weitere manuelle Sichtprüfungen zu Zustandswechsel und fehlender Grafik werden auf Nutzerwunsch nicht weiter verfolgt; die neun simulierten Kartentests bleiben bestehen.
-2. **Dateilebenszyklus:** Austausch und Entfernen einzelner Jahresdateien sind implementiert und mit synthetischen Daten automatisiert sowie laut Nutzerrückmeldung manuell geprüft; die letzte Datei bleibt geschützt. Backup und Wiederherstellung wurden laut Nutzer erfolgreich geprüft; der Updatepfad bleibt zu prüfen.
-3. **Zuverlässigkeit für eine Vorabversion:** Zeitzone, `unknown`/`unavailable` sowie Einrichtungs- und Updatepfad der aktuellen Integration prüfen. Die wesentlichen Abläufe automatisieren; zusätzliche manuelle Prüfungen begrenzen.
-4. **Regel- und Zuordnungskonzept:** Beurteilen, ob die automatische Gruppierung nach Titeln für das erste Release genügt; später bei Bedarf mehrere Titel einer Abfallart zuordnen und Umbenennungen sowie stabile IDs unterstützen. Die Zuordnung von Tonnengrafiken existiert bereits.
-5. **Veröffentlichung vorbereiten:** Rechte und Lizenz klären, eine datenschutzgeprüfte öffentliche Historie ohne reale ICS-Daten aufbauen, dokumentierten Installations- und Updateweg testen sowie Marketplace-/HACS-Validierung und hassfest in CI ergänzen. Das GitHub-Repository und die Vorabversion 0.1.0 sind öffentlich; ein Marketplace-Release steht aus. Einzelheiten und Entscheidungen: [Veröffentlichungswege](veroeffentlichung.md).
+1. Den Updatepfad von einer bestehenden Installation und den tatsächlichen Tageswechsel prüfen. Die automatisierten Tests decken simulierte Zeitwechsel ab.
+2. Vor Veröffentlichung HACS und hassfest für den Release-Commit prüfen. Der Workflow ist in GitHub Actions eingerichtet. Die [Veröffentlichungsdokumentation](veroeffentlichung.md) beschreibt den bisherigen Ablauf.
+3. Bei Bedarf konfigurierbare Regeln zum Zusammenführen verschiedener Titel und stabile Zuordnungen bei Umbenennung ergänzen.
 
 Die Testversion bietet pro Kalender vier übergreifende Entitäten, Tonnengrafiken und eine optionale Dashboard-Karte. Die [Bedienungsanleitung](../../docs/bedienungsanleitung.md) beschreibt die Einrichtung. Erweiterte Serienfälle, automatische URL-Aktualisierung und eine Kalenderentität bleiben spätere Themen; nicht unterstützte Fälle müssen weiterhin zuverlässig abgelehnt werden.

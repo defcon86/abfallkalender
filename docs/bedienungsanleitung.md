@@ -97,6 +97,8 @@ Zusätzlich gibt es pro Integrationseintrag ein gemeinsames Kalendergerät mit:
 
 Die kalenderweiten Entitäten enthalten bei einem bekannten Ergebnis das Attribut `abfallarten` mit den zugehörigen Titeln. Fallen mehrere Abholungen auf denselben Tag, stehen alle erkannten Abfallarten in der Liste. Bei `unknown` kann stattdessen ein Attribut `hinweis` erklären, dass die Kalenderdaten geprüft werden müssen.
 
+Der Sensor **Nächste Abholung gesamt** stellt im Attribut `vorschau` die bekannten Abholtage für heute und die folgenden sechs Tage bereit. Die Liste enthält zusätzlich den ersten bekannten Abholtag nach heute, falls er außerhalb dieser sieben Tage liegt. Jeder Eintrag enthält `datum` im ISO-Format (`JJJJ-MM-TT`) und `abholungen` mit je einem Eintrag pro Tonne. Darin stehen `name`, `bild` und `bereit`. In `vorschau_unbekannt` stehen die ISO-Daten der sieben Tage, für die keine sichere Aussage möglich ist. Der Sensorzustand, `abfallarten` und `abholungen` beziehen sich weiterhin auf den nächsten Abholtag.
+
 Auch der Anzeigesensor enthält die betroffenen `abfallarten` und das ISO-Datum als `abholdatum`. Sein Attribut `hervorheben` ist bei einem Termin heute oder morgen `true`, bei späteren Terminen `false`. Bei unklarer Datenlage bleibt der Zustand `unknown`; bei Fehlern oder veralteten Daten ist der Sensor `unavailable`. In englischer Systemsprache liefert der Anzeigesensor `Today`, `Tomorrow` oder ein Datum im Format `MM/TT/JJJJ`. Für sprachunabhängige Automationen verwende das ISO-Datum `abholdatum` oder die binären Sensoren.
 
 Der Anzeigesensor stellt außerdem ein Kalendersymbol als Entitätsbild bereit: gelb für heute oder morgen, grau für spätere Termine. Um es in einer normalen Home-Assistant-Kachel zu sehen, füge die Entität **Nächste Abholung Anzeige** hinzu und aktiviere im Karteneditor **Entitätsbild anzeigen**. Bei unbekannter Datenlage wird kein gelbes Bild angezeigt.
@@ -117,19 +119,43 @@ Die **Entitäts-ID** kann von den Beispielen unten abweichen, etwa bei mehreren 
 
 ### Abfallkalender-Karte mit grafischem Editor
 
-Die mitgelieferte Karte zeigt automatisch die nächste Abholung und die zugeordneten Tonnengrafiken. Wenn mehrere Tonnen am selben Tag geleert werden, erscheinen sie gemeinsam.
+Die mitgelieferte Karte zeigt standardmäßig die nächste Abholung und die zugeordneten Tonnengrafiken. Wenn mehrere Tonnen am selben Tag geleert werden, erscheinen sie gemeinsam.
 
 ![Beispiel der Abfallkalender-Karte mit drei Tonnen am selben Abholtag](../entwicklung/graphics/card.png)
 
 Nach dem Einrichten des Kalenders registriert die Integration die Karte automatisch unter **Einstellungen → Dashboards → Ressourcen**. Eine vorhandene Registrierung für die Karte wird weiterverwendet. Lade Home Assistant im Browser neu, damit die Karte im Karteneditor erscheint.
 
-Anschließend lässt sich die Karte ohne YAML hinzufügen: Dashboard bearbeiten, **Karte hinzufügen** wählen und nach **Abfallkalender – nächste Abholung** suchen. Wähle im Karteneditor den Sensor **Nächste Abholung gesamt** des gewünschten Kalenders aus und speichere die Karte. Eine automatische Vorauswahl ist möglich, wenn der Sensor bereits einen bekannten Termin hat. Die Tonnengrafiken werden wie im Abschnitt [Tonnengrafik zuordnen](#tonnengrafik-zuordnen) festgelegt. Eine Tonne ohne Grafik erscheint mit ihrem Namen.
+Anschließend lässt sich die Karte ohne YAML hinzufügen: Dashboard bearbeiten, **Karte hinzufügen** wählen und nach **Abfallkalender** suchen. Wähle im Karteneditor den Sensor **Nächste Abholung gesamt** des gewünschten Kalenders aus und speichere die Karte. Eine automatische Vorauswahl ist möglich, wenn der Sensor bereits einen bekannten Termin hat. Die Tonnengrafiken werden wie im Abschnitt [Tonnengrafik zuordnen](#tonnengrafik-zuordnen) festgelegt. Eine Tonne ohne Grafik erscheint mit ihrem Namen.
 
-Im Karteneditor kannst du den **Kartentitel** ändern und **Titel anzeigen**, **Datum anzeigen**, **Grafik anzeigen** und **Name anzeigen** unabhängig voneinander ein- oder ausschalten. Standardmäßig sind alle sichtbar und der Titel lautet „Nächste Abholung“. Ein leeres Titelfeld stellt den Standardtitel wieder her; das Ausblenden erfolgt über **Titel anzeigen**. Das Datum erscheint beispielsweise als **Heute, 01.12.2026**, **Morgen, 02.12.2026** oder bei späteren Terminen als **Donnerstag, 03.12.2026**. Maßgeblich ist die in Home Assistant eingestellte Zeitzone. Hinweise zu unbekannten Terminen bleiben auch bei ausgeblendetem Datum sichtbar.
+Im Karteneditor kannst du den **Kartentitel** ändern und **Titel anzeigen**, **Datum anzeigen**, **Grafik anzeigen** und **Name anzeigen** unabhängig voneinander ein- oder ausschalten. Standardmäßig sind alle sichtbar und der Titel lautet „Nächste Abholung“. Bei leerem Titelfeld übernimmt die Karte den Namen des gewählten Zeitraums. Das Datum erscheint beispielsweise als **Heute, 01.12.2026**, **Morgen, 02.12.2026** oder bei späteren Terminen als **Donnerstag, 03.12.2026**. Maßgeblich ist die in Home Assistant eingestellte Zeitzone. Hinweise zu unbekannten Terminen bleiben auch bei ausgeblendetem Datum sichtbar.
 
 Das Kalendersymbol ist gelb, wenn die nächste Abholung heute oder morgen stattfindet. Bei späteren Terminen ist es neutral; bei unbekanntem oder nicht verfügbarem Termin erscheint stattdessen ein Hinweis. Das Symbol bleibt auch sichtbar, wenn das Datum ausgeblendet ist. Die Farben der Tonnengrafiken ändern sich dadurch nicht.
 
-Bei unklarer oder nicht verfügbarer Kalenderabdeckung zeigt die Karte einen Hinweis.
+Wähle im Karteneditor **Zeitraum** und **Anordnung** für die jeweilige Karte. Im YAML-Code-Editor kannst du den Zeitraum über `period` einstellen.
+
+| Wert | Angezeigte Abholungen |
+| --- | --- |
+| `next` (Standard) | Nächster Abholtag, gegebenenfalls heute |
+| `today` | Heute |
+| `today_tomorrow` | Heute und morgen |
+| `today_next` | Heute und der erste Abholtag nach heute |
+| `week` | Heute und die folgenden sechs Tage |
+
+Bei **Nächste 7 Tage** erscheint die Option **Bei leerer Woche nächste Abholung anzeigen** (`show_next_if_empty: true`). Sie ist standardmäßig aus. Ist der nächste gesicherte Termin beispielsweise erst in zehn Tagen, zeigt die Karte ihn bei aktivierter Option mit einem Hinweis an.
+
+**Automatisch** (`auto`) passt die Anordnung der Abholtage an die Kartenbreite an und ist voreingestellt. **Nebeneinander** (`horizontal`) lässt sich bei Platzmangel seitlich scrollen. **Untereinander** (`vertical`) zeigt jeden Tag in einem eigenen Abschnitt. **Kompakte Liste** (`compact`) verwendet kleine Tonnengrafiken.
+
+Beispiel für die Wochenansicht im YAML-Editor mit der Entitäts-ID deines Gesamtsensors:
+
+```yaml
+type: custom:abfallkalender-card
+entity: sensor.abfallkalender_nachste_abholung_gesamt
+period: week
+layout: compact
+show_next_if_empty: true
+```
+
+Bei unklarer oder nicht verfügbarer Kalenderabdeckung zeigt die Karte einen Hinweis. Eine leere Vorschau allein bestätigt keine abholfreien Tage.
 
 Wenn du Dashboard-Ressourcen ausdrücklich per YAML verwaltest, ergänze unter dem vorhandenen `lovelace:`-Block in der `configuration.yaml` folgenden Eintrag und lade die Dashboard-Ressourcen neu. [Home-Assistant-Dokumentation zu Dashboard-Ressourcen](https://www.home-assistant.io/dashboards/dashboards/)
 
@@ -143,9 +169,9 @@ lovelace:
 
 #### Tonne als bereitgestellt markieren
 
-Wenn eine Tonne an der Straße steht, tippe in der Karte **Abfallkalender – nächste Abholung** auf ihre Grafik. Hinter dem Namen erscheint ✅. Tippe erneut, um die Markierung zu entfernen. Wenn die Grafik ausgeblendet ist oder fehlt, tippe auf den Namen. Bei ausgeblendetem Namen erscheint ✅ unter der Grafik. Die Grafik bleibt beim Umschalten an derselben Stelle.
+Wenn eine Tonne an der Straße steht, tippe in der Karte **Abfallkalender** auf ihre Grafik. Hinter dem Namen erscheint ✅. Tippe erneut, um die Markierung zu entfernen. Wenn die Grafik ausgeblendet ist oder fehlt, tippe auf den Namen. Bei ausgeblendetem Namen erscheint ✅ unter der Grafik. Die Grafik bleibt beim Umschalten an derselben Stelle.
 
-Jede Markierung gilt für eine Tonne und den angezeigten Abholtermin. Home Assistant speichert sie und aktualisiert alle geöffneten Karten desselben Kalenders sofort, auch auf anderen Geräten. Beim Neuladen der Seite und beim Neustart von Home Assistant bleibt die Markierung erhalten. Nach dem Wechsel zur Live-Synchronisierung kannst du bisherige Browser-Markierungen einmalig neu setzen.
+Du kannst jede Tonne an jedem angezeigten Abholtag einzeln markieren. Jede Markierung gilt für genau diese Tonne und dieses Datum. Home Assistant speichert sie und aktualisiert alle geöffneten Karten desselben Kalenders sofort, auch auf anderen Geräten. Beim Neuladen der Seite und beim Neustart von Home Assistant bleibt die Markierung erhalten. Nach dem Wechsel zur Live-Synchronisierung kannst du bisherige Browser-Markierungen einmalig neu setzen.
 
 ### Einfache Karten ohne Vorlage
 

@@ -9,7 +9,7 @@ from homeassistant.util import dt as dt_util
 
 from . import DOMAIN, GRAPHICS, GRAPHICS_URL, NEXT_PICKUP_OVERALL
 from .core.matching import normalize_title
-from .core.summary import next_pickup
+from .core.summary import next_pickup, pickup_preview
 from .overview import CalendarOverviewEntity
 
 
@@ -91,9 +91,30 @@ class NextCalendarPickup(CalendarOverviewEntity, SensorEntity):
     def extra_state_attributes(self):
         if not self.available:
             return None
-        day, names = next_pickup(self.coordinator.data)
+        schedule = self.coordinator.data
+        preview = pickup_preview(schedule)
+        groups = {
+            day: self._pickups(day, summary.waste_types)
+            for day, summary in preview.items() if summary.has_pickup
+        }
+        attributes = {
+            'vorschau': [
+                {'datum': day.isoformat(), 'abholungen': pickups}
+                for day, pickups in groups.items()
+            ],
+            'vorschau_unbekannt': [
+                day.isoformat() for day, summary in preview.items() if summary.has_pickup is None
+            ],
+        }
+        day, names = next_pickup(schedule)
         if day is None:
-            return {'hinweis': self._text('unknown_schedule')}
+            attributes['hinweis'] = self._text('unknown_schedule')
+        else:
+            attributes['abfallarten'] = list(names)
+            attributes['abholungen'] = groups[day]
+        return attributes
+
+    def _pickups(self, day, names):
         graphics = self.entry.options.get('graphics', {})
         pickups = []
         for name in names:
@@ -105,7 +126,7 @@ class NextCalendarPickup(CalendarOverviewEntity, SensorEntity):
                 'bild': image,
                 'bereit': self.coordinator.is_bin_ready(day, name),
             })
-        return {'abfallarten': list(names), 'abholungen': pickups}
+        return pickups
 
 
 class NextPickupDisplay(CalendarOverviewEntity, SensorEntity):

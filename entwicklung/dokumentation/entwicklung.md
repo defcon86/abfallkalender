@@ -1,6 +1,6 @@
 # Entwicklung und Qualitätssicherung
 
-Stand: 1. Dezember 2026. Ein eigenständiger experimenteller Parser- und Zuordnungskern und mehrere Home-Assistant-Prototypen sind vorhanden. Eine frühe Testversion unter `custom_components/abfallkalender/` ist in der Testinstanz installiert. Eine fertige Integration mit frei konfigurierbaren Müllarten und Regeln existiert noch nicht. Der [Projektplan](projektplan.md) beschreibt den Entwicklungsstand und die offenen Arbeiten.
+Stand: 22. Dezember 2026. Ein eigenständiger experimenteller Parser- und Zuordnungskern und mehrere Home-Assistant-Prototypen sind vorhanden. Eine frühe Testversion unter `custom_components/abfallkalender/` ist in der Testinstanz installiert. Eine fertige Integration mit frei konfigurierbaren Müllarten und Regeln existiert noch nicht. Der [Projektplan](projektplan.md) beschreibt den Entwicklungsstand und die offenen Arbeiten.
 
 ## Kern lokal testen
 
@@ -70,7 +70,7 @@ docker exec -i abfallkalender-ha sh -c 'cd /tmp/abfall_integration_test && PYTHO
 docker exec -i abfallkalender-ha sh -c 'cd /tmp/abfall_integration_test && PYTHONPATH=/tmp/abfall_integration_test python3 -' < entwicklung/experiments/integration_test/test_file_management_ha.py
 ```
 
-Die acht Dateiverwaltungstests prüfen mit synthetischen Dateien insbesondere atomaren Austausch, Konflikte, Abbruch vor Bestätigung, parallele Änderungen, Entfernen, Schutz der letzten Datei und die Neuberechnung. Die Kopie unter `/tmp/abfall_integration_test` anschließend entfernen. Eine Fehlermeldung zu absichtlich beschädigten Kalenderdaten ist Teil des Tests.
+Die neun Dateiverwaltungstests prüfen mit synthetischen Dateien insbesondere atomaren Austausch, Konflikte, Abbruch vor Bestätigung, parallele Änderungen, Entfernen, Schutz der letzten Datei und die Neuberechnung. Die Kopie unter `/tmp/abfall_integration_test` anschließend entfernen. Eine Fehlermeldung zu absichtlich beschädigten Kalenderdaten ist Teil des Tests.
 
 Für die GUI-Prüfung liegen zwei synthetische Dateien unter `entwicklung/experiments/integration_test/fixtures/`: `dateiverwaltung-alt.ics` enthält einen Termin am 08.09.2027, `dateiverwaltung-neu.ics` denselben Termin am 15.09.2027. Der Nutzer meldete den manuellen Ablauf auf der Testinstanz als erfolgreich: Testdatei hinzufügen, auswählen und ersetzen sowie die ersetzte Testdatei entfernen. Die Tests verwenden keine produktiven Jahresdateien.
 
@@ -80,7 +80,15 @@ Die frühe Testversion erstellt pro Kalender zusätzlich einen Datumssensor „N
 
 Die eingebundene Dashboard-Karte liegt in `custom_components/abfallkalender/abfallkalender-card.js`, die Tonnengrafiken liegen im selben Integrationsverzeichnis. Beim Laden eines Kalender-Eintrags registriert die Integration das Kartenmodul in der Lovelace-Ressourcenverwaltung im Speichermodus. Sie verwendet vorhandene Modul-Einträge weiter und entfernt beim Löschen des letzten Kalender-Eintrags ihre eigene, über `?managed_by=abfallkalender` erkennbare Ressource.
 
-Die Karte setzt und entfernt Markierungen über den WebSocket-Befehl `abfallkalender/set_bin_ready`. Die Integration prüft die Steuerungsberechtigung für den Gesamtsensor und den aktuell angezeigten Abholtermin. Sie speichert Markierungen pro Kalender, Termin und Tonne in Home Assistant. Der Gesamtsensor veröffentlicht sie als `bereit` in den Einträgen von `abholungen`. Lovelace verteilt die Sensoraktualisierung an alle geöffneten Karten. Der Kartenendpunkt liefert bei geändertem JavaScript automatisch eine neue URL mit Inhalts-Hash aus.
+Die Karte setzt und entfernt Markierungen über den WebSocket-Befehl `abfallkalender/set_bin_ready`. Die Integration prüft die Steuerungsberechtigung für den Gesamtsensor und die Kombination aus Datum und Tonne in der aktuellen Vorschau. Sie speichert Markierungen pro Kalender, Termin und Tonne in Home Assistant. Der Gesamtsensor veröffentlicht sie als `bereit` in den Einträgen von `abholungen`. Lovelace verteilt die Sensoraktualisierung an alle geöffneten Karten. Der Kartenendpunkt liefert bei geändertem JavaScript automatisch eine neue URL mit Inhalts-Hash aus.
+
+### Terminvorschau ab 0.4.0
+
+`core.summary.pickup_preview` wertet die sieben lokalen Kalendertage ab dem Start des aktuellen Zeitfensters aus. Liegt der erste verlässliche Abholtag nach heute später, kommt er zusätzlich in die Vorschau. Eine frühere ungeklärte Zuordnung darf bei dieser Suche nicht übersprungen werden. Bekannte Einzeltermine innerhalb der Woche bleiben auch dann verfügbar, wenn der Gesamtsensor den nächsten Abholtag nicht sicher bestimmen kann.
+
+Der Gesamtsensor veröffentlicht die Gruppen in `vorschau` und die unklaren Tage in `vorschau_unbekannt`. Zustand, `abfallarten` und `abholungen` beziehen sich weiter auf den ersten verlässlichen Termin. Dieselbe Vorschaufunktion begrenzt die zulässigen Markierungen im Coordinator. Die Karte filtert die Vorschau pro Instanz und verwendet für die optionale Folgeabholung den gültigen Sensorzustand nach einer nachweislich leeren Woche. Die [Bedienungsanleitung](../../docs/bedienungsanleitung.md#abfallkalender-karte-mit-grafischem-editor) enthält die Konfigurationswerte und ein YAML-Beispiel.
+
+### Prüfungen der Dashboard-Karte
 
 Karteneditor, Anzeigeoptionen, Datumsformatierung und das Umschalten der Tonnenmarkierung prüfen simulierte Frontendtests mit `node --test entwicklung/tests/frontend/card.test.cjs`. Die Tests prüfen auch, dass die Markierung beim erneuten Laden für denselben Termin erhalten bleibt.
 
@@ -89,3 +97,10 @@ Die registrierte Modul-URL leitet beim Laden des Dashboards auf eine URL mit ein
 Die Auswertung beruht ausschließlich auf dem importierten, begrenzten Zeitfenster. Eine unklare Zuordnung oder ein erschöpftes Fenster ergibt `unknown`; ein Fehler oder ein veralteter Schnappschuss ergibt `unavailable`. Für eine negative Aussage zu einem Tag wird mindestens ein späterer bekannter Termin im selben Kalenderjahr verlangt. Liegt der früheste zukünftige Termin erst in einem späteren Kalenderjahr, bleibt auch die Gesamtübersicht vorsichtig `unknown`. Dies ist eine konservative Schutzregel, kein Beweis vollständiger Jahresdaten. Bei `unknown` geben die Entitäten einen Hinweis als Attribut aus.
 
 Die vorhandenen 2026- und 2027-Beispielkalender ergaben im isolierten Vergleich für den 1. Dezember 2026 „heute aus“, „morgen an“ und die Biotonne am 2. Dezember als nächste Abholung. Kern- und HA-Tests prüfen außerdem mehrere Abfallarten am selben Tag, nicht zugeordnete oder widersprüchliche Termine sowie Fehler und erschöpfte Kalender.
+
+## Prüfstand 0.4.0 am 22. Dezember 2026
+
+- 66 Python-Kerntests, 22 Node-Kartentests und 22 Integrationstests in Home Assistant 2026.11.3 bestanden. Die Kartentests prüfen alle 20 Kombinationen aus Zeitraum und Layout. Tages- und Jahreswechsel wurden simuliert.
+- Eine isolierte Instanz mit frischer Konfiguration und zwei synthetischen ICS-Dateien prüfte Upload, Einrichtung, Sensorattribute und die Wochenansicht. Die optionale Folgeabholung zeigte nach einer leeren Woche den Termin am achten Tag nach heute.
+- Zwei WebSocket-Verbindungen empfingen die Markierung eines späteren Termins. Nach einem Neustart blieb sie gesetzt und die gleichnamige Tonne am heutigen Tag blieb unmarkiert.
+- Chromium prüfte alle vier Layouts mit breiten und schmalen Karten. Im laufenden HA-Frontend wurden zwei Karten und der Editor für den Test direkt eingebunden. Geprüft wurden Änderungen der Karteneinstellungen, das Einblenden der Folgeabholung und das gemeinsame Aktualisieren der Markierungen.

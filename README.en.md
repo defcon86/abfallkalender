@@ -47,6 +47,8 @@ Abfallkalender registers its dashboard card when you set up the calendar. Reload
 
 Each calendar title, such as `Biotonne` (organic waste), gets a device with the next collection date and the number of days until collection. Each calendar also gets an overview and sensors for collections today and tomorrow. Variations in the spelling of a title can appear as separate waste types.
 
+In the card editor, you can choose a period and layout for each card. The default is the next collection. You can also show today, today and tomorrow, today and the next later collection day, or seven days starting today. If the week is empty, the card can optionally show the next collection after it. [Card settings](docs/user-guide.en.md#included-abfallkalender-card)
+
 Tap a bin in the dashboard card to mark it as ready at the curb with ✅. Tap again to clear the mark. Home Assistant saves it for that collection date and syncs it live across all open cards for the same calendar. [How to mark bins as ready](docs/user-guide.en.md#mark-a-bin-as-ready-for-collection)
 
 The integration uses a rolling 730-day window and the time zone configured in Home Assistant. A sensor can show `unknown` or `unavailable` when the calendar data cannot establish whether a collection is scheduled. [Sensor behavior and troubleshooting](docs/user-guide.en.md#behavior-and-troubleshooting)

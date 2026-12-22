@@ -62,6 +62,22 @@ class OverviewTests(TestCase):
         self.assertIsNone(self.tomorrow_sensor.is_on)
         self.assertIn('hinweis', self.tomorrow_sensor.extra_state_attributes)
 
+    def test_preview_keeps_known_dates_separate_from_conflicts_and_missing_days(self):
+        conflict = Occurrence('id', None, 'Papier', self.today)
+        self.coordinator.data = Schedule(
+            self.today, date(2027, 2, 1), {}, (conflict,), (),
+            {self.today: ('Rest',), self.tomorrow: ('Bio', 'Papier'), date(2027, 1, 6): ('Bio',)},
+        )
+        self.assertIsNone(self.next.native_value)
+        attrs = self.next.extra_state_attributes
+        self.assertNotIn('abholungen', attrs)
+        self.assertEqual(attrs['vorschau_unbekannt'], ['2027-01-01', '2027-01-07'])
+        self.assertEqual([group['datum'] for group in attrs['vorschau']], ['2027-01-02', '2027-01-06'])
+        first, second = attrs['vorschau']
+        self.assertEqual([item['name'] for item in first['abholungen']], ['Bio', 'Papier'])
+        self.assertTrue(first['abholungen'][0]['bereit'])
+        self.assertFalse(second['abholungen'][0]['bereit'])
+
     def test_localizes_display_and_hints_with_stable_sensor_data(self):
         display = NextPickupDisplay(self.coordinator, self.entry)
         for language, tomorrow, later in (

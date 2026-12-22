@@ -1,7 +1,7 @@
 """Calendar-wide summaries, preserving unknown and incomplete states."""
 
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, timedelta
 
 from .schedule import Schedule
 
@@ -46,3 +46,22 @@ def next_pickup(schedule: Schedule) -> tuple[date | None, tuple[str, ...]]:
     if day.year != schedule.start.year:
         return None, ()
     return day, schedule.day_wastes[day]
+
+
+def pickup_preview(schedule: Schedule) -> dict[date, DaySummary]:
+    """Include seven local dates and the first reliable pickup after today."""
+    today = schedule.start
+    week = {}
+    for offset in range(7):
+        day = today + timedelta(days=offset)
+        week[day] = pickup_on(schedule, day)
+
+    # Never skip a conflict or infer coverage across a missing calendar year.
+    tomorrow = today + timedelta(days=1)
+    candidates = set(schedule.day_wastes) | _uncertain_days(schedule)
+    following = min((day for day in candidates if day >= tomorrow), default=None)
+    if following and following not in week and following.year == tomorrow.year:
+        summary = pickup_on(schedule, following)
+        if summary.has_pickup:
+            week[following] = summary
+    return week
